@@ -22,6 +22,8 @@ pub struct TaskRepo {
     pub(crate) feed: Arc<Registry>,
     /// Who writes, for whom, from where and in which step: every write of this handle goes through it (`write_by`).
     pub(crate) by: By,
+    /// Set for sample data: every write is refused with this text (nothing is written).
+    pub(crate) read_only: Option<Arc<str>>,
     /// The whole store, where there is one: undo, the log of changes and the change stream need more than the narrow traits.
     pub(crate) store: Option<Arc<dyn Store>>,
     pub(crate) instance: String,
@@ -68,6 +70,7 @@ impl TaskRepo {
             info: None,
             feed: Arc::default(),
             by: By::new(actor, owner),
+            read_only: None,
             store: None,
             instance: "local.invalid".into(),
             floating: Zone::Utc,
@@ -105,6 +108,21 @@ impl TaskRepo {
         self.max_loaded = max_loaded;
         self.max_scanned = max_scanned;
         self
+    }
+
+    /// Refuse every write of this handle (and its clones) with `reason`: for sample data, which is read only. Nothing is written.
+    #[must_use]
+    pub fn with_read_only(mut self, reason: &str) -> Self {
+        self.read_only = Some(reason.into());
+        self
+    }
+
+    /// `Err` with the reason when this handle is read only.
+    pub(super) fn check_writable(&self) -> crate::error::Result<()> {
+        match &self.read_only {
+            Some(reason) => Err(crate::error::Error::Rejected(reason.to_string())),
+            None => Ok(()),
+        }
     }
 
     /// Say whose store this is: [`TaskItems::identity`](crate::TaskItems::identity) answers from it.

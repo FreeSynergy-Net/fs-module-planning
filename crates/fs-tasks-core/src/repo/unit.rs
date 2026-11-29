@@ -55,6 +55,7 @@ impl TaskRepo {
 
     /// The writes as ONE unit; a refusal of the store that is not a clash is an error.
     pub(super) async fn write_unit(&self, writes: Vec<Write>) -> Result<Outcome> {
+        self.check_writable()?;
         Ok(self.objects.write_by(&self.by, writes).await?)
     }
 
@@ -170,6 +171,7 @@ impl TaskRepo {
     /// # Errors
     /// The store failed, or it keeps no origin.
     pub async fn revert_change(&self, change: ActivityId) -> Result<Outcome> {
+        self.check_writable()?;
         let store = self.store.as_ref().ok_or_else(no_store)?;
         Ok(store.revert_by(change, &self.by).await?)
     }

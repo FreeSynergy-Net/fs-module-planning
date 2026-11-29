@@ -18,5 +18,6 @@ mod three;
 
 pub use all::{Sample, sample, uid_of};
 pub use coverage::coverage;
+pub use people::sample_owner;
 pub use plan::{mini_plan, plan_uid};
 pub use three::{board_example, three_tasks};

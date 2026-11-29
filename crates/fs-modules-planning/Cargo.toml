@@ -31,6 +31,8 @@ fake-owner = ["fs-interfaces/fake"]
 [dependencies]
 # The core is used without its `contract` feature: the service needs none of its filter conversion.
 fs-tasks-core = { path = "../fs-tasks-core", version = "0.0.8" }
+# Sample mode only (`--sample`): the fixed sample data and its one owner; nothing of it is used by the real service.
+fs-tasks-sample = { path = "../fs-tasks-sample", version = "0.0.8" }
 # The one place of the module name (socket, catalog, data folder): the client says it, the service uses it.
 fs-modules-planning-client = { path = "../fs-modules-planning-client", version = "0.0.8" }
 # One source per library: the same tags as the core and fs-rpc (v0.1.3 has fs-interfaces v0.1.0).

@@ -21,3 +21,12 @@ pub(crate) fn assign(task: &mut Task, n: u8) {
         p.email = address.strip_prefix("mailto:").map(Into::into);
     }
 }
+
+/// The person that owns the sample data: entry 1 of the person directory sample (a person, not a profile).
+///
+/// # Panics
+/// Never: entry 1 is in the sample.
+#[must_use]
+pub fn sample_owner() -> fs_types::PersonRef {
+    sample_ref(1).expect("an entry of the person sample")
+}

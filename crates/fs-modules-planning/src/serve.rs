@@ -17,6 +17,7 @@ use fs_rpc::{
 use fs_tasks_core::TaskRepo;
 
 use crate::root::Planning;
+use crate::wait_owner::{OWNER_RETRY_EVERY, OWNER_RETRY_FOR, no_me_message, wait_for_owner};
 
 /// The name of the module for the socket (`$XDG_RUNTIME_DIR/freesynergy/planning.sock`) and `Control.version`: the one constant of the client.
 pub const PROGRAM: &str = fs_modules_planning_client::SOCKET_PROGRAM;
@@ -26,7 +27,7 @@ fn data_below() -> String {
     format!("modules/{PROGRAM}")
 }
 
-const USAGE: &str = "fs-modules-planning [serve] [--socket PATH] [--data DIR] [--instance DOMAIN]\nDefaults: $XDG_RUNTIME_DIR/freesynergy/planning.sock, $XDG_DATA_HOME/freesynergy/modules/planning\nServes the contract tasks.capnp (items, boards); the actor of a request is the user of the connection.";
+const USAGE: &str = "fs-modules-planning [serve] [--socket PATH] [--data DIR] [--instance DOMAIN] [--sample]\nDefaults: $XDG_RUNTIME_DIR/freesynergy/planning.sock, $XDG_DATA_HOME/freesynergy/modules/planning\nServes the contract tasks.capnp (items, boards); the actor of a request is the user of the connection.\n--sample serves the fixed sample data (read only, nothing is written to the real store; its own socket planning-sample.sock). Without --sample the service waits up to 30 s for the person \"me\" of the module person.";
 
 /// The words of `serve` with the data folder of this module where none was given; a leading `serve` is dropped.
 fn words(args: impl IntoIterator<Item = OsString>) -> Vec<OsString> {
@@ -58,7 +59,19 @@ pub fn serve_with(
     owner: &dyn LocalOwner,
     err: &mut dyn Write,
 ) -> i32 {
-    let options = match ServerOptions::parse(PROGRAM, words(args)) {
+    serve_waiting(args, owner, err, (OWNER_RETRY_EVERY, OWNER_RETRY_FOR))
+}
+
+/// [`serve_with`] with the time to wait for the person "me" as `(every, within)`; a test makes it short.
+#[must_use]
+pub fn serve_waiting(
+    args: impl IntoIterator<Item = OsString>,
+    owner: &dyn LocalOwner,
+    err: &mut dyn Write,
+    (every, within): (std::time::Duration, std::time::Duration),
+) -> i32 {
+    let (sample, args) = crate::sample::take_sample(words(args));
+    let options = match ServerOptions::parse(crate::sample::socket_program(sample), args) {
         Ok(Some(options)) => options,
         Ok(None) => {
             println!("{USAGE}");
@@ -69,11 +82,15 @@ pub fn serve_with(
             return 2;
         }
     };
-    // Without a "me" the service does not start: there is no anonymous owner and no placeholder.
-    let owner = match owner.owner() {
+    if sample {
+        return crate::sample::serve_sample(options, err);
+    }
+    // Without a "me" the service does not start: there is no anonymous owner and no placeholder. The module person creates "me"
+    // at its first start, so the service asks again for a while before it says so.
+    let owner = match wait_for_owner(owner, every, within) {
         Ok(owner) => owner,
         Err(why) => {
-            let _ = writeln!(err, "fs-modules-planning: {why}");
+            let _ = writeln!(err, "fs-modules-planning: {}", no_me_message(&why));
             return 1;
         }
     };
@@ -134,7 +151,7 @@ pub fn serve_with(
 /// Deviation: fs-rpc says "after the socket is bound" and binds inside `run_until_signal_callers`, so "before the socket" is not
 /// possible from here; the first step of the `open` closure is the nearest place.
 #[cfg(unix)]
-fn start_beat(socket: &std::path::Path) -> io::Result<Beating> {
+pub(crate) fn start_beat(socket: &std::path::Path) -> io::Result<Beating> {
     let beat = std::rc::Rc::new(fs_rpc::Heartbeat::start(socket)?);
     let tick = beat.clone();
     let ticker = tokio::task::spawn_local(async move {
@@ -150,18 +167,18 @@ fn start_beat(socket: &std::path::Path) -> io::Result<Beating> {
 /// Without a heartbeat (not Unix): nothing is kept.
 #[cfg(not(unix))]
 #[allow(clippy::unnecessary_wraps)] // the same signature as on Unix
-fn start_beat(_: &std::path::Path) -> io::Result<Beating> {
+pub(crate) fn start_beat(_: &std::path::Path) -> io::Result<Beating> {
     Ok(Beating)
 }
 
 #[cfg(unix)]
-struct Beating {
+pub(crate) struct Beating {
     beat: std::rc::Rc<fs_rpc::Heartbeat>,
     ticker: tokio::task::JoinHandle<()>,
 }
 
 #[cfg(not(unix))]
-struct Beating;
+pub(crate) struct Beating;
 
 #[cfg(unix)]
 impl Drop for Beating {

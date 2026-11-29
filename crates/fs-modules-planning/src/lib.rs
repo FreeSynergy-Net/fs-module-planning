@@ -36,10 +36,14 @@ mod place;
 mod place_tests;
 mod root;
 mod rules;
+mod sample;
+#[cfg(test)]
+mod sample_tests;
 mod scope;
 #[cfg(test)]
 mod scope_tests;
 mod serve;
+mod wait_owner;
 mod wire;
 mod write;
 #[cfg(test)]
@@ -50,4 +54,5 @@ pub use forms::{FORM_CARDS, FORM_NAME, FORM_ROWS, LEVEL, PROVIDER};
 pub use person_owner::person_owner;
 pub use root::{CAPABILITIES, CONTRACT_VERSION, Planning, actor_of};
 pub use rules::PlanningRules;
-pub use serve::{PROGRAM, serve_command, serve_with};
+pub use serve::{PROGRAM, serve_command, serve_waiting, serve_with};
+pub use wait_owner::{OWNER_RETRY_EVERY, OWNER_RETRY_FOR, wait_for_owner};
