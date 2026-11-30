@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+- Pin wave 21 (pins and lock, no version change; worker C3): `fs-types` `rev cf1b18d7` (0.0.8), `fs-interfaces` `rev 360cbd94`, `fs-objects` `rev c566bf1d`, `fs-jscalendar` `rev c29609b1`, `fs-components` crates `rev ca9e0b20`, `fs-rpc` `rev 92168675`, CI pin fs-release `7659dcc1`. `cargo tree -d` shows no fs-* twice. Written by a worker with the help of Claude (Anthropic).
+- Auf Deutsch: Pin-Welle 21 (Pins und Lock, keine Versionsänderung; worker C3): `fs-types` `rev cf1b18d7` (0.0.8), `fs-interfaces` `rev 360cbd94`, `fs-objects` `rev c566bf1d`, `fs-jscalendar` `rev c29609b1`, `fs-components`-Crates `rev ca9e0b20`, `fs-rpc` `rev 92168675`, CI-Pin fs-release `7659dcc1`. `cargo tree -d` zeigt kein fs-* doppelt. Geschrieben von einem worker mit Hilfe von Claude (Anthropic).
+
 - Pin wave 19 (only pins and lock, no code, no version change): `fs-rpc` (and `fs-trusted-path`) `rev e57e6071` (was `7175f528`), `fs-person-service` (repo fs-modules-person) `rev 33d2a38a` (was `8d559e3c`); `fs-interfaces`/`fs-module`/`fs-person-directory` stay at `a249f174`. This module has no fs-components in its graph. `cargo tree -d` shows no fs-* twice; the lock diff holds only the source lines of the pinned packages. Written by a worker (Claude Sonnet 5.5, Anthropic).
 - Auf Deutsch: Pin-Welle 19 (nur Pins und Lock, kein Code, keine Versionsänderung): `fs-rpc` (und `fs-trusted-path`) `rev e57e6071` (war `7175f528`), `fs-person-service` (Repo fs-modules-person) `rev 33d2a38a` (war `8d559e3c`); `fs-interfaces`/`fs-module`/`fs-person-directory` bleiben auf `a249f174`. Dieses Modul hat fs-components nicht im Graphen. `cargo tree -d` zeigt kein fs-* doppelt; der Lock-Diff enthält nur die Quellzeilen der gepinnten Pakete. Geschrieben von einem worker (Claude Sonnet 5.5, Anthropic).
 
