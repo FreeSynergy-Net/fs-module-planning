@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+- Pin wave 17 (only pins and lock, no code, no version change): `fs-rpc` (and `fs-trusted-path`) `rev 55f100f5` (was `b07ef0dd`), `fs-interfaces`/`fs-module`/`fs-person-directory` `rev 4d2e804f` (was `1eb7daae`), dev-dependency `fs-person-service` (repo fs-modules-person) `rev 8d7a0341` (was `6056a999`). This module has no fs-components/fs-settings in its graph, so the `b2ab7e03` lift does not apply. `cargo tree -d` shows no fs-* twice; the lock diff holds only the source lines of the pinned packages. Written with the help of Claude (Anthropic).
+- Auf Deutsch: Pin-Welle 17 (nur Pins und Lock, kein Code, keine Versionsänderung): `fs-rpc` (und `fs-trusted-path`) `rev 55f100f5` (war `b07ef0dd`), `fs-interfaces`/`fs-module`/`fs-person-directory` `rev 4d2e804f` (war `1eb7daae`), Dev-Abhängigkeit `fs-person-service` (Repo fs-modules-person) `rev 8d7a0341` (war `6056a999`). Dieses Modul hat fs-components/fs-settings nicht im Graphen, der Hub auf `b2ab7e03` entfällt. `cargo tree -d` zeigt kein fs-* doppelt; der Lock-Diff enthält nur die Quellzeilen der gepinnten Pakete. Geschrieben mit Hilfe von Claude (Anthropic).
+
 - Pin wave 16 (only pins and lock, no code): `fs-rpc` `rev b07ef0dd` (was `bfcb9d37`), `fs-interfaces`/`fs-module`/`fs-person-directory` `rev 1eb7daae` (was `92dbb53e`), dev-dependency `fs-person-service` (repo fs-modules-person) `rev 6056a999` (was `99e0eba2`); one rev per crate in the graph. Written with the help of Claude (Anthropic).
 - Auf Deutsch: Pin-Welle 16 (nur Pins und Lock, kein Code): `fs-rpc` `rev b07ef0dd` (war `bfcb9d37`), `fs-interfaces`/`fs-module`/`fs-person-directory` `rev 1eb7daae` (war `92dbb53e`), Dev-Abhängigkeit `fs-person-service` (Repo fs-modules-person) `rev 6056a999` (war `99e0eba2`); je Crate eine Rev im Graph. Geschrieben mit Hilfe von Claude (Anthropic).
 
