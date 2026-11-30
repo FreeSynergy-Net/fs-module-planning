@@ -72,7 +72,7 @@ fn the_parameters_are_the_arguments_the_service_takes() {
         names("task.edit"),
         ["title", "description", "due", "priority"]
     );
-    assert!(names("task.delete").is_empty());
+    assert_eq!(names("task.delete"), Vec::<&str>::new());
     for c in &read {
         let required: Vec<_> = c
             .params

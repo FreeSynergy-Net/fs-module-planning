@@ -48,8 +48,8 @@ fn the_shipped_catalog_names_the_commands_by_contract_key_with_their_arguments()
         [
             ("title", "text", false),
             ("description", "text", false),
-            ("due", "text", false),
-            ("priority", "text", false)
+            ("due", "time", false),
+            ("priority", "number", false)
         ]
     );
     assert_eq!(catalog.command("task.delete").unwrap().call, "Items.delete");
