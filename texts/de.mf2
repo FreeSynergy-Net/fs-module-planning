@@ -38,3 +38,10 @@ planning.hint.edit-title = Neuer Titel; er darf nicht leer sein
 planning.hint.edit-description = Neue Beschreibung; leer entfernt sie
 planning.hint.edit-due = Neue Fälligkeit mit Datum und Uhrzeit, zum Beispiel 2026-12-01T09:00:00; leer entfernt sie
 planning.hint.edit-priority = Neue Priorität, eine ganze Zahl von 0 bis 9; leer entfernt sie
+
+# Wörter der Parameter (Beschriftung eines Feldes im Dialog; die Wörter des Aufgabentyps werden wiederverwendet) und die Frage vor dem Löschen
+planning.param.board = Board
+planning.param.column = Spalte
+planning.param.after = Nach Karte
+planning.param.before = Vor Karte
+planning.ask.task-delete = Aufgabe „{$name}“ wirklich löschen?

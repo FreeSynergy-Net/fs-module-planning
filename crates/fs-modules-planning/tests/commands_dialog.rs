@@ -155,3 +155,44 @@ fn order_rises_groups_are_one_run_and_every_word_exists_in_both_languages() {
         }
     }
 }
+
+/// The text of a word id in a `.mf2` file.
+fn word<'a>(text: &'a str, id: &str) -> Option<&'a str> {
+    text.lines()
+        .find_map(|l| l.strip_prefix(id)?.strip_prefix(" = "))
+}
+
+#[test]
+fn every_parameter_has_a_label_word_in_both_languages() {
+    for c in read_commands(FILE, kind_of).unwrap() {
+        for p in &c.params {
+            let w = p
+                .label
+                .as_deref()
+                .unwrap_or_else(|| panic!("{}: {}: no label", c.key, p.name));
+            for text in [EN, DE] {
+                let said = word(text, w).unwrap_or_else(|| panic!("{}: no word {w}", p.name));
+                assert!(!said.trim().is_empty(), "{w}: empty");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_delete_without_revert_asks_with_the_name_in_both_languages() {
+    for c in read_commands(FILE, kind_of).unwrap() {
+        let asks = c.access == Some(Access::Delete) && c.revert.is_none();
+        assert_eq!(
+            c.question.is_some(),
+            asks,
+            "{}: question only where it asks",
+            c.key
+        );
+        if let Some(w) = c.question.as_deref() {
+            for text in [EN, DE] {
+                let said = word(text, w).unwrap_or_else(|| panic!("{}: no word {w}", c.key));
+                assert!(said.contains("{$name}"), "{w}: no {{$name}} in {said}");
+            }
+        }
+    }
+}

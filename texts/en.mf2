@@ -38,3 +38,10 @@ planning.hint.edit-title = New title; it cannot be empty
 planning.hint.edit-description = New description; empty removes it
 planning.hint.edit-due = New due date and time, for example 2026-12-01T09:00:00; empty removes it
 planning.hint.edit-priority = New priority, a whole number from 0 to 9; empty removes it
+
+# Words of the parameters (label of a field in the dialog; the words of the task type are reused) and the question before a delete
+planning.param.board = Board
+planning.param.column = Column
+planning.param.after = After card
+planning.param.before = Before card
+planning.ask.task-delete = Delete the task “{$name}”?

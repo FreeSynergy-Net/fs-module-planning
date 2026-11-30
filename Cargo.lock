@@ -663,6 +663,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-interfaces"
+version = "0.3.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=f75c6e38ba0ae4e0877c20acded0c87c4d766c0b#f75c6e38ba0ae4e0877c20acded0c87c4d766c0b"
+dependencies = [
+ "capnp",
+ "fs-types",
+ "semver",
+]
+
+[[package]]
 name = "fs-jscalendar"
 version = "0.0.7"
 source = "git+https://github.com/FreeSynergy-Net/fs-jscalendar?rev=c29609b193ab268927d506bd12481589757f6472#c29609b193ab268927d506bd12481589757f6472"
@@ -691,11 +701,11 @@ dependencies = [
 [[package]]
 name = "fs-module"
 version = "0.3.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=360cbd94bf4ec4d768e63d555346e86b566bc41d#360cbd94bf4ec4d768e63d555346e86b566bc41d"
+source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=f75c6e38ba0ae4e0877c20acded0c87c4d766c0b#f75c6e38ba0ae4e0877c20acded0c87c4d766c0b"
 dependencies = [
  "capnp",
  "capnp-rpc",
- "fs-interfaces",
+ "fs-interfaces 0.3.0 (git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=f75c6e38ba0ae4e0877c20acded0c87c4d766c0b)",
  "fs-jscalendar",
  "fs-types",
  "serde_json",
@@ -708,12 +718,12 @@ version = "0.0.8"
 dependencies = [
  "capnp",
  "capnp-rpc",
- "fs-interfaces",
+ "fs-interfaces 0.3.0 (git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=f75c6e38ba0ae4e0877c20acded0c87c4d766c0b)",
  "fs-module",
  "fs-modules-planning-client",
  "fs-objects",
  "fs-person-service",
- "fs-rpc",
+ "fs-rpc 0.1.4 (git+https://github.com/FreeSynergy-Net/fs-rpc?rev=6a7964faa66f8c79678f3bc2a5c969106fb33d7b)",
  "fs-tasks-core",
  "fs-tasks-sample",
  "fs-types",
@@ -729,11 +739,11 @@ version = "0.0.8"
 dependencies = [
  "capnp",
  "capnp-rpc",
- "fs-interfaces",
+ "fs-interfaces 0.3.0 (git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=f75c6e38ba0ae4e0877c20acded0c87c4d766c0b)",
  "fs-jscalendar",
  "fs-modules-planning",
  "fs-objects",
- "fs-rpc",
+ "fs-rpc 0.1.4 (git+https://github.com/FreeSynergy-Net/fs-rpc?rev=6a7964faa66f8c79678f3bc2a5c969106fb33d7b)",
  "fs-tasks-core",
  "semver",
  "serde_json",
@@ -768,10 +778,10 @@ source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=7d2514273
 dependencies = [
  "async-trait",
  "capnp",
- "fs-interfaces",
+ "fs-interfaces 0.3.0 (git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=360cbd94bf4ec4d768e63d555346e86b566bc41d)",
  "fs-lib-jscontact",
  "fs-objects",
- "fs-person-directory",
+ "fs-person-directory 0.3.0 (git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=360cbd94bf4ec4d768e63d555346e86b566bc41d)",
  "fs-types",
  "serde_json",
  "tokio",
@@ -787,16 +797,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-person-directory"
+version = "0.3.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=f75c6e38ba0ae4e0877c20acded0c87c4d766c0b#f75c6e38ba0ae4e0877c20acded0c87c4d766c0b"
+dependencies = [
+ "async-trait",
+ "fs-types",
+]
+
+[[package]]
 name = "fs-person-service"
 version = "0.0.3"
 source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=7d251427395255706f9bcf477b4b75c82a012b16#7d251427395255706f9bcf477b4b75c82a012b16"
 dependencies = [
  "capnp",
  "capnp-rpc",
- "fs-interfaces",
+ "fs-interfaces 0.3.0 (git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=360cbd94bf4ec4d768e63d555346e86b566bc41d)",
  "fs-objects",
  "fs-person",
- "fs-rpc",
+ "fs-rpc 0.1.4 (git+https://github.com/FreeSynergy-Net/fs-rpc?rev=92168675fe3a945fe2e37a4ef6aeb3e3084f8f96)",
  "fs-types",
  "tokio",
  "uuid",
@@ -813,14 +832,34 @@ dependencies = [
 [[package]]
 name = "fs-rpc"
 version = "0.1.4"
+source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=6a7964faa66f8c79678f3bc2a5c969106fb33d7b#6a7964faa66f8c79678f3bc2a5c969106fb33d7b"
+dependencies = [
+ "capnp",
+ "capnp-rpc",
+ "chrono",
+ "fs-interfaces 0.3.0 (git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=f75c6e38ba0ae4e0877c20acded0c87c4d766c0b)",
+ "fs-objects",
+ "fs-trusted-path 0.1.4 (git+https://github.com/FreeSynergy-Net/fs-rpc?rev=6a7964faa66f8c79678f3bc2a5c969106fb33d7b)",
+ "fs-types",
+ "futures",
+ "rustix 1.1.6",
+ "tokio",
+ "tokio-util",
+ "uuid",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "fs-rpc"
+version = "0.1.4"
 source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=92168675fe3a945fe2e37a4ef6aeb3e3084f8f96#92168675fe3a945fe2e37a4ef6aeb3e3084f8f96"
 dependencies = [
  "capnp",
  "capnp-rpc",
  "chrono",
- "fs-interfaces",
+ "fs-interfaces 0.3.0 (git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=360cbd94bf4ec4d768e63d555346e86b566bc41d)",
  "fs-objects",
- "fs-trusted-path",
+ "fs-trusted-path 0.1.4 (git+https://github.com/FreeSynergy-Net/fs-rpc?rev=92168675fe3a945fe2e37a4ef6aeb3e3084f8f96)",
  "fs-types",
  "futures",
  "rustix 1.1.6",
@@ -837,7 +876,7 @@ dependencies = [
  "async-trait",
  "capnp",
  "chrono",
- "fs-interfaces",
+ "fs-interfaces 0.3.0 (git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=f75c6e38ba0ae4e0877c20acded0c87c4d766c0b)",
  "fs-jscalendar",
  "fs-objects",
  "fs-rank",
@@ -855,9 +894,17 @@ version = "0.0.8"
 dependencies = [
  "chrono",
  "fs-jscalendar",
- "fs-person-directory",
+ "fs-person-directory 0.3.0 (git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=f75c6e38ba0ae4e0877c20acded0c87c4d766c0b)",
  "fs-tasks-core",
  "fs-types",
+]
+
+[[package]]
+name = "fs-trusted-path"
+version = "0.1.4"
+source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=6a7964faa66f8c79678f3bc2a5c969106fb33d7b#6a7964faa66f8c79678f3bc2a5c969106fb33d7b"
+dependencies = [
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
