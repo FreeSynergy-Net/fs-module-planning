@@ -7,38 +7,38 @@
   "requires": [ { "module": "person", "required": true, "at_least": "0.0.3" } ],
   "commands": [
     {
-      "capability": "card.move", "call": "Boards.moveCard", "access": "write",
+      "capability": "card.move", "call": "Boards.moveCard", "label": "planning.cmd.card-move", "access": "write",
       "params": [
-        { "path": "board", "type": "text", "required": true },
-        { "path": "column", "type": "text", "required": true },
-        { "path": "after", "type": "reference" },
-        { "path": "before", "type": "reference" }
+        { "path": "board", "type": "text", "required": true, "group": "planning.group.basic", "hint": "planning.hint.board", "order": 1 },
+        { "path": "column", "type": "text", "required": true, "group": "planning.group.basic", "hint": "planning.hint.column", "order": 2 },
+        { "path": "after", "type": "reference", "group": "planning.group.place", "hint": "planning.hint.after", "order": 3 },
+        { "path": "before", "type": "reference", "group": "planning.group.place", "hint": "planning.hint.before", "order": 4 }
       ],
       "help": { "topic": "planning-card-move", "text": { "en": "Move a card to another column or between two cards (after, before: the neighbours; never a number).", "de": "Verschiebt eine Karte in eine andere Spalte oder zwischen zwei Karten (after, before: die Nachbarn; nie eine Zahl)." } }
     },
     {
-      "capability": "task.create", "call": "Items.create", "access": "write",
+      "capability": "task.create", "call": "Items.create", "label": "planning.cmd.task-create", "access": "write",
       "params": [
-        { "path": "title", "type": "text", "required": true },
-        { "path": "board", "type": "text" },
-        { "path": "column", "type": "text", "required": true },
-        { "path": "after", "type": "reference" },
-        { "path": "before", "type": "reference" }
+        { "path": "title", "type": "text", "required": true, "group": "planning.group.basic", "hint": "planning.hint.title", "order": 1 },
+        { "path": "board", "type": "text", "group": "planning.group.basic", "hint": "planning.hint.create-board", "order": 2 },
+        { "path": "column", "type": "text", "required": true, "group": "planning.group.basic", "hint": "planning.hint.column", "order": 3 },
+        { "path": "after", "type": "reference", "group": "planning.group.place", "hint": "planning.hint.after", "order": 4 },
+        { "path": "before", "type": "reference", "group": "planning.group.place", "hint": "planning.hint.before", "order": 5 }
       ],
       "help": { "topic": "planning-task-create", "text": { "en": "Create a task and put its card into a column, between two cards of the column (after, before). Without board the only board is meant; with none or several it is refused with the reason.", "de": "Legt eine Aufgabe an und stellt ihre Karte in eine Spalte, zwischen zwei Karten der Spalte (after, before). Ohne board gilt das einzige Board, bei keinem oder mehreren gibt es einen Fehler mit Grund." } }
     },
     {
-      "capability": "task.edit", "call": "Items.edit", "access": "write",
+      "capability": "task.edit", "call": "Items.edit", "label": "planning.cmd.task-edit", "access": "write",
       "params": [
-        { "path": "title", "type": "text" },
-        { "path": "description", "type": "text" },
-        { "path": "due", "type": "text" },
-        { "path": "priority", "type": "text" }
+        { "path": "title", "type": "text", "group": "planning.group.basic", "hint": "planning.hint.edit-title", "order": 1 },
+        { "path": "description", "type": "text", "group": "planning.group.basic", "hint": "planning.hint.edit-description", "order": 2 },
+        { "path": "due", "type": "time", "group": "planning.group.when", "hint": "planning.hint.edit-due", "order": 3 },
+        { "path": "priority", "type": "number", "group": "planning.group.importance", "hint": "planning.hint.edit-priority", "order": 4, "min": 0, "max": 9 }
       ],
       "help": { "topic": "planning-task-edit", "text": { "en": "Change a task: the fields that are given are set, the others stay (title, description, due as a local date-time such as 2026-12-01T09:00:00, priority as a whole number from 0 to 9). An empty description, due or priority removes it; a title cannot be empty. At least one field is needed. The card stays where it is. A wrong value is refused and nothing is written.", "de": "Ändert eine Aufgabe: die genannten Felder werden gesetzt, die anderen bleiben (Titel, Beschreibung, Fälligkeit als lokale Zeit wie 2026-12-01T09:00:00, Priorität als ganze Zahl von 0 bis 9). Eine leere Beschreibung, Fälligkeit oder Priorität entfernt sie; ein Titel darf nicht leer sein. Mindestens ein Feld ist nötig. Die Karte bleibt, wo sie ist. Ein falscher Wert wird abgelehnt und nichts wird geschrieben." } }
     },
     {
-      "capability": "task.delete", "call": "Items.delete", "access": "delete",
+      "capability": "task.delete", "call": "Items.delete", "label": "planning.cmd.task-delete", "access": "delete",
       "params": [],
       "help": { "topic": "planning-task-delete", "text": { "en": "Delete a task and its card.", "de": "Löscht eine Aufgabe und ihre Karte." } }
     }

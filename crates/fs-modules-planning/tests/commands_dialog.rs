@@ -1,0 +1,153 @@
+//! `catalog/commands.json` as the dialog reads it: title, access, the fields of each parameter, and that it says what the service does.
+//!
+//! Pattern: Contract test – the file is read by `fs_module::read_commands` (the reader of the host; names and types as in the
+//! contract of fs-interfaces `fs-module`); the arguments the service takes (a rejected unknown name) and the words of `texts/` are
+//! the truth it must agree with.
+
+use std::collections::BTreeSet;
+
+use fs_module::{Access, CommandKind, ParamKind, read_commands};
+
+const EN: &str = include_str!("../../../texts/en.mf2");
+const DE: &str = include_str!("../../../texts/de.mf2");
+const FILE: &str = include_str!("../../../catalog/commands.json");
+
+fn kind_of(key: &str) -> CommandKind {
+    if key == "task.create" {
+        CommandKind::Set
+    } else {
+        CommandKind::Record
+    }
+}
+
+fn ids(text: &str) -> BTreeSet<&str> {
+    text.lines()
+        .filter(|l| !l.starts_with(['#', ' ', '\t']))
+        .filter_map(|l| l.split_once(" = ").map(|(id, _)| id))
+        .collect()
+}
+
+#[test]
+fn every_command_has_a_title_and_the_access_it_really_has() {
+    let read = read_commands(FILE, kind_of).unwrap();
+    let want = [
+        ("card.move", Access::Write),
+        ("task.create", Access::Write),
+        ("task.edit", Access::Write),
+        ("task.delete", Access::Delete),
+    ];
+    let keys: Vec<_> = read.iter().map(|c| c.key.as_str()).collect();
+    assert_eq!(keys, want.clone().map(|(k, _)| k));
+    for (c, (_, access)) in read.iter().zip(want) {
+        assert_eq!(c.access, Some(access), "{}", c.key);
+        assert!(c.label.as_deref().unwrap().starts_with("planning.cmd."));
+        // nothing takes a move, an edit or a delete back by a command, and the service has no alternatives among its arguments
+        assert_eq!(
+            c.revert, None,
+            "{}: a revert the module does not have",
+            c.key
+        );
+        assert!(c.one_of.is_empty(), "{}", c.key);
+    }
+}
+
+#[test]
+fn the_parameters_are_the_arguments_the_service_takes() {
+    let read = read_commands(FILE, kind_of).unwrap();
+    let names = |key: &str| -> Vec<&str> {
+        read.iter()
+            .find(|c| c.key == key)
+            .unwrap()
+            .params
+            .iter()
+            .map(|p| p.name.as_str())
+            .collect()
+    };
+    assert_eq!(names("card.move"), ["board", "column", "after", "before"]);
+    assert_eq!(
+        names("task.create"),
+        ["title", "board", "column", "after", "before"]
+    );
+    assert_eq!(
+        names("task.edit"),
+        ["title", "description", "due", "priority"]
+    );
+    assert!(names("task.delete").is_empty());
+    for c in &read {
+        let required: Vec<_> = c
+            .params
+            .iter()
+            .filter(|p| p.required)
+            .map(|p| p.name.as_str())
+            .collect();
+        let want: &[&str] = match c.key.as_str() {
+            "card.move" => &["board", "column"],
+            "task.create" => &["title", "column"],
+            _ => &[],
+        };
+        assert_eq!(required, want, "{}", c.key);
+    }
+}
+
+#[test]
+fn types_and_limits_are_the_ones_the_service_checks() {
+    let read = read_commands(FILE, kind_of).unwrap();
+    let edit = read.iter().find(|c| c.key == "task.edit").unwrap();
+    let param = |n: &str| edit.params.iter().find(|p| p.name == n).unwrap();
+    // `priority` is a whole number 0 to 9: the service refuses 10 and -1 (tests/edit.rs), so the dialog may say so
+    assert_eq!(param("priority").kind, Some(ParamKind::from_word("number")));
+    assert_eq!(
+        (param("priority").min, param("priority").max),
+        (Some(0.0), Some(9.0))
+    );
+    assert_eq!(param("due").kind, Some(ParamKind::from_word("time")));
+    for c in &read {
+        for p in &c.params {
+            assert!(
+                !p.repeats && p.choices.is_empty() && p.default.is_empty(),
+                "{}",
+                p.name
+            );
+            if p.name != "priority" {
+                assert!(
+                    p.min.is_none() && p.max.is_none(),
+                    "{}: a limit the service does not check",
+                    p.name
+                );
+            }
+            let want = if matches!(p.name.as_str(), "after" | "before") {
+                "reference"
+            } else {
+                "text"
+            };
+            if p.name != "priority" && p.name != "due" {
+                assert_eq!(p.kind, Some(ParamKind::from_word(want)), "{}", p.name);
+            }
+        }
+    }
+}
+
+#[test]
+fn order_rises_groups_are_one_run_and_every_word_exists_in_both_languages() {
+    let (en, de) = (ids(EN), ids(DE));
+    for c in read_commands(FILE, kind_of).unwrap() {
+        let w = c.label.as_deref().unwrap();
+        assert!(en.contains(w) && de.contains(w), "{w}");
+        let (mut last, mut group, mut seen) = (0.0, None::<&str>, BTreeSet::new());
+        for p in &c.params {
+            let order = p.order.unwrap_or_else(|| panic!("{}: no order", p.name));
+            assert!(order > last, "{}: order does not rise", p.name);
+            last = order;
+            if p.group.as_deref() != group {
+                if let Some(g) = p.group.as_deref() {
+                    assert!(seen.insert(g), "{}: group {g} is split", c.key);
+                }
+                group = p.group.as_deref();
+            }
+            for w in [p.group.as_deref(), p.hint.as_deref()] {
+                let w = w.unwrap_or_else(|| panic!("{}: no group or hint", p.name));
+                assert!(en.contains(w) && de.contains(w), "{}: no word {w}", c.key);
+            }
+        }
+    }
+}

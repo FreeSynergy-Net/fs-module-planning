@@ -1,0 +1,39 @@
+# Wörter des Moduls planning (Unicode MessageFormat 2). Ein Eintrag je Beschriftung des Typkatalogs (catalog/types.bin) und je Wort von catalog/commands.json.
+# Quelle der Wahrheit; `fs-release pack-texts` packt sie. Bedeutung nach RFC 8984 (JSCalendar Task), kurz: eine Spaltenüberschrift.
+planning.task = Aufgabe
+planning.task.title = Titel
+planning.task.description = Beschreibung
+planning.task.due = Fällig
+planning.task.priority = Priorität
+planning.task.percent-complete = Erledigt in Prozent
+planning.task.estimated-duration = Geschätzte Dauer
+planning.task.progress = Fortschritt
+planning.task.progress.needs-action = Zu tun
+planning.task.progress.in-process = In Arbeit
+planning.task.progress.completed = Erledigt
+planning.task.progress.failed = Gescheitert
+planning.task.progress.cancelled = Abgebrochen
+planning.task.keywords = Stichwörter
+planning.task.color = Farbe
+planning.task.time-zone = Zeitzone
+planning.task.assignee = Zugewiesen an
+
+# Wörter der Befehle (catalog/commands.json): Titel, Gruppen und Hinweise des Dialogs
+planning.cmd.card-move = Karte verschieben
+planning.cmd.task-create = Neue Aufgabe
+planning.cmd.task-edit = Aufgabe bearbeiten
+planning.cmd.task-delete = Aufgabe löschen
+planning.group.basic = Aufgabe
+planning.group.place = Platz in der Spalte
+planning.group.when = Wann
+planning.group.importance = Wichtigkeit
+planning.hint.board = Board (Name oder Id)
+planning.hint.column = Spalte (ihre Id)
+planning.hint.after = Karte, die in der Spalte direkt vor dieser kommt; leer für keine
+planning.hint.before = Karte, die in der Spalte direkt nach dieser kommt; leer für keine
+planning.hint.title = Titel der Aufgabe (Pflicht)
+planning.hint.create-board = Board (Name oder Id); leer heißt das einzige Board
+planning.hint.edit-title = Neuer Titel; er darf nicht leer sein
+planning.hint.edit-description = Neue Beschreibung; leer entfernt sie
+planning.hint.edit-due = Neue Fälligkeit mit Datum und Uhrzeit, zum Beispiel 2026-12-01T09:00:00; leer entfernt sie
+planning.hint.edit-priority = Neue Priorität, eine ganze Zahl von 0 bis 9; leer entfernt sie

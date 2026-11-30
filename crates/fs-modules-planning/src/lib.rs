@@ -17,10 +17,12 @@
 mod args;
 mod boards;
 mod cards;
+mod catalog_file;
 mod changes;
 mod commands;
 mod core;
 mod core_conv;
+mod describe;
 mod edit;
 mod errors;
 mod facts;
@@ -49,7 +51,9 @@ mod write;
 #[cfg(test)]
 mod write_tests;
 
+pub use catalog_file::{read_type_catalog, type_catalog_bytes, type_registry};
 pub use core::PlanningCore;
+pub use describe::{PROGRESS, TASK, TaskType};
 pub use forms::{FORM_CARDS, FORM_NAME, FORM_ROWS, LEVEL, PROVIDER};
 pub use person_owner::person_owner;
 pub use root::{CAPABILITIES, CONTRACT_VERSION, Planning, actor_of};

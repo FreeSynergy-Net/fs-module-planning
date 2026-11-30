@@ -1,0 +1,39 @@
+# Words of the planning module (Unicode MessageFormat 2). One entry per label of the type catalog (catalog/types.bin) and per word of catalog/commands.json.
+# Source of truth; `fs-release pack-texts` packs it. Meaning after RFC 8984 (JSCalendar Task), short: a column header.
+planning.task = Task
+planning.task.title = Title
+planning.task.description = Description
+planning.task.due = Due
+planning.task.priority = Priority
+planning.task.percent-complete = Done in percent
+planning.task.estimated-duration = Estimated duration
+planning.task.progress = Progress
+planning.task.progress.needs-action = Needs action
+planning.task.progress.in-process = In process
+planning.task.progress.completed = Completed
+planning.task.progress.failed = Failed
+planning.task.progress.cancelled = Cancelled
+planning.task.keywords = Keywords
+planning.task.color = Color
+planning.task.time-zone = Time zone
+planning.task.assignee = Assigned to
+
+# Words of the commands (catalog/commands.json): titles, groups and hints of the dialog
+planning.cmd.card-move = Move card
+planning.cmd.task-create = New task
+planning.cmd.task-edit = Edit task
+planning.cmd.task-delete = Delete task
+planning.group.basic = Task
+planning.group.place = Place in the column
+planning.group.when = When
+planning.group.importance = Importance
+planning.hint.board = Board (name or id)
+planning.hint.column = Column (its id)
+planning.hint.after = Card that comes right before this one in the column; empty for none
+planning.hint.before = Card that comes right after this one in the column; empty for none
+planning.hint.title = Title of the task (required)
+planning.hint.create-board = Board (name or id); empty means the only board
+planning.hint.edit-title = New title; it cannot be empty
+planning.hint.edit-description = New description; empty removes it
+planning.hint.edit-due = New due date and time, for example 2026-12-01T09:00:00; empty removes it
+planning.hint.edit-priority = New priority, a whole number from 0 to 9; empty removes it
