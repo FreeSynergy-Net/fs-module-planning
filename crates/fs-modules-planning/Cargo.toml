@@ -36,11 +36,11 @@ fs-tasks-sample = { path = "../fs-tasks-sample", version = "0.0.8" }
 # The one place of the module name (socket, catalog, data folder): the client says it, the service uses it.
 fs-modules-planning-client = { path = "../fs-modules-planning-client", version = "0.0.8" }
 # One source per library: the same tags as the core and fs-rpc (v0.1.3 has fs-interfaces v0.1.0).
-fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "6a7964faa66f8c79678f3bc2a5c969106fb33d7b", version = "0.1.4" }
+fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "ec5a384d66d9ceb68ef13b7071e3a7010fa45e47", version = "0.1.4" }
 fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "f75c6e38ba0ae4e0877c20acded0c87c4d766c0b", version = "0.3.0" }
 fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "c566bf1d0376d8e10f59ca11cf8789dc46a07e03", version = "0.0.11" }
 # The owner is the person "me" of the module person (ADR 0104 E9), asked from its service and never made up. One source per library: it pins the same fs-rpc, fs-interfaces, fs-objects and fs-types.
-fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-modules-person", rev = "a4a1db0eff2208528df5bfdd0318f757ee5ba4c9", version = "0.0.3", features = ["client"] }
+fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-modules-person", rev = "15d081c7a9a072ae837ae5d58575419904d3454c", version = "0.0.3", features = ["client"] }
 capnp = "0.27"
 capnp-rpc = "0.27"
 serde_json = "1"
