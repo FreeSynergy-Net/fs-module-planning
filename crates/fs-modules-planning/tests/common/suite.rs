@@ -5,8 +5,8 @@
 
 use fs_interfaces::formsource_capnp::form_source;
 use fs_module::{
-    CommandKind, DeclaredCommand, DeclaredForm, FormSourceFixture, Ordered, Param, Sample,
-    ValueField, ValueKind, Verify,
+    CommandKind, DeclaredCommand, DeclaredForm, FormSourceFixture, Ordered, Sample, ValueField,
+    ValueKind, Verify, read_commands,
 };
 
 pub const FORM: &str = "cards-in-columns@1.4.0";
@@ -51,33 +51,15 @@ impl FormSourceFixture for Planning {
     }
 
     fn commands(&self) -> Vec<DeclaredCommand> {
-        let file: serde_json::Value =
-            serde_json::from_str(include_str!("../../../../catalog/commands.json")).unwrap();
-        file["commands"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|c| {
-                let key = c["capability"].as_str().unwrap().to_owned();
-                DeclaredCommand {
-                    kind: if key == "task.create" {
-                        CommandKind::Set
-                    } else {
-                        CommandKind::Record
-                    },
-                    params: c["params"]
-                        .as_array()
-                        .unwrap()
-                        .iter()
-                        .map(|p| Param {
-                            name: p["path"].as_str().unwrap().to_owned(),
-                            required: p["required"] == true,
-                        })
-                        .collect(),
-                    key,
-                }
-            })
-            .collect()
+        // The reader of the host, so the suite sees what the host sees (labels, access, groups, hints).
+        read_commands(include_str!("../../../../catalog/commands.json"), |key| {
+            if key == "task.create" {
+                CommandKind::Set
+            } else {
+                CommandKind::Record
+            }
+        })
+        .unwrap()
     }
 
     fn samples(&self) -> Vec<Sample> {
