@@ -25,6 +25,7 @@ planning.cmd.task-edit = Edit task
 planning.cmd.task-delete = Delete task
 planning.group.basic = Task
 planning.group.place = Place in the column
+planning.group.move = Move to
 planning.group.when = When
 planning.group.importance = Importance
 planning.hint.board = Board (name or id)

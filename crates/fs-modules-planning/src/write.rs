@@ -34,8 +34,10 @@ pub(crate) const UID_MAX: usize = 255;
 pub(crate) const RECORD_COMMANDS: [&str; 3] = ["card.move", "task.delete", "task.edit"];
 pub(crate) const SET_COMMANDS: [&str; 1] = ["task.create"];
 
-const MOVE_ARGS: [&str; 4] = ["board", "column", "after", "before"];
-const CREATE_ARGS: [&str; 5] = ["board", "column", "title", "after", "before"];
+/// The arguments `card.move` takes (the parameters of `catalog/commands.json`).
+pub const MOVE_ARGS: [&str; 4] = ["board", "column", "after", "before"];
+/// The arguments `task.create` takes.
+pub const CREATE_ARGS: [&str; 5] = ["board", "column", "title", "after", "before"];
 
 /// What a command made or changed: the record (empty for a delete), a short code for people, and the head of the unit of change it wrote.
 pub(crate) struct Done {

@@ -21,7 +21,11 @@ pub const PROGRESS: [&str; 5] = [
     "cancelled",
 ];
 
-/// The task as a data type: its fields are the properties of the RFC 8984 `Task` the service serves.
+/// The task as a data type: its fields are the properties of the RFC 8984 `Task` the service serves, except `assignee`.
+///
+/// `assignee` is no name of RFC 8984: it is derived from `participants` (the persons whose role is owner, `Task::assignees()`) and
+/// the service sends one value per person, so it is `multiple`. `participants` itself is a served fact but not described here
+/// (on purpose: the frontends show the derived `assignee`).
 pub struct TaskType;
 
 impl DescribesType for TaskType {
@@ -57,6 +61,10 @@ impl DescribesType for TaskType {
         .field(field("keywords", BasicType::Keywords, "keywords"))
         .field(field("color", BasicType::Color, "color"))
         .field(field("timeZone", BasicType::Text, "time-zone"))
-        .field(field("assignee", BasicType::Reference, "assignee").target("Person"))
+        .field(
+            field("assignee", BasicType::Reference, "assignee")
+                .target("Person")
+                .multiple(),
+        )
     }
 }

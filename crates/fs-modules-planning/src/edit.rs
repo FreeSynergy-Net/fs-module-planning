@@ -10,7 +10,8 @@ use crate::write::{
     BAD_ARGS, Done, Failure, INTERNAL, Ran, UNSUPPORTED, boxed, task_of, to_problem,
 };
 
-const EDIT_ARGS: [&str; 4] = ["title", "description", "due", "priority"];
+/// The arguments `task.edit` takes.
+pub const EDIT_ARGS: [&str; 4] = ["title", "description", "due", "priority"];
 
 /// `task.edit`: change the fields of the task `uid` that are given (`title`, `description`, `due`, `priority`), the others stay. An
 /// empty `description`, `due` or `priority` removes it; a `title` cannot be empty. `due` and `priority` are judged by the core as for any

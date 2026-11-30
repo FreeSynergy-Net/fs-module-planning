@@ -25,6 +25,7 @@ planning.cmd.task-edit = Aufgabe bearbeiten
 planning.cmd.task-delete = Aufgabe löschen
 planning.group.basic = Aufgabe
 planning.group.place = Platz in der Spalte
+planning.group.move = Verschieben nach
 planning.group.when = Wann
 planning.group.importance = Wichtigkeit
 planning.hint.board = Board (Name oder Id)

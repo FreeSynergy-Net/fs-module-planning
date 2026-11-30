@@ -1,12 +1,13 @@
 //! `catalog/commands.json` as the dialog reads it: title, access, the fields of each parameter, and that it says what the service does.
 //!
 //! Pattern: Contract test – the file is read by `fs_module::read_commands` (the reader of the host; names and types as in the
-//! contract of fs-interfaces `fs-module`); the arguments the service takes (a rejected unknown name) and the words of `texts/` are
+//! contract of fs-interfaces `fs-module`); the argument lists of the service (`MOVE_ARGS`, `CREATE_ARGS`, `EDIT_ARGS`) and the words of `texts/` are
 //! the truth it must agree with.
 
 use std::collections::BTreeSet;
 
 use fs_module::{Access, CommandKind, ParamKind, read_commands};
+use fs_modules_planning::{CREATE_ARGS, EDIT_ARGS, MOVE_ARGS};
 
 const EN: &str = include_str!("../../../texts/en.mf2");
 const DE: &str = include_str!("../../../texts/de.mf2");
@@ -63,15 +64,18 @@ fn the_parameters_are_the_arguments_the_service_takes() {
             .map(|p| p.name.as_str())
             .collect()
     };
-    assert_eq!(names("card.move"), ["board", "column", "after", "before"]);
-    assert_eq!(
-        names("task.create"),
-        ["title", "board", "column", "after", "before"]
-    );
-    assert_eq!(
-        names("task.edit"),
-        ["title", "description", "due", "priority"]
-    );
+    // the argument lists of the service itself (a name the service does not know is refused), as sets
+    let same = |key: &str, service: &[&str]| {
+        let (a, b): (BTreeSet<_>, BTreeSet<_>) = (
+            names(key).into_iter().collect(),
+            service.iter().copied().collect(),
+        );
+        assert_eq!(a, b, "{key}");
+        assert_eq!(names(key).len(), service.len(), "{key}: a name twice");
+    };
+    same("card.move", &MOVE_ARGS);
+    same("task.create", &CREATE_ARGS);
+    same("task.edit", &EDIT_ARGS);
     assert_eq!(names("task.delete"), Vec::<&str>::new());
     for c in &read {
         let required: Vec<_> = c
