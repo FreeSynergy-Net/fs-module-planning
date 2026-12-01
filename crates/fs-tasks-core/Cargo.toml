@@ -5,17 +5,18 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
+publish = ["freesynergy"]
 
 [features]
 # Cap'n Proto contract: the schema and generated code live in fs-interfaces (ADR 0045).
 contract = ["dep:capnp"]
 
 [dependencies]
-fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "5da30d77614e2a0b189858e461874ec68b2ee560", version = "0.0.11" }
+fs-objects = { version = "0.1", registry = "freesynergy" }
 # The hand order of the cards of a board: a rank key per card (fractional index), never a position number.
-fs-rank = { path = "../fs-rank", version = "0.0.8" }
+fs-rank = { path = "../fs-rank", version = "0.1.0", registry = "freesynergy" }
 # Shared JSCalendar types (time, rule, participants, upgrade, validation, iCalendar); Task itself is ours (ADR 0050).
-fs-jscalendar = { git = "https://github.com/FreeSynergy-Net/fs-jscalendar", rev = "99432936d6b1f546311cdb9438df3d9814f5e680", version = "0.0.7" }
+fs-jscalendar = { version = "0.1", registry = "freesynergy" }
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -25,10 +26,10 @@ async-trait = "0.1"
 tokio = { version = "1", features = ["sync"] }
 capnp = { version = "0.27", optional = true }
 # The contract and the provider rule (ADR 0045). The generated code is re-exported with feature `contract`.
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "10ff5d40aeab45ff4737b173babd98d38c4fd3ae", version = "0.3.0" }
+fs-interfaces = { version = "0.4", registry = "freesynergy" }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["full"] }
 tempfile = "3"
 # a store owner for the tests (`testing::owner()`, `testing::options()`)
-fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "5da30d77614e2a0b189858e461874ec68b2ee560", version = "0.0.11", features = ["testing"] }
+fs-objects = { version = "0.1", registry = "freesynergy", features = ["testing"] }

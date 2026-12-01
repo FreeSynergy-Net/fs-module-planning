@@ -7,15 +7,15 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 rust-version.workspace = true
-publish = false
+publish = ["freesynergy"]
 
 [dependencies]
-fs-tasks-core = { path = "../fs-tasks-core", version = "0.0.8" }
+fs-tasks-core = { path = "../fs-tasks-core", version = "0.1.0", registry = "freesynergy" }
 # The people: the ONE sample of the person directory (names, references, addresses), the same fs-interfaces source and fs-types as the module.
-fs-person-directory = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "10ff5d40aeab45ff4737b173babd98d38c4fd3ae", version = "0.3.0" }
-fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "ddd9e136b316d79dd2f8d0de7964fcbc24f195e0", version = "0.0.8" }
+fs-person-directory = { version = "0.4", registry = "freesynergy" }
+fs-types = { version = "0.1", registry = "freesynergy" }
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 
 [dev-dependencies]
 # Only the tests use it (`Dur::parse`).
-fs-jscalendar = { git = "https://github.com/FreeSynergy-Net/fs-jscalendar", rev = "99432936d6b1f546311cdb9438df3d9814f5e680", version = "0.0.7" }
+fs-jscalendar = { version = "0.1", registry = "freesynergy" }

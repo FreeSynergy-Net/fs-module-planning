@@ -1,0 +1,48 @@
+# Early signal before the entry in the registry (ADR 0093): the gate is ONE implementation in fs-release
+# (actions/semver-baseline): baseline = ALWAYS the newest version of the package in the registry `freesynergy`
+# (unpacked .crate), never a git tag. `version` is the NEW version (this head). No version of the package in the
+# registry yet = green, the log says "no baseline: first registry version" (that is the case for both packages:
+# the first entry is the next version). Runs on every tag, on every unreviewed/* push and by hand.
+name: semver
+on:
+  push:
+    tags: ["v*"]
+    branches: ["unreviewed/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  semver:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: FreeSynergy-Net/fs-release/actions/setup-rust@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
+      - name: semver fs-rank
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
+        with:
+          package: fs-rank
+          version: "0.1.0"
+      - name: semver fs-tasks-core
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
+        with:
+          package: fs-tasks-core
+          version: "0.1.0"
+      - name: semver fs-tasks-sample
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
+        with:
+          package: fs-tasks-sample
+          version: "0.1.0"
+      - name: semver fs-modules-planning
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
+        with:
+          package: fs-modules-planning
+          version: "0.1.0"
+      - name: semver fs-modules-planning-client
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a02b6aca6c60111c6a5d298d2c21822ebf7206c7
+        with:
+          package: fs-modules-planning-client
+          version: "0.1.0"
