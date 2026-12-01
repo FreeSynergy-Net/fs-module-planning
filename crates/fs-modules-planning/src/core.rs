@@ -48,7 +48,7 @@ impl PlanningCore {
     /// The module over `repo` (its owner is the owner of the store); the rules say what the provider of `repo` supports.
     #[must_use]
     pub fn new(repo: Arc<TaskRepo>) -> Self {
-        let rules = PlanningRules::new(repo.capabilities());
+        let rules = PlanningRules::new(repo.capabilities()).with_owner(repo.owner().clone());
         Self::with_rules(repo, rules)
     }
 

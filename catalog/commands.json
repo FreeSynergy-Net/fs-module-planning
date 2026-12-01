@@ -1,6 +1,6 @@
 {
   "module": "planning",
-  "version": "0.0.3",
+  "version": "0.1.0",
   "contract": "planning",
   "scope": "own-contract",
   "form_source_level": 2,
@@ -41,6 +41,26 @@
       "capability": "task.delete", "call": "Items.delete", "label": "planning.cmd.task-delete", "access": "delete", "question": "planning.ask.task-delete",
       "params": [],
       "help": { "topic": "planning-task-delete", "text": { "en": "Delete a task and its card.", "de": "Löscht eine Aufgabe und ihre Karte." } }
+    },
+    {
+      "capability": "board.create", "call": "Boards.create", "label": "planning.cmd.board-create", "access": "write",
+      "params": [
+        { "path": "name", "type": "text", "required": true, "label": "planning.param.board-name", "group": "planning.group.board", "hint": "planning.hint.board-name", "order": 1 },
+        { "path": "label", "type": "text", "label": "planning.param.board-label", "group": "planning.group.board", "hint": "planning.hint.board-label", "order": 2 }
+      ],
+      "help": { "topic": "planning-board-create", "text": { "en": "Create a board with the standard columns (also when there is no board yet). label is optional: the board then shows the tasks that carry it (empty: every task). The answer is the id of the board.", "de": "Legt ein Board mit den Standardspalten an (auch wenn es noch kein Board gibt). label ist optional: das Board zeigt dann die Aufgaben mit diesem Label (leer: alle Aufgaben). Die Antwort ist die Id des Boards." } }
+    },
+    {
+      "capability": "board.rename", "call": "Boards.rename", "label": "planning.cmd.board-rename", "access": "write",
+      "params": [
+        { "path": "name", "type": "text", "required": true, "label": "planning.param.board-name", "group": "planning.group.board", "hint": "planning.hint.board-new-name", "order": 1 }
+      ],
+      "help": { "topic": "planning-board-rename", "text": { "en": "Give a board a new name (record: its id or its name). Columns, cards and label stay; a change by someone else in between is a conflict, nothing is lost.", "de": "Gibt einem Board einen neuen Namen (record: seine Id oder sein Name). Spalten, Karten und Label bleiben; eine Änderung eines anderen dazwischen ist ein Konflikt, nichts geht verloren." } }
+    },
+    {
+      "capability": "board.delete", "call": "Boards.delete", "label": "planning.cmd.board-delete", "access": "delete", "question": "planning.ask.board-delete",
+      "params": [],
+      "help": { "topic": "planning-board-delete", "text": { "en": "Delete a board (record: its id or its name); its tasks stay. Only the owner of the store may do it, and the host asks first.", "de": "Löscht ein Board (record: seine Id oder sein Name); seine Aufgaben bleiben. Nur der Besitzer des Speichers darf es, und der Host fragt vorher." } }
     }
   ]
 }

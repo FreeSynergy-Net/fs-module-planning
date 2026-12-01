@@ -7,14 +7,16 @@
 use std::collections::BTreeSet;
 
 use fs_module::{Access, CommandKind, ParamKind, read_commands};
-use fs_modules_planning::{CREATE_ARGS, EDIT_ARGS, MOVE_ARGS};
+use fs_modules_planning::{
+    BOARD_CREATE_ARGS, BOARD_RENAME_ARGS, CREATE_ARGS, EDIT_ARGS, MOVE_ARGS,
+};
 
 const EN: &str = include_str!("../../../texts/en.mf2");
 const DE: &str = include_str!("../../../texts/de.mf2");
 const FILE: &str = include_str!("../../../catalog/commands.json");
 
 fn kind_of(key: &str) -> CommandKind {
-    if key == "task.create" {
+    if key == "task.create" || key == "board.create" {
         CommandKind::Set
     } else {
         CommandKind::Record
@@ -36,6 +38,9 @@ fn every_command_has_a_title_and_the_access_it_really_has() {
         ("task.create", Access::Write),
         ("task.edit", Access::Write),
         ("task.delete", Access::Delete),
+        ("board.create", Access::Write),
+        ("board.rename", Access::Write),
+        ("board.delete", Access::Delete),
     ];
     let keys: Vec<_> = read.iter().map(|c| c.key.as_str()).collect();
     assert_eq!(keys, want.clone().map(|(k, _)| k));
@@ -76,6 +81,9 @@ fn the_parameters_are_the_arguments_the_service_takes() {
     same("card.move", &MOVE_ARGS);
     same("task.create", &CREATE_ARGS);
     same("task.edit", &EDIT_ARGS);
+    same("board.create", &BOARD_CREATE_ARGS);
+    same("board.rename", &BOARD_RENAME_ARGS);
+    assert_eq!(names("board.delete"), Vec::<&str>::new());
     assert_eq!(names("task.delete"), Vec::<&str>::new());
     for c in &read {
         let required: Vec<_> = c
@@ -87,6 +95,7 @@ fn the_parameters_are_the_arguments_the_service_takes() {
         let want: &[&str] = match c.key.as_str() {
             "card.move" => &["board", "column"],
             "task.create" => &["title", "column"],
+            "board.create" | "board.rename" => &["name"],
             _ => &[],
         };
         assert_eq!(required, want, "{}", c.key);

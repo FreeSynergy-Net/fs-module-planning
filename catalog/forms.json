@@ -67,6 +67,20 @@
   {
     "name": "rows",
     "version": "1.0.0",
+    "type": "Board",
+    "map": {
+      "items": "Board",
+      "label": "label",
+      "order": "order"
+    },
+    "fields": {
+      "label": "text",
+      "order": "number"
+    }
+  },
+  {
+    "name": "rows",
+    "version": "1.0.0",
     "type": "Task",
     "map": {
       "items": "Task",

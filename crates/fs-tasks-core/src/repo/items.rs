@@ -255,6 +255,8 @@ fn capabilities() -> Capabilities {
     for id in [
         "board.open",
         "board.create",
+        "board.rename",
+        "board.delete",
         "column.create",
         "column.limit",
         "card.move",

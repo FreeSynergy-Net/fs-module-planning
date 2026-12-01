@@ -16,6 +16,7 @@ use fs_rpc::{Problem, run_to_end};
 use fs_tasks_core::{BoardEntry, Boards, Error, TaskEntry, TaskItems, TaskRepo};
 
 use crate::args::{Pairs, check_uid, take, take_neighbour, text_args};
+use crate::board_cmds::BOARD_COMMANDS;
 use crate::errors::rpc_error;
 use crate::place::{create_placed, place};
 
@@ -108,6 +109,7 @@ pub(crate) fn is_known(command: &str) -> bool {
     RECORD_COMMANDS
         .iter()
         .chain(&SET_COMMANDS)
+        .chain(&BOARD_COMMANDS)
         .any(|k| *k == command)
 }
 

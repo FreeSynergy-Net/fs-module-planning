@@ -85,6 +85,12 @@ impl TaskRepo {
         }
     }
 
+    /// The owner of the store (the person the written objects belong to): what a module asks when a right is "only the owner".
+    #[must_use]
+    pub fn owner(&self) -> &PersonRef {
+        &self.by.owner
+    }
+
     /// The same tasks written as another actor: one per connection of a service, which learns who is on it from the system.
     /// The store, the write turn and the subscribers stay shared.
     #[must_use]

@@ -5,6 +5,7 @@
 use fs_tasks_core::TaskRepo;
 
 use crate::args::Pairs;
+use crate::board_cmds::{create_board, delete_board, rename_board};
 use crate::edit::edit_task;
 use crate::write::{Failure, Ran, UNKNOWN_COMMAND, boxed, create_task, delete_task, move_card};
 
@@ -21,6 +22,9 @@ pub(crate) async fn dispatch(
         "task.create" => create_task(repo, &record, args).await,
         "task.delete" => delete_task(repo, &record, args, expect).await,
         "task.edit" => edit_task(repo, &record, args, expect).await,
+        "board.create" => create_board(repo, &record, args).await,
+        "board.rename" => rename_board(repo, &record, args).await,
+        "board.delete" => delete_board(repo, &record, args).await,
         other => Err(boxed(UNKNOWN_COMMAND, format!("no command {other:?}"), 404)),
     }
 }

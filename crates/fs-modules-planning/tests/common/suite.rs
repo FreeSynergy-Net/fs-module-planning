@@ -38,22 +38,41 @@ impl FormSourceFixture for Planning {
     fn forms(&self) -> Vec<DeclaredForm> {
         let forms: serde_json::Value =
             serde_json::from_str(include_str!("../../../../catalog/forms.json")).unwrap();
-        vec![DeclaredForm {
-            key: FORM.into(),
-            scope: "work".into(),
-            fields: forms[0]["fields"]
-                .as_object()
-                .unwrap()
-                .keys()
-                .cloned()
-                .collect(),
-        }]
+        let boards = forms
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|f| f["type"] == "Board")
+            .unwrap();
+        vec![
+            DeclaredForm {
+                key: FORM.into(),
+                scope: "work".into(),
+                fields: forms[0]["fields"]
+                    .as_object()
+                    .unwrap()
+                    .keys()
+                    .cloned()
+                    .collect(),
+            },
+            // the boards: the form `rows@1.0.0` of the type `Board`, scope `boards`; the commands of a board are offered there
+            DeclaredForm {
+                key: "rows@1.0.0".into(),
+                scope: "boards".into(),
+                fields: boards["fields"]
+                    .as_object()
+                    .unwrap()
+                    .keys()
+                    .cloned()
+                    .collect(),
+            },
+        ]
     }
 
     fn commands(&self) -> Vec<DeclaredCommand> {
         // The reader of the host, so the suite sees what the host sees (labels, access, groups, hints).
         read_commands(include_str!("../../../../catalog/commands.json"), |key| {
-            if key == "task.create" {
+            if key == "task.create" || key == "board.create" {
                 CommandKind::Set
             } else {
                 CommandKind::Record
@@ -101,6 +120,28 @@ impl FormSourceFixture for Planning {
                 args: vec![a("title", "Edited"), a("priority", "2")],
                 makes_record: true,
                 verify: value("title", "Edited"),
+            },
+            // the boards: read back by the form `rows@1.0.0` scope `boards` in `tests/boards.rs`; here the suite sees that they run
+            Sample {
+                command: "board.create".into(),
+                record: String::new(),
+                args: vec![a("name", "extra")],
+                makes_record: true,
+                verify: Verify::None,
+            },
+            Sample {
+                command: "board.rename".into(),
+                record: "extra".into(),
+                args: vec![a("name", "extra-2")],
+                makes_record: true,
+                verify: Verify::None,
+            },
+            Sample {
+                command: "board.delete".into(),
+                record: "extra-2".into(),
+                args: vec![],
+                makes_record: false,
+                verify: Verify::None,
             },
             Sample {
                 command: "task.delete".into(),

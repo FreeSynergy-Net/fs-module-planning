@@ -6,8 +6,6 @@
 
 use std::sync::Arc;
 
-use fs_interfaces::owner::LocalOwner as _;
-use fs_interfaces::owner::fake::FixedOwner;
 use fs_objects::{Store, TursoStore};
 use fs_tasks_core::model::ActorType;
 use fs_tasks_core::{Boards, Task, TaskItems, TaskRepo};
@@ -24,7 +22,8 @@ pub struct World {
 /// An empty store (no board, no card) whose change channel holds `capacity` changes (a small one makes a slow feed lag).
 pub async fn empty(capacity: usize) -> World {
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
-    let owner = FixedOwner(fs_objects::testing::owner()).owner().unwrap();
+    // the owner of the store is the person the connections of `ports()` act for: `board.delete` is for the owner only
+    let owner = super::person(super::OWNER);
     let mut options = fs_objects::OpenOptions::default().with_owner(owner.clone());
     options.subscribe_capacity = capacity;
     let store = TursoStore::open_with(dir.path().join("objects.db"), options)

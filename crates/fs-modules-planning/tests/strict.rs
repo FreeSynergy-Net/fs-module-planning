@@ -122,13 +122,19 @@ fn valid(key: &str) -> Vec<(&'static str, &'static str)> {
             ("due", "2026-12-01T09:00:00"),
             ("priority", "3"),
         ],
+        "board.create" => vec![("name", "extra"), ("label", "")],
+        "board.rename" => vec![("name", "renamed")],
         _ => vec![],
     }
 }
 
 fn record_of(key: &str, uid: &str) -> String {
-    if key == "task.create" {
+    if key == "task.create" || key == "board.create" {
         String::new()
+    } else if key == "board.rename" {
+        "extra".to_owned()
+    } else if key == "board.delete" {
+        "renamed".to_owned()
     } else {
         uid.to_owned()
     }
@@ -213,7 +219,15 @@ async fn every_command_of_the_file_is_served_and_its_arguments_are_strict() {
                     .copied()
                     .filter(|(k, _)| required.contains(k))
                     .collect();
-                if key != "task.delete" && key != "task.edit" {
+                if ![
+                    "task.delete",
+                    "task.edit",
+                    "board.create",
+                    "board.rename",
+                    "board.delete",
+                ]
+                .contains(&key)
+                {
                     call(&source, key, &rec, &without_optional)
                         .await
                         .unwrap_or_else(|e| panic!("{key}: {e:?}"));

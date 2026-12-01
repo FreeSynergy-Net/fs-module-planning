@@ -6,6 +6,7 @@
 
 use fs_tasks_core::TaskItems;
 
+use crate::board_rows::BOARDS;
 use crate::cards::Card;
 use crate::errors::rpc_error;
 use crate::forms::Reading;
@@ -44,7 +45,7 @@ const TASK_FIELDS: [&str; 14] = [
 ];
 
 impl Reading {
-    /// One page of `rows@1.0.0` in `scope`: the lanes for `lanes:...`, else the tasks of the board (empty = every board). Returns the
+    /// One page of `rows@1.0.0` in `scope`: the boards for `boards`, the lanes for `lanes:...`, else the tasks of the board (empty = every board). Returns the
     /// total and the rows from `skip`, at most `limit`.
     pub(crate) async fn list_page(
         &self,
@@ -52,6 +53,9 @@ impl Reading {
         skip: usize,
         limit: usize,
     ) -> capnp::Result<(usize, Vec<Row>)> {
+        if scope == BOARDS {
+            return self.board_rows(skip, limit).await;
+        }
         if let Some(lanes) = scope.strip_prefix(LANES) {
             let lanes = self.lanes(lanes).await?;
             let rows = lanes.iter().enumerate().skip(skip).take(limit);

@@ -15,6 +15,8 @@
 #![allow(clippy::missing_errors_doc, clippy::unused_async_trait_impl)]
 
 mod args;
+mod board_cmds;
+mod board_rows;
 mod boards;
 mod cards;
 mod catalog_file;
@@ -51,6 +53,7 @@ mod write;
 #[cfg(test)]
 mod write_tests;
 
+pub use board_cmds::{BOARD_CREATE_ARGS, BOARD_RENAME_ARGS};
 pub use catalog_file::{read_type_catalog, type_catalog_bytes, type_registry};
 pub use core::PlanningCore;
 pub use describe::{PROGRESS, TASK, TaskType};

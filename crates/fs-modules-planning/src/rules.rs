@@ -8,23 +8,34 @@
 //! asks for every record of a page and for a blob) is named and allowed on purpose (`form.read -> Allow`): there are no rights per person
 //! yet, only the owner reaches the socket, so reading is what it was; it does not rely on the command being unknown.
 //! A command of this module that the provider cannot do is `not-possible` (403, `apply` never runs).
+//! `board.delete` is for the owner of the store only (`with_owner`): another person is `not-owner` (403, `apply` never runs); the
+//! owner is what `PlanningCore::new` takes from the repo (`TaskRepo::owner`), the person of the connection is `Ask::who.person`.
 
 use fs_interfaces::Capabilities;
 use fs_interfaces::module::{Ask, HiddenReason, RightsRules, Verdict};
 use fs_rpc::{READ_COMMAND, REVERT_COMMAND, WATCH_COMMAND};
+use fs_types::PersonRef;
 
 use crate::write::is_known;
 
 /// The rules of planning: the commands of `catalog/commands.json` the provider supports, and taking back and watching.
 pub struct PlanningRules {
     caps: Capabilities,
+    owner: Option<PersonRef>,
 }
 
 impl PlanningRules {
     /// The rules for a provider that says `caps` (`TaskItems::capabilities`).
     #[must_use]
     pub fn new(caps: Capabilities) -> Self {
-        Self { caps }
+        Self { caps, owner: None }
+    }
+
+    /// The rules for a store of `owner`: `board.delete` is for the owner only (a board is the owner's, and its tasks lose their place on it).
+    #[must_use]
+    pub fn with_owner(mut self, owner: PersonRef) -> Self {
+        self.owner = Some(owner);
+        self
     }
 }
 
@@ -36,6 +47,9 @@ impl RightsRules for PlanningRules {
         }
         if is_known(command) && !self.caps.is_supported(command) {
             return Verdict::deny("not-possible");
+        }
+        if command == "board.delete" && self.owner.as_ref().is_some_and(|o| *o != ask.who.person) {
+            return Verdict::deny("not-owner");
         }
         Verdict::Allow
     }
