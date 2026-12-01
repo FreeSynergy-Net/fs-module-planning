@@ -120,3 +120,48 @@ async fn a_page_of_the_boards_offers_the_board_commands_only() {
         })
         .await;
 }
+
+/// The keys the page of `form` / `scope` offers on the set (a new record): `page.may`.
+async fn offered(source: &form_source::Client, form: &str, scope: &str) -> Vec<String> {
+    let mut request = source.page_request();
+    {
+        let mut p = request.get();
+        p.set_form(form);
+        p.set_scope(scope);
+        p.set_limit(10);
+    }
+    let answer = request.send().promise.await.unwrap();
+    let page = answer.get().unwrap().get_page().unwrap();
+    page.get_may()
+        .unwrap()
+        .iter()
+        .map(|k| k.unwrap().to_string().unwrap())
+        .collect()
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_new_task_is_offered_only_when_a_board_exists() {
+    let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
+    LocalSet::new()
+        .run_until(async {
+            let (socket, _stop) = serve(dir.path()).await;
+            let connection = fs_rpc::connect::<form_source::Client>(&socket)
+                .await
+                .unwrap();
+            let source = connection.client.clone();
+            // empty store: the boards offer `board.create`; the cards offer nothing to create
+            assert_eq!(offered(&source, BOARDS, "boards").await, ["board.create"]);
+            assert!(offered(&source, "cards-in-columns@1.4.0", "").await.is_empty());
+            assert!(offered(&source, BOARDS, "").await.is_empty());
+            // still refused when asked anyway (the second guard stays): bad arguments, 400
+            let refused = call(&source, "task.create", "", &[("title", "A"), ("column", "todo")])
+                .await
+                .unwrap_err();
+            assert!(format!("{refused:?}").contains("form-source-bad-arguments"), "{refused:?}");
+            // with a board the new task is offered again
+            call(&source, "board.create", "", &[("name", "Home")]).await.unwrap();
+            assert_eq!(offered(&source, "cards-in-columns@1.4.0", "").await, ["task.create"]);
+            assert_eq!(offered(&source, BOARDS, "boards").await, ["board.create"]);
+        })
+        .await;
+}

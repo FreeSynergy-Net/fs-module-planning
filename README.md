@@ -6,7 +6,7 @@ FreeSynergy planning modules: dependencies (RFC 9253), critical path, hand order
 
 ## Status
 
-Latest tag: v0.0.8; the next release is 0.1.0 (break: all own dependencies come from the registry `freesynergy`).
+Latest tag: v0.1.0; the next release is 0.1.1 (fix: `task.create` is not offered while the store has no board). Since 0.1.0 all own dependencies come from the registry `freesynergy`.
 
 The old island (`fs-tasks-local`, `fs-tasks-testdata`, `fs-tasks-server`, frozen `tasks_v1`, old git pins) was removed in 0.1.0; its history stays in the branch `archive/tasks-legacy-before-0-1-0` (list of sha256 of the moved files: `docs/insel-umzug-sha256.txt`). Today the repository holds the crates `fs-rank`, `fs-tasks-core`, `fs-tasks-sample`, `fs-modules-planning` and `fs-modules-planning-client`.
 
@@ -41,7 +41,7 @@ Licence: MIT OR Apache-2.0.
 
 ## Auf Deutsch
 
-FreeSynergy-Planungsmodule: Abhaengigkeiten (RFC 9253), kritischer Pfad, Handreihenfolge, Checklisten, Fortschrittszustaende, Ansprueche und das Aufgaben-Datenmodul (JSCalendar Task, RFC 8984; VTODO, RFC 5545). Mit Hilfe von Claude (KI) gebaut. Lizenz MIT OR Apache-2.0. Stand: Die alte Insel (`fs-tasks-local`, `fs-tasks-testdata`, `fs-tasks-server`) ist in 0.1.0 entfernt; ihr Verlauf bleibt im Zweig `archive/tasks-legacy-before-0-1-0`. Neuester Tag: v0.0.2; das naechste Release ist 0.0.3. Die Umbenennung zu `fs-todo` bleibt ein spaeterer Schritt; ein Bausatz `fs-planning` entsteht erst, wenn mindestens zwei Programme die Teile nutzen (ADR 0101 E2).
+FreeSynergy-Planungsmodule: Abhaengigkeiten (RFC 9253), kritischer Pfad, Handreihenfolge, Checklisten, Fortschrittszustaende, Ansprueche und das Aufgaben-Datenmodul (JSCalendar Task, RFC 8984; VTODO, RFC 5545). Mit Hilfe von Claude (KI) gebaut. Lizenz MIT OR Apache-2.0. Stand: Die alte Insel (`fs-tasks-local`, `fs-tasks-testdata`, `fs-tasks-server`) ist in 0.1.0 entfernt; ihr Verlauf bleibt im Zweig `archive/tasks-legacy-before-0-1-0`. Neuester Tag: v0.1.0; das naechste Release ist 0.1.1. Die Umbenennung zu `fs-todo` bleibt ein spaeterer Schritt; ein Bausatz `fs-planning` entsteht erst, wenn mindestens zwei Programme die Teile nutzen (ADR 0101 E2).
 
 **Aufgabe aendern:** der Befehl `task.edit` (`record` = die uid; `title`, `description`, `due`, `priority`; mindestens eines, ein leeres optionales Feld entfernt es) steht im Dienst und in `catalog/commands.json`; der Dienst bedient auch `Items.edit` des Vertrags.
 

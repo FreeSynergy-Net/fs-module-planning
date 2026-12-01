@@ -4,7 +4,7 @@
 //! reading `PlanningCore::page` uses (the wire of `FormSource` is `Guarded`).
 
 use fs_interfaces::Capabilities;
-use fs_tasks_core::TaskItems as _;
+use fs_tasks_core::{Boards as _, TaskItems as _};
 
 use crate::board_cmds::{BOARD_RECORD_COMMANDS, BOARD_SET_COMMANDS};
 use crate::board_rows::BOARDS;
@@ -59,7 +59,12 @@ impl Reading {
                 may(&caps, &BOARD_SET_COMMANDS),
             )
         } else {
-            (may(&caps, &RECORD_COMMANDS), may(&caps, &SET_COMMANDS))
+            // a new card needs a board to sit on: with no board in the store only `board.create` is offered (at the boards)
+            let mut on_set = may(&caps, &SET_COMMANDS);
+            if self.repo.boards().await.map_err(crate::errors::rpc_error)?.is_empty() {
+                on_set.retain(|k| *k != "task.create");
+            }
+            (may(&caps, &RECORD_COMMANDS), on_set)
         };
         Ok(PageData {
             total,
