@@ -5,6 +5,15 @@
 
 mod common;
 
+/// The commands that run once only: a second run would find the record changed or gone, or make the same name twice.
+const ONCE: [&str; 5] = [
+    "task.delete",
+    "task.edit",
+    "board.create",
+    "board.rename",
+    "board.delete",
+];
+
 use common::{board_with, call, page, serve, titles};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_modules_planning::FORM_CARDS;
@@ -219,15 +228,7 @@ async fn every_command_of_the_file_is_served_and_its_arguments_are_strict() {
                     .copied()
                     .filter(|(k, _)| required.contains(k))
                     .collect();
-                if ![
-                    "task.delete",
-                    "task.edit",
-                    "board.create",
-                    "board.rename",
-                    "board.delete",
-                ]
-                .contains(&key)
-                {
+                if !ONCE.contains(&key) {
                     call(&source, key, &rec, &without_optional)
                         .await
                         .unwrap_or_else(|e| panic!("{key}: {e:?}"));

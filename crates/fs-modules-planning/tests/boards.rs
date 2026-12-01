@@ -86,7 +86,7 @@ async fn the_first_board_is_made_renamed_and_deleted_on_an_empty_store() {
 
             // delete by name: the board is gone, its task stays
             call(&source, "board.delete", "House", &[]).await.unwrap();
-            assert!(names(&source).await.is_empty());
+            assert_eq!(names(&source).await.len(), 0);
             // the task is still in the store (it only has no board to show it)
             assert!(
                 repo.get_by_uid(&uid).await.unwrap().is_some(),
