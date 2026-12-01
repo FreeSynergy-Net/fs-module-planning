@@ -1,7 +1,7 @@
 //! Wire types <-> the Rust interface types of `TaskItems`.
 //!
 //! Pattern: Adapter — small pure functions between generated Cap'n Proto structs and
-//! `TaskQuery` / `Relation`; the RPC server (`fs-tasks-server`) calls these.
+//! `TaskQuery` / `Relation`; the RPC server (`fs-modules-planning`) calls these.
 
 use capnp::Result;
 

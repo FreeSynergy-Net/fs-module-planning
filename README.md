@@ -8,9 +8,8 @@ FreeSynergy planning modules: dependencies (RFC 9253), critical path, hand order
 
 Latest tag: v0.0.8; the next release is 0.1.0 (break: all own dependencies come from the registry `freesynergy`).
 
-Today this repository is ONE tasks provider plus ONE test kit, moved unchanged from [fs-tasks](https://github.com/FreeSynergy/fs-tasks) (main `ae7be9da0168ed2c05eeca4ce0ff48c4c7a4dae0`): `crates/fs-tasks-local` (provider of the `Tasks` trait `tasks_v1` over typed fs-objects v5 tables) and `crates/fs-tasks-testdata` (fake, conformance rules, sample data) with the type `Task`, under their old names. Both crates have version 0.0.1. All 150 files are byte for byte equal to the source (list of sha256: `docs/insel-umzug-sha256.txt`). Git pins are as in fs-tasks (fs-objects v0.0.2, fs-types = fs-interfaces v0.0.22, fs-jscalendar v0.0.2, fs-people rev 358a8145).
+The old island (`fs-tasks-local`, `fs-tasks-testdata`, `fs-tasks-server`, frozen `tasks_v1`, old git pins) was removed in 0.1.0; its history stays in the branch `archive/tasks-legacy-before-0-1-0` (list of sha256 of the moved files: `docs/insel-umzug-sha256.txt`). Today the repository holds the crates `fs-rank`, `fs-tasks-core`, `fs-tasks-sample`, `fs-modules-planning` and `fs-modules-planning-client`.
 
-Readiness, rank, checklist, progress and claim exist as code only INSIDE the provider, bound to `tasks_v1`; none of them is a module of its own yet. Schedule and critical path do not exist at all, and the progress presets `rfc8984` and `freesynergy` are missing. The long rank test is `#[ignore]` and runs by hand only (`cargo test -p fs-tasks-local -- --ignored`), not in CI.
 
 ## Form source (tasks)
 
@@ -42,7 +41,7 @@ Licence: MIT OR Apache-2.0.
 
 ## Auf Deutsch
 
-FreeSynergy-Planungsmodule: Abhaengigkeiten (RFC 9253), kritischer Pfad, Handreihenfolge, Checklisten, Fortschrittszustaende, Ansprueche und das Aufgaben-Datenmodul (JSCalendar Task, RFC 8984; VTODO, RFC 5545). Mit Hilfe von Claude (KI) gebaut. Lizenz MIT OR Apache-2.0. Stand: Heute ist das Repository EIN Aufgaben-Provider (`fs-tasks-local`) plus EIN Testbausatz (`fs-tasks-testdata`) mit dem Typ Task, unveraendert aus fs-tasks verschoben; beide Crates haben die Version 0.0.1. Bereitschaft, Rang, Checkliste, Fortschritt und Anspruch gibt es als Code nur innerhalb des Providers, keine davon als eigenes Modul. Terminplan und kritischer Pfad fehlen ganz, ebenso die Fortschritts-Voreinstellungen rfc8984 und freesynergy. Neuester Tag: v0.0.2; das naechste Release ist 0.0.3. Die Umbenennung zu `fs-todo` bleibt ein spaeterer Schritt; ein Bausatz `fs-planning` entsteht erst, wenn mindestens zwei Programme die Teile nutzen (ADR 0101 E2).
+FreeSynergy-Planungsmodule: Abhaengigkeiten (RFC 9253), kritischer Pfad, Handreihenfolge, Checklisten, Fortschrittszustaende, Ansprueche und das Aufgaben-Datenmodul (JSCalendar Task, RFC 8984; VTODO, RFC 5545). Mit Hilfe von Claude (KI) gebaut. Lizenz MIT OR Apache-2.0. Stand: Die alte Insel (`fs-tasks-local`, `fs-tasks-testdata`, `fs-tasks-server`) ist in 0.1.0 entfernt; ihr Verlauf bleibt im Zweig `archive/tasks-legacy-before-0-1-0`. Neuester Tag: v0.0.2; das naechste Release ist 0.0.3. Die Umbenennung zu `fs-todo` bleibt ein spaeterer Schritt; ein Bausatz `fs-planning` entsteht erst, wenn mindestens zwei Programme die Teile nutzen (ADR 0101 E2).
 
 **Aufgabe aendern:** der Befehl `task.edit` (`record` = die uid; `title`, `description`, `due`, `priority`; mindestens eines, ein leeres optionales Feld entfernt es) steht im Dienst und in `catalog/commands.json`; der Dienst bedient auch `Items.edit` des Vertrags.
 

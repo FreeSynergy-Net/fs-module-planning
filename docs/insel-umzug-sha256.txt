@@ -1,4 +1,5 @@
 # sha256 of the moved files (identical in FreeSynergy/fs-tasks ae7be9da0168ed2c05eeca4ce0ff48c4c7a4dae0 and here; paths relative to crates/)
+# NOTE: these files were removed in 0.1.0; they live in branch archive/tasks-legacy-before-0-1-0 (2ebb8a6f).
 154d246b5eb5bee4742265ba0231b3f8e5a08a10fdedb50c619daa53d0cf2c26  fs-tasks-local/Cargo.toml
 7f6d5efc7e03748972e8664cbad5e15a241dafd588a0720fda218cf18388d93a  fs-tasks-local/src/access.rs
 c3a7cd68167142904e4d4e0b410c9a2d7a127d9ddf9fdf29e74681d56377fccb  fs-tasks-local/src/alerts_rows.rs
