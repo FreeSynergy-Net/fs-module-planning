@@ -61,7 +61,13 @@ impl Reading {
         } else {
             // a new card needs a board to sit on: with no board in the store only `board.create` is offered (at the boards)
             let mut on_set = may(&caps, &SET_COMMANDS);
-            if self.repo.boards().await.map_err(crate::errors::rpc_error)?.is_empty() {
+            if self
+                .repo
+                .boards()
+                .await
+                .map_err(crate::errors::rpc_error)?
+                .is_empty()
+            {
                 on_set.retain(|k| *k != "task.create");
             }
             (may(&caps, &RECORD_COMMANDS), on_set)

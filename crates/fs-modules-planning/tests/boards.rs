@@ -151,16 +151,31 @@ async fn a_new_task_is_offered_only_when_a_board_exists() {
             let source = connection.client.clone();
             // empty store: the boards offer `board.create`; the cards offer nothing to create
             assert_eq!(offered(&source, BOARDS, "boards").await, ["board.create"]);
-            assert!(offered(&source, "cards-in-columns@1.4.0", "").await.is_empty());
-            assert!(offered(&source, BOARDS, "").await.is_empty());
+            let none: Vec<String> = Vec::new();
+            assert_eq!(offered(&source, "cards-in-columns@1.4.0", "").await, none);
+            let none: Vec<String> = Vec::new();
+            assert_eq!(offered(&source, BOARDS, "").await, none);
             // still refused when asked anyway (the second guard stays): bad arguments, 400
-            let refused = call(&source, "task.create", "", &[("title", "A"), ("column", "todo")])
-                .await
-                .unwrap_err();
-            assert!(format!("{refused:?}").contains("form-source-bad-arguments"), "{refused:?}");
+            let refused = call(
+                &source,
+                "task.create",
+                "",
+                &[("title", "A"), ("column", "todo")],
+            )
+            .await
+            .unwrap_err();
+            assert!(
+                format!("{refused:?}").contains("form-source-bad-arguments"),
+                "{refused:?}"
+            );
             // with a board the new task is offered again
-            call(&source, "board.create", "", &[("name", "Home")]).await.unwrap();
-            assert_eq!(offered(&source, "cards-in-columns@1.4.0", "").await, ["task.create"]);
+            call(&source, "board.create", "", &[("name", "Home")])
+                .await
+                .unwrap();
+            assert_eq!(
+                offered(&source, "cards-in-columns@1.4.0", "").await,
+                ["task.create"]
+            );
             assert_eq!(offered(&source, BOARDS, "boards").await, ["board.create"]);
         })
         .await;
