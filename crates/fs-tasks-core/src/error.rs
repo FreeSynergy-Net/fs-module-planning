@@ -63,6 +63,10 @@ pub enum Error {
     /// by another writer): not the caller's fault.
     #[error("stored task cannot be used: {0}")]
     Stored(String),
+    /// A kind of JSCalendar error that this version of the tasks core does not know yet (`fs_jscalendar::Error` grows with the
+    /// standard): the text is the one the library gave. Not the caller's fault; update the tasks core.
+    #[error("JSCalendar library error not known to the tasks core: {0}")]
+    UnknownJscalendar(String),
 }
 
 impl Error {
@@ -80,6 +84,8 @@ impl From<fs_jscalendar::Error> for Error {
             fs_jscalendar::Error::Time(m) => Self::Time(m),
             fs_jscalendar::Error::ICalendar(m) => Self::ICalendar(m),
             fs_jscalendar::Error::Json(e) => Self::Json(e),
+            // `fs_jscalendar::Error` is `#[non_exhaustive]`: a variant of a later version is named, never disguised as another.
+            other => Self::UnknownJscalendar(other.to_string()),
         }
     }
 }

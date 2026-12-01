@@ -115,10 +115,8 @@ mod tests {
         task.keywords.insert("a".into(), true);
         task.keywords.insert("b".into(), false);
         task.keywords.insert("c".into(), true);
-        let who = Participant {
-            name: Some("Ada".into()),
-            ..Default::default()
-        };
+        let mut who = Participant::default();
+        who.name = Some("Ada".into());
         task.participants.insert("p1".into(), who);
         assert_eq!(
             of(&task),
@@ -228,25 +226,19 @@ mod channel_tests {
             ["freesynergy.net:person:ada", "freesynergy.net:person:bob"]
         );
         // a participant without the role `chair` is no assignee; one with only an email goes out as `mailto:`; one with neither gets no value
-        let mut mail = fs_tasks_core::Participant {
-            email: Some("cy@example.org".into()),
-            ..Default::default()
-        };
+        let mut mail = fs_tasks_core::Participant::default();
+        mail.email = Some("cy@example.org".into());
         mail.roles.insert("chair".into(), true);
         let mut nothing = fs_tasks_core::Participant::default();
         nothing.roles.insert("chair".into(), true);
-        let mut watcher = fs_tasks_core::Participant {
-            email: Some("w@example.org".into()),
-            ..Default::default()
-        };
+        let mut watcher = fs_tasks_core::Participant::default();
+        watcher.email = Some("w@example.org".into());
         watcher.roles.insert("attendee".into(), true);
         task.participants.insert("p8".into(), mail);
         task.participants.insert("p9".into(), nothing);
         task.participants.insert("p10".into(), watcher);
-        let mut prefixed = fs_tasks_core::Participant {
-            email: Some("mailto:dee@example.org".into()),
-            ..Default::default()
-        };
+        let mut prefixed = fs_tasks_core::Participant::default();
+        prefixed.email = Some("mailto:dee@example.org".into());
         prefixed.roles.insert("chair".into(), true);
         task.participants.insert("p11".into(), prefixed);
         let got = named(&task, "assignee");
