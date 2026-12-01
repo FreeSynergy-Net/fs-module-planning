@@ -193,3 +193,13 @@ fn a_broken_requires_is_refused_with_its_reason() {
     }
     assert_eq!(Catalog::parse(r#"{"commands":[]}"#).unwrap().requires(), []);
 }
+
+/// The crate carries a copy of the catalog file (a published crate cannot read outside itself): both must stay byte for byte equal.
+#[test]
+fn the_crate_copy_is_the_catalog_file() {
+    assert_eq!(
+        include_str!("../data/commands.json"),
+        include_str!("../../../catalog/commands.json"),
+        "crates/fs-modules-planning-client/data/commands.json differs from catalog/commands.json: copy the catalog file"
+    );
+}

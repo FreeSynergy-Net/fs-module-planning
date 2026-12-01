@@ -1,12 +1,12 @@
 //! The command catalog of the module: capability key (the id of the contract) to contract call and arguments.
 //!
-//! Pattern: Registry fed by data — the file `catalog/commands.json` of the module repository says which call of the contract a
+//! Pattern: Registry fed by data — the file `catalog/commands.json` of the module repository (the crate carries the same file as `data/commands.json`, because a published crate cannot read outside itself; the test `the_crate_copy_is_the_catalog_file` keeps both equal) says which call of the contract a
 //! command of the frontend description runs (the command is named by its capability key of the contract) and which arguments it takes; nothing of it is program code. One call per command
 //! (a chain of several steps becomes a workflow block later, ADR 0104); `task.create` names `Items.create` and also places the card (`Boards.moveCard`) inside the one command.
 
 use std::collections::BTreeMap;
 
-const BUNDLED: &str = include_str!("../../../catalog/commands.json");
+const BUNDLED: &str = include_str!("../data/commands.json");
 
 /// One argument of a command: the path the module reads, the kind of value (`text`, `number` ...) and whether it must be given.
 #[derive(Clone, Debug, PartialEq, Eq)]
