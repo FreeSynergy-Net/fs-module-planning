@@ -5,16 +5,7 @@
 
 mod common;
 
-/// The commands that run once only: a second run would find the record changed or gone, or make the same name twice.
-const ONCE: [&str; 5] = [
-    "task.delete",
-    "task.edit",
-    "board.create",
-    "board.rename",
-    "board.delete",
-];
-
-use common::{board_with, call, page, serve, titles};
+use common::{ONCE, board_with, call, page, serve, titles};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_modules_planning::FORM_CARDS;
 use tokio::task::LocalSet;
