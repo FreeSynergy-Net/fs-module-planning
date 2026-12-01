@@ -13,14 +13,13 @@ pub(crate) const STAMP: &str = "2026-11-16T00:00:00Z";
 pub(crate) struct B(pub(crate) Task);
 
 pub(crate) fn task(slug: &str, title: &str) -> B {
-    let mut t = Task {
-        uid: uid_of(slug),
-        title: Some(title.into()),
-        created: Some(STAMP.into()),
-        updated: Some(STAMP.into()),
-        progress: Some("needs-action".into()),
-        ..Task::default()
-    };
+    // `Task` is `#[non_exhaustive]` (fs-jscalendar 0.1): outside its crate it is `default()` plus field assignment.
+    let mut t = Task::default();
+    t.uid = uid_of(slug);
+    t.title = Some(title.into());
+    t.created = Some(STAMP.into());
+    t.updated = Some(STAMP.into());
+    t.progress = Some("needs-action".into());
     t.normalise();
     B(t)
 }
