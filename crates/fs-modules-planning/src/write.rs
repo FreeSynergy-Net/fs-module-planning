@@ -233,20 +233,16 @@ pub(crate) async fn create_task(
     let entry = board_named(&boards, &board)?;
     // `column` is optional on create: without it (or empty) the card goes into the FIRST column of the board; a board without columns
     // is refused with the reason, a named column that the board does not have is refused as before
-    let column = match column {
-        Some(named) => {
-            if !entry.board.columns.iter().any(|c| c.id == named) {
-                return Err(to_problem(Error::Rejected(format!("no column {named:?}"))));
-            }
-            named
+    let column = if let Some(named) = column {
+        if !entry.board.columns.iter().any(|c| c.id == named) {
+            return Err(to_problem(Error::Rejected(format!("no column {named:?}"))));
         }
-        None => match entry.board.columns.first() {
-            Some(first) => first.id.clone(),
-            None => {
-                let why = format!("`column` is missing and the board {board:?} has no column");
-                return Err(boxed(BAD_ARGS, why, 400));
-            }
-        },
+        named
+    } else if let Some(first) = entry.board.columns.first() {
+        first.id.clone()
+    } else {
+        let why = format!("`column` is missing and the board {board:?} has no column");
+        return Err(boxed(BAD_ARGS, why, 400));
     };
     let (id, repo) = (entry.id, repo.clone());
     let (uid, outcome) = run_to_end(async move {
