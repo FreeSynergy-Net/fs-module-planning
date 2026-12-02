@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## 0.1.2
+
+Catalog (patch): `task.create` has the parameter `board` with `"context": "boards"` (the Param `context` of fs-interfaces 0.5, decision C3 02.12.2026): a host that knows the chosen board of the page fills `board` from it and hides the field; a host without context shows the field as before (optional, the only board is meant). `card.move` gets no `context` (its board comes from the card). Both copies of `commands.json` (catalog and client crate) carry it. `fs-interfaces`, `fs-module` 0.4 -> 0.5, `fs-rpc` 0.2 -> 0.3, `fs-person-service` 0.1 -> 0.2, `fs-person-directory` 0.4 -> 0.5 (no struct literals of `Param`/`DeclaredCommand` in this repo, nothing to change in code). CI pins fs-release `2b088b3c`; the version in `semver.yml` is 0.1.2. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Katalog (Patch): `task.create` hat am Parameter `board` `"context": "boards"` (das Param-Feld `context` aus fs-interfaces 0.5, Entscheid C3 02.12.2026): ein Host, der das gewählte Board der Seite kennt, füllt `board` daraus und blendet das Feld aus; ein Host ohne Kontext zeigt das Feld wie bisher (optional, es gilt das einzige Board). `card.move` bekommt kein `context` (sein Board kommt aus der Karte). Beide Kopien von `commands.json` (Katalog und Client-Crate) tragen es. `fs-interfaces`, `fs-module` 0.4 -> 0.5, `fs-rpc` 0.2 -> 0.3, `fs-person-service` 0.1 -> 0.2, `fs-person-directory` 0.4 -> 0.5 (in diesem Repo gibt es keine Struct-Literale von `Param`/`DeclaredCommand`, im Code ist nichts zu ändern). CI pinnt fs-release `2b088b3c`; die Version in `semver.yml` ist 0.1.2. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.1.1
 
 Fix (patch): `page.may` of a task list no longer offers `task.create` while the store has no board (a new card needs a board to sit on), so the empty state offers only `board.create`; as soon as a board exists `task.create` is offered again. Creating a task without a board stays refused as before (`form-source-bad-arguments`, 400). No contract change, no catalog change. Test: `a_new_task_is_offered_only_when_a_board_exists` in `tests/boards.rs`. CI pins fs-release `abba4872`; the version in `semver.yml` is 0.1.1. Written with AI help (Claude Sonnet 5.5, worker).

@@ -20,7 +20,7 @@
       "capability": "task.create", "call": "Items.create", "label": "planning.cmd.task-create", "access": "write",
       "params": [
         { "path": "title", "type": "text", "required": true, "label": "planning.task.title", "group": "planning.group.basic", "hint": "planning.hint.title", "order": 1 },
-        { "path": "board", "type": "text", "label": "planning.param.board", "group": "planning.group.basic", "hint": "planning.hint.create-board", "order": 2 },
+        { "path": "board", "type": "text", "context": "boards", "label": "planning.param.board", "group": "planning.group.basic", "hint": "planning.hint.create-board", "order": 2 },
         { "path": "column", "type": "text", "required": true, "label": "planning.param.column", "group": "planning.group.basic", "hint": "planning.hint.column", "order": 3 },
         { "path": "after", "type": "reference", "label": "planning.param.after", "group": "planning.group.place", "hint": "planning.hint.after", "order": 4 },
         { "path": "before", "type": "reference", "label": "planning.param.before", "group": "planning.group.place", "hint": "planning.hint.before", "order": 5 }
