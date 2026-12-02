@@ -61,7 +61,6 @@ fn the_sample_service_has_a_heartbeat_on_every_system() {
 }
 
 /// The real path (the store is opened after the heartbeat started) answers `alive` too.
-#[cfg(unix)]
 #[test]
 fn the_service_with_a_store_has_a_heartbeat() {
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();

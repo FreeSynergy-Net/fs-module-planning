@@ -19,7 +19,7 @@ jobs:
       # The test variant with a fixed owner (feature fake-owner) is never shipped.
       ignore-binaries: fs-modules-planning-fixed-owner
       macos: false
-      windows-targets: "x86_64"
+      windows-targets: ""
     secrets:
       GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
       GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
