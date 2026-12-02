@@ -4,7 +4,8 @@
 //! standard, grouping and naming are the frontend's). The scope is `lanes:<axis>` or `lanes:<axis>:<board>`; its meaning belongs to the
 //! module (`FormSource.page`), so `rows@1.0.0` stays as it is.
 //!
-//! The axes: `state` (the five words of RFC 8984 5.2.5 in the order of the RFC, then the vendor words the tasks in scope carry),
+//! The axes: `column` (the columns of ONE board in the order of its layout, also the empty ones; the id is the id of the column, the label
+//! its name; without a board the scope is refused), `state` (the five words of RFC 8984 5.2.5 in the order of the RFC, then the vendor words the tasks in scope carry),
 //! `assignee` (every person in charge of a task in scope, see `Task::assignees()`) and `lane` (the boards). On every axis the lanes
 //! stored at the board (`Board::lanes`, axis to ids in the order shown) come first: that is how an empty lane exists.
 
@@ -26,6 +27,7 @@ pub(crate) enum Axis {
     State,
     Assignee,
     Lane,
+    Column,
 }
 
 impl Axis {
@@ -35,11 +37,12 @@ impl Axis {
             Self::State => "state",
             Self::Assignee => "assignee",
             Self::Lane => "lane",
+            Self::Column => "column",
         }
     }
 
     fn parse(word: &str) -> Option<Self> {
-        [Self::State, Self::Assignee, Self::Lane]
+        [Self::State, Self::Assignee, Self::Lane, Self::Column]
             .into_iter()
             .find(|a| a.name() == word)
     }
@@ -48,16 +51,17 @@ impl Axis {
 /// One lane: the value the cards are grouped by (also the record id), its name, and the axis it belongs to.
 pub(crate) struct Lane {
     pub(crate) id: String,
+    pub(crate) label: String,
     pub(crate) axis: Axis,
 }
 
 impl Lane {
-    /// The record of the lane at place `at` by the field names of `catalog/forms.json`. The name is the value itself: a person is named by
+    /// The record of the lane at place `at` by the field names of `catalog/forms.json`. The name is the value itself (a column: its name, not its id): a person is named by
     /// the reference (the name comes from the module of the people), a status by its word, a board by its name.
     pub(crate) fn row(&self, at: usize) -> Vec<(&'static str, String)> {
         vec![
             ("uid", self.id.clone()),
-            ("label", self.id.clone()),
+            ("label", self.label.clone()),
             ("order", at.to_string()),
             ("axis", self.axis.name().to_owned()),
         ]
@@ -70,7 +74,7 @@ fn split(scope: &str) -> capnp::Result<(Axis, Option<&str>)> {
         .split_once(':')
         .map_or((scope, None), |(a, b)| (a, Some(b)));
     let axis = Axis::parse(word).ok_or_else(|| {
-        let why = format!("no lanes {word:?}: the axes are state, assignee and lane");
+        let why = format!("no lanes {word:?}: the axes are state, assignee, lane and column");
         problem(UNKNOWN_SCOPE, why, 404).into_error()
     })?;
     Ok((axis, board.filter(|b| !b.is_empty())))
@@ -85,12 +89,30 @@ impl Reading {
             None => boards.iter().collect(),
             Some(name) => vec![board_named(&boards, name).map_err(|p| p.into_error())?],
         };
+        if matches!(axis, Axis::Column) {
+            let Some(name) = board else {
+                let why = "lanes:column needs a board: lanes:column:<board>";
+                return Err(problem(UNKNOWN_SCOPE, why, 404).into_error());
+            };
+            let entry = board_named(&boards, name).map_err(|p| p.into_error())?;
+            return Ok(entry
+                .board
+                .columns
+                .iter()
+                .map(|c| Lane {
+                    id: c.id.clone(),
+                    label: c.name.clone(),
+                    axis,
+                })
+                .collect());
+        }
         let stored = chosen
             .iter()
             .filter_map(|e| e.board.lanes.get(axis.name()))
             .flatten()
             .cloned();
         let found: Vec<String> = match axis {
+            Axis::Column => Vec::new(),
             Axis::Lane => chosen.iter().map(|e| e.board.name.clone()).collect(),
             Axis::State | Axis::Assignee => {
                 let tasks = self.tasks_of(board.unwrap_or("")).await?;
@@ -109,7 +131,11 @@ impl Reading {
         Ok(stored
             .chain(found)
             .filter(|id| seen.insert(id.clone()))
-            .map(|id| Lane { id, axis })
+            .map(|id| Lane {
+                label: id.clone(),
+                id,
+                axis,
+            })
             .collect())
     }
 }
