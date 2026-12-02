@@ -38,6 +38,7 @@ planning.hint.after = Card that comes right before this one in the column; empty
 planning.hint.before = Card that comes right after this one in the column; empty for none
 planning.hint.title = Title of the task (required)
 planning.hint.create-board = Board (name or id); empty means the only board
+planning.hint.create-column = Column (its id); empty means the first column of the board
 planning.hint.board-name = Name of the board (required)
 planning.hint.board-new-name = New name of the board; it cannot be empty
 planning.hint.board-label = Label: the board shows the tasks that carry it; empty means every task

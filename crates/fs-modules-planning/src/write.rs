@@ -181,7 +181,7 @@ pub(crate) async fn move_card(
     Ran::of(outcome, uid, "card-moved")
 }
 
-/// `task.create`: a task with `title`, put into `column` of `board` between `after` and `before` (none = the end). Board and column are checked before
+/// `task.create`: a task with `title`, put into `column` of `board` (none = the first column of the board) between `after` and `before` (none = the end). Board and column are checked before
 /// anything is written; if the placing still fails (a conflict, a column or board that vanished in between), the new task is deleted
 /// again (`create_placed`). A refused command leaves nothing behind, so a retry never makes the task twice.
 pub(crate) async fn create_task(
@@ -201,7 +201,7 @@ pub(crate) async fn create_task(
     if title.is_empty() {
         return Err(boxed(BAD_ARGS, "`title` is empty", 400));
     }
-    let column = take(&mut got, "column")?;
+    let column = take_neighbour(&mut got, "column");
     let board = take_neighbour(&mut got, "board");
     let (after, before) = (
         take_neighbour(&mut got, "after"),
@@ -231,9 +231,23 @@ pub(crate) async fn create_task(
         },
     };
     let entry = board_named(&boards, &board)?;
-    if !entry.board.columns.iter().any(|c| c.id == column) {
-        return Err(to_problem(Error::Rejected(format!("no column {column:?}"))));
-    }
+    // `column` is optional on create: without it (or empty) the card goes into the FIRST column of the board; a board without columns
+    // is refused with the reason, a named column that the board does not have is refused as before
+    let column = match column {
+        Some(named) => {
+            if !entry.board.columns.iter().any(|c| c.id == named) {
+                return Err(to_problem(Error::Rejected(format!("no column {named:?}"))));
+            }
+            named
+        }
+        None => match entry.board.columns.first() {
+            Some(first) => first.id.clone(),
+            None => {
+                let why = format!("`column` is missing and the board {board:?} has no column");
+                return Err(boxed(BAD_ARGS, why, 400));
+            }
+        },
+    };
     let (id, repo) = (entry.id, repo.clone());
     let (uid, outcome) = run_to_end(async move {
         let near = (after.as_deref(), before.as_deref());

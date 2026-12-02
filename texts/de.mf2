@@ -38,6 +38,7 @@ planning.hint.after = Karte, die in der Spalte direkt vor dieser kommt; leer fü
 planning.hint.before = Karte, die in der Spalte direkt nach dieser kommt; leer für keine
 planning.hint.title = Titel der Aufgabe (Pflicht)
 planning.hint.create-board = Board (Name oder Id); leer heißt das einzige Board
+planning.hint.create-column = Spalte (ihre Id); leer heißt die erste Spalte des Boards
 planning.hint.board-name = Name des Boards (Pflicht)
 planning.hint.board-new-name = Neuer Name des Boards; er darf nicht leer sein
 planning.hint.board-label = Label: das Board zeigt die Aufgaben mit diesem Label; leer heißt alle Aufgaben

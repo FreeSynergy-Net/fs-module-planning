@@ -49,7 +49,7 @@ fn the_shipped_catalog_names_the_commands_by_contract_key_with_their_arguments()
         [
             ("title", "text", true),
             ("board", "text", false),
-            ("column", "text", true),
+            ("column", "text", false),
             ("after", "reference", false),
             ("before", "reference", false)
         ]

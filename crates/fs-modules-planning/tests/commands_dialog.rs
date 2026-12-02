@@ -94,7 +94,7 @@ fn the_parameters_are_the_arguments_the_service_takes() {
             .collect();
         let want: &[&str] = match c.key.as_str() {
             "card.move" => &["board", "column"],
-            "task.create" => &["title", "column"],
+            "task.create" => &["title"],
             "board.create" | "board.rename" => &["name"],
             _ => &[],
         };
