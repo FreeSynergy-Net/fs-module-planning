@@ -1,6 +1,6 @@
 //! `fs-modules-planning serve`: the options, the data folder, the store, the serving.
 //!
-//! Pattern: Template method over fs-rpc `run_until_signal_callers` — registers the signals, binds the socket (a second server on
+//! Pattern: Template method over fs-rpc `run_until_signal_serving` — registers the signals, binds the socket, starts the heartbeat (a second server on
 //! the same socket does not start: it is served by somebody else), opens the store, serves until a signal or `Control.stop`. The data
 //! lives in `$XDG_DATA_HOME/freesynergy/modules/planning/` (0700). Returns the exit code.
 
@@ -11,8 +11,8 @@ use std::sync::Arc;
 use fs_interfaces::owner::LocalOwner;
 use fs_objects::{OpenOptions, Store, TursoStore};
 use fs_rpc::{
-    FixedPerson, ServerIdentity, ServerOptions, default_data_dir, prepare_data_dir,
-    run_until_signal_callers,
+    FixedPerson, ServerIdentity, ServerOptions, Serving, default_data_dir, prepare_data_dir,
+    run_until_signal_serving,
 };
 use fs_tasks_core::TaskRepo;
 
@@ -101,11 +101,11 @@ pub fn serve_waiting(
         instance,
         ..
     } = options;
-    let beat_socket = socket.clone();
     let identity = ServerIdentity::new("fs-modules-planning", env!("CARGO_PKG_VERSION"));
-    let served = run_until_signal_callers(&socket, identity, || async move {
-        // The heartbeat FIRST, before the slow part (the store): a caller that sees the socket then finds the heartbeat too.
-        let beat = start_beat(&beat_socket)?;
+    // The heartbeat (ADR 0104, a duty of every module service) is fs-rpc's: started right after the bind, before `open` (the slow
+    // part, the store), ticked every second by the loop that serves, ended with the serving; on every system.
+    let serving = Serving::new(identity).with_heartbeat();
+    let served = run_until_signal_serving(&socket, serving, || async move {
         let data = prepare_data_dir(&data)?;
         let store = TursoStore::open_with(
             data.join("objects.db"),
@@ -126,7 +126,7 @@ pub fn serve_waiting(
                 "fs-modules-planning: connection dropped, the system did not say who it is: {why:?}"
             );
         });
-        Ok(planning.keeping(beat))
+        Ok(planning)
     });
     match served {
         Ok(()) => 0,
@@ -138,52 +138,5 @@ pub fn serve_waiting(
             let _ = writeln!(err, "fs-modules-planning: {e}");
             1
         }
-    }
-}
-
-/// The heartbeat of the service (ADR 0104, a duty of every module service): started as the first thing once the socket is bound
-/// (before the store is opened, which is the slow part), so a caller that finds the socket finds the heartbeat too; kept as long
-/// as the service serves, and ticked every second by the loop that serves, so a loop that stands still is told apart from a
-/// healthy one. fs-rpc also has a heartbeat for Windows, but it is not switched on here yet (WIN-HOST); there the service serves
-/// without it.
-///
-/// Pattern: Active object + RAII (the heartbeat of fs-rpc) with a ticker as its companion; dropped together with the service.
-/// Deviation: fs-rpc says "after the socket is bound" and binds inside `run_until_signal_callers`, so "before the socket" is not
-/// possible from here; the first step of the `open` closure is the nearest place.
-#[cfg(unix)]
-pub(crate) fn start_beat(socket: &std::path::Path) -> io::Result<Beating> {
-    let beat = std::rc::Rc::new(fs_rpc::Heartbeat::start(socket)?);
-    let tick = beat.clone();
-    let ticker = tokio::task::spawn_local(async move {
-        let mut every = tokio::time::interval(std::time::Duration::from_secs(1));
-        loop {
-            every.tick().await;
-            tick.tick();
-        }
-    });
-    Ok(Beating { beat, ticker })
-}
-
-/// Without a heartbeat (not Unix): nothing is kept.
-#[cfg(not(unix))]
-#[allow(clippy::unnecessary_wraps)] // the same signature as on Unix
-pub(crate) fn start_beat(_: &std::path::Path) -> io::Result<Beating> {
-    Ok(Beating)
-}
-
-#[cfg(unix)]
-pub(crate) struct Beating {
-    beat: std::rc::Rc<fs_rpc::Heartbeat>,
-    ticker: tokio::task::JoinHandle<()>,
-}
-
-#[cfg(not(unix))]
-pub(crate) struct Beating;
-
-#[cfg(unix)]
-impl Drop for Beating {
-    fn drop(&mut self) {
-        self.ticker.abort();
-        let _ = &self.beat;
     }
 }

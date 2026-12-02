@@ -9,12 +9,12 @@ use std::io::{self, Write};
 use std::sync::Arc;
 
 use fs_objects::{OpenOptions, Store, TursoStore};
-use fs_rpc::{FixedPerson, ServerIdentity, ServerOptions, run_until_signal_callers};
+use fs_rpc::{FixedPerson, ServerIdentity, ServerOptions, Serving, run_until_signal_serving};
 use fs_tasks_core::{Boards, TaskItems, TaskRepo};
 use fs_tasks_sample::{sample, sample_owner};
 
 use crate::root::Planning;
-use crate::serve::{PROGRAM, start_beat};
+use crate::serve::PROGRAM;
 
 /// The name of the sample service for its socket (`planning-sample.sock`): never the file of the real module.
 pub const SAMPLE_PROGRAM: &str = "planning-sample";
@@ -68,17 +68,16 @@ pub async fn sample_repo(actor: &str) -> io::Result<TaskRepo> {
 #[must_use]
 pub(crate) fn serve_sample(options: ServerOptions, err: &mut dyn Write) -> i32 {
     let ServerOptions { socket, actor, .. } = options;
-    let beat_socket = socket.clone();
     let identity = ServerIdentity::new("fs-modules-planning", env!("CARGO_PKG_VERSION"));
-    let served = run_until_signal_callers(&socket, identity, || async move {
-        let beat = start_beat(&beat_socket)?;
+    let serving = Serving::new(identity).with_heartbeat();
+    let served = run_until_signal_serving(&socket, serving, || async move {
         let repo = sample_repo(&actor).await?;
         let planning = Planning::new(Arc::new(repo), FixedPerson(sample_owner()), |why| {
             eprintln!(
                 "fs-modules-planning: connection dropped, the system did not say who it is: {why:?}"
             );
         });
-        Ok(planning.keeping(beat))
+        Ok(planning)
     });
     match served {
         Ok(()) => 0,

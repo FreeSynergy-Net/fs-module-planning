@@ -28,7 +28,7 @@ fn the_program_starts_and_serves_with_the_me_the_person_service_made_at_its_star
     local(async {
         let until = Instant::now() + Duration::from_secs(30);
         // "Up" means: the socket accepts AND the heartbeat answers. The service opens its heartbeat as the first step after binding
-        // (serve.rs `start_beat`), but a caller can still be quicker than that one step, so both are waited for with the same limit
+        // (`Serving::with_heartbeat`, fs-rpc), but a caller can still be quicker than that one step, so both are waited for with the same limit
         // (the old test asked the heartbeat once, the moment the socket accepted, and was red when it was not there yet).
         loop {
             let served = fs_rpc::connect::<tasks::Client>(&home.planning_socket())
