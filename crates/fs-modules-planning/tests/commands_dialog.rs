@@ -205,3 +205,17 @@ fn a_delete_without_revert_asks_with_the_name_in_both_languages() {
         }
     }
 }
+
+#[test]
+fn only_the_board_of_task_create_is_bound_to_the_page_context() {
+    let read = read_commands(FILE, kind_of).unwrap();
+    let mut bound = Vec::new();
+    for c in &read {
+        for p in &c.params {
+            if let Some(ctx) = p.context.as_deref() {
+                bound.push((c.key.as_str(), p.name.as_str(), ctx));
+            }
+        }
+    }
+    assert_eq!(bound, [("task.create", "board", "boards")]);
+}
