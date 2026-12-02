@@ -24,6 +24,7 @@ pub(crate) const UNKNOWN_SCOPE: &str = "form-source-unknown-scope";
 pub(crate) const UNKNOWN_COMMAND: &str = "form-source-unknown-command";
 pub(crate) const BAD_ARGS: &str = "form-source-bad-arguments";
 const UNKNOWN_RECORD: &str = "form-source-unknown-record";
+pub(crate) const STEP_REUSED: &str = "form-source-step-reused";
 const REJECTED: &str = "form-source-rejected";
 const CONFLICT: &str = "form-source-conflict";
 pub(crate) const INTERNAL: &str = "form-source-internal";
@@ -68,12 +69,22 @@ impl Ran {
                 fields.into_iter().map(|f| f.path).collect(),
             )),
             Outcome::NotRevertible(why) => Err(boxed(REJECTED, why, 422)),
+            Outcome::StepReused { .. } => Err(step_reused()),
             _ => Err(boxed(UNKNOWN_RECORD, "the record is gone", 404)),
         }
     }
 }
 
 pub(crate) type Failure = Box<Problem>;
+
+/// The step key was used for another request: 422 `step-reused` (the kind of `Refusal::step_reused`), nothing was written.
+pub(crate) fn step_reused() -> Failure {
+    boxed(
+        STEP_REUSED,
+        "this step was already used for another request; nothing was written",
+        422,
+    )
+}
 
 /// The title is text for people made from the kind (`form-source-unknown-command` is "Unknown command"), never the kind itself.
 fn title_of(kind: &str) -> String {
@@ -284,6 +295,7 @@ pub(crate) fn to_problem(e: Error) -> Failure {
             boxed(CONFLICT, text, 409)
         }
         Error::NotFound(_) => boxed(UNKNOWN_RECORD, text, 404),
+        Error::StepReused { .. } => boxed(STEP_REUSED, text, 422),
         _ => Box::new(
             Problem::from_error(&rpc_error(e)).unwrap_or_else(|| problem(INTERNAL, text, 500)),
         ),

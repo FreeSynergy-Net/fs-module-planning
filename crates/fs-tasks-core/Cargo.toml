@@ -12,9 +12,9 @@ publish = ["freesynergy"]
 contract = ["dep:capnp"]
 
 [dependencies]
-fs-objects = { version = "0.1", registry = "freesynergy" }
+fs-objects = { version = "0.1.1", registry = "freesynergy" }
 # The hand order of the cards of a board: a rank key per card (fractional index), never a position number.
-fs-rank = { path = "../fs-rank", version = "0.1.5", registry = "freesynergy" }
+fs-rank = { path = "../fs-rank", version = "0.2.0", registry = "freesynergy" }
 # Shared JSCalendar types (time, rule, participants, upgrade, validation, iCalendar); Task itself is ours (ADR 0050).
 fs-jscalendar = { version = "0.1", registry = "freesynergy" }
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
@@ -26,10 +26,10 @@ async-trait = "0.1"
 tokio = { version = "1", features = ["sync"] }
 capnp = { version = "0.27", optional = true }
 # The contract and the provider rule (ADR 0045). The generated code is re-exported with feature `contract`.
-fs-interfaces = { version = "0.5.1", registry = "freesynergy" }
+fs-interfaces = { version = "0.5.2", registry = "freesynergy" }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["full"] }
 tempfile = "3"
 # a store owner for the tests (`testing::owner()`, `testing::options()`)
-fs-objects = { version = "0.1", registry = "freesynergy", features = ["testing"] }
+fs-objects = { version = "0.1.1", registry = "freesynergy", features = ["testing"] }

@@ -15,7 +15,10 @@ pub const MAX_TASK_BYTES: usize = 16 * 1024 * 1024;
 pub type Result<T> = std::result::Result<T, Error>;
 
 /// Everything that can go wrong in the tasks core.
+///
+/// `#[non_exhaustive]` since 0.2.0: a later kind of error is a minor step, no break for a `match` with a catch-all arm.
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum Error {
     /// The object store failed.
     #[error("object store: {0}")]
@@ -24,7 +27,7 @@ pub enum Error {
     #[error("JSCalendar 2.0 violation: {}", .0.iter().map(ToString::to_string).collect::<Vec<_>>().join("; "))]
     Invalid(Vec<Issue>),
     /// No task with this id.
-    #[error("task {0} not found")]
+    #[error("record {0} not found")]
     NotFound(ObjectId),
     /// A date-time, duration or time zone could not be handled.
     #[error("time: {0}")]
@@ -63,6 +66,15 @@ pub enum Error {
     /// by another writer): not the caller's fault.
     #[error("stored task cannot be used: {0}")]
     Stored(String),
+    /// The step key `run`/`step` was already used for another request (or by another sender): nothing was written. A true
+    /// repetition (same request) is no error, it answers with the old unit.
+    #[error("step {run}/{step} was already used for another request; nothing was written")]
+    StepReused {
+        /// The run of the step key.
+        run: String,
+        /// The step inside the run.
+        step: String,
+    },
     /// A kind of JSCalendar error that this version of the tasks core does not know yet (`fs_jscalendar::Error` grows with the
     /// standard): the text is the one the library gave. Not the caller's fault; update the tasks core.
     #[error("JSCalendar library error not known to the tasks core: {0}")]

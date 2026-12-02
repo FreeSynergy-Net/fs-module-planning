@@ -8,6 +8,7 @@ use fs_rpc::{Problem, failed};
 use fs_tasks_core::Error;
 
 const NOT_FOUND: &str = "https://freesynergy.net/problems/tasks/not-found";
+const STEP_REUSED: &str = "https://freesynergy.net/problems/tasks/step-reused";
 const UNSUPPORTED: &str = "https://freesynergy.net/problems/unsupported";
 
 /// A core error as an RPC error.
@@ -22,8 +23,9 @@ pub(crate) fn rpc_error(e: Error) -> capnp::Error {
         Error::Invalid(_) | Error::Time(_) | Error::ICalendar(_) => {
             capnp::Error::failed(format!("rejected: {e}"))
         }
-        Error::NotFound(_) => {
-            Problem::new(NOT_FOUND, "Task not found", e.to_string(), 404).into_error()
+        Error::NotFound(_) => Problem::new(NOT_FOUND, "Not found", e.to_string(), 404).into_error(),
+        Error::StepReused { .. } => {
+            Problem::new(STEP_REUSED, "Step reused", e.to_string(), 422).into_error()
         }
         Error::Unsupported(not_possible) => {
             Problem::new(UNSUPPORTED, "Not possible", not_possible.to_string(), 501).into_error()

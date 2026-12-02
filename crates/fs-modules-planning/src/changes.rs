@@ -132,6 +132,7 @@ pub(crate) async fn revert_of(repo: &TaskRepo, id: ActivityId) -> Reverted {
             Reverted::Clash(by, fields.into_iter().map(|f| f.path).collect())
         }
         Ok(Outcome::NotRevertible(why)) => Reverted::Failed(problem(NOT_REVERTIBLE, why, 422)),
+        Ok(Outcome::StepReused { .. }) => Reverted::Failed(*crate::write::step_reused()),
         Ok(_) => {
             let known = repo.activity_of(id).await.ok().flatten().is_some();
             Reverted::Failed(if known {

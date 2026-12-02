@@ -40,8 +40,12 @@ impl TaskRepo {
     /// asked its list of known `uid`s). Only the object id is checked here, which is a lookup by key.
     pub(super) async fn store_new(&self, task: Task, original: Option<Blob>) -> Result<TaskEntry> {
         let (o, id) = self.new_object(task, original).await?;
-        self.put_one(o).await?;
-        self.feed.notify(&TaskChange::Created(id));
+        let done = self.put_one(o).await?;
+        // a repetition: the task of the old unit, nothing new was made
+        let id = super::unit::written_id(&done, id);
+        if !done.replayed {
+            self.feed.notify(&TaskChange::Created(id));
+        }
         self.entry(id).await?.ok_or(Error::NotFound(id))
     }
 

@@ -63,8 +63,15 @@ impl PlanningCore {
         }
     }
 
-    /// The store handle of ONE connection: written as its actor, from the origin it claimed, as the step if there is one.
-    fn handle(&self, cx: &Context, step: Option<&(String, String)>) -> Result<TaskRepo, Refusal> {
+    /// The store handle of ONE connection: written as its actor, from the origin it claimed, as the step if there is one. `request`
+    /// = what the caller asked for (`Invocation::canonical()`, never the writes): the same step key with another request is
+    /// `step-reused`, not a repetition.
+    fn handle(
+        &self,
+        cx: &Context,
+        step: Option<&(String, String)>,
+        request: &[u8],
+    ) -> Result<TaskRepo, Refusal> {
         let Caller::Connection { system_id, .. } = &cx.caller else {
             return Err(Refusal::forbidden("no-connection"));
         };
@@ -72,7 +79,7 @@ impl PlanningCore {
         let origin = Origin::new(&claimed.program, &claimed.instance, &claimed.device);
         let mut repo = self.repo.as_actor(actor_iri(system_id)).with_origin(origin);
         if let Some((run, step)) = step {
-            repo = repo.with_step(run, step);
+            repo = repo.with_step_for(run, step, request);
         }
         Ok(repo)
     }
@@ -85,7 +92,7 @@ impl PlanningCore {
             &cx.claimed.device,
         );
         Ok(Reading {
-            repo: Arc::new(self.handle(cx, None)?),
+            repo: Arc::new(self.handle(cx, None, &[])?),
             origin,
         })
     }
@@ -161,7 +168,7 @@ impl ModuleCore for PlanningCore {
             None => None,
         };
         known(&c.command).map_err(plain)?;
-        let repo = self.handle(cx, step.as_ref())?;
+        let repo = self.handle(cx, step.as_ref(), &c.canonical())?;
         let args = pairs(&c.args);
         let args: &Pairs = &args;
         let record = c.record.unwrap_or_default();
@@ -182,7 +189,8 @@ impl ModuleCore for PlanningCore {
             .and_then(|u| ActivityId::from_uuid(u).ok())
             .ok_or_else(unknown)?;
         let step = parse_step(&step.run, &step.step).map_err(|p| refusal_of(&p))?;
-        let repo = self.handle(cx, step.as_ref())?;
+        // the store fingerprints a revert itself (it knows the whole request: the change); the bytes here only name it
+        let repo = self.handle(cx, step.as_ref(), change.as_bytes())?;
         match revert_of(&repo, id).await {
             Reverted::Done(made) => {
                 let head = seen_of_head(&repo, made.head.as_deref()).await;

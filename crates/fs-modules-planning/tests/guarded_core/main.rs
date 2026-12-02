@@ -14,6 +14,7 @@ mod edit_expect;
 mod fixture;
 mod read_right;
 mod scope;
+mod step_reuse;
 
 use std::cell::Cell;
 use std::rc::Rc;

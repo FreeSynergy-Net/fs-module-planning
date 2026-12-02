@@ -8,7 +8,7 @@
 //! undo takes both back.
 
 use fs_objects::{ObjectId, Outcome};
-use fs_tasks_core::{Boards, CardOp, Error, Task, TaskRepo};
+use fs_tasks_core::{Boards, CardOp, Error, Task, TaskItems, TaskRepo};
 
 /// Put the card `uid` into `column` between `after` and `before` (record ids of the neighbour cards; `None` = no card on that side; if
 /// they are no longer neighbours `after` is the anchor, see `Board::place_card`). A board changed by someone else in between is a
@@ -44,6 +44,14 @@ pub(crate) async fn create_placed(
     let outcome = repo
         .write_card(CardOp::Create(Box::new(task)), id, revision, board)
         .await?;
+    // a repetition (`replayed`): the task is the one of the OLD unit; the `uid` made here was never written
+    let uid = match &outcome {
+        Outcome::Done(done) if done.replayed => repo
+            .get(done.head.object)
+            .await?
+            .map_or(uid, |old| old.task.uid),
+        _ => uid,
+    };
     Ok((uid, outcome))
 }
 

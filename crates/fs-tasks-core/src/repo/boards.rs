@@ -68,7 +68,9 @@ impl TaskRepo {
         env.to = vec![self.by.actor.clone()];
         let object = StoredObject::new(env, CONTENT_TYPE, serde_json::to_value(&board)?);
         let id = object.envelope.id;
-        self.put_one(object).await?;
+        let done = self.put_one(object).await?;
+        // a repetition: the board of the old unit, the fresh one was never written
+        let id = super::unit::written_id(&done, id);
         read(self.board_object(id).await?.ok_or(Error::NotFound(id))?)
     }
 

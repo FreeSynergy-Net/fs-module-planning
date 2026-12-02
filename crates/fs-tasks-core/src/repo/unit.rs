@@ -3,7 +3,7 @@
 //!
 //! Pattern: Unit of Work (the writes of one command go into the store together or not at all) over the Parameter Object `By`
 //! (who, for whom, from where, which step). A handle for one call is made with [`TaskRepo::with_origin`] and
-//! [`TaskRepo::with_step`]; the store is shared.
+//! [`TaskRepo::with_step_for`]; the store is shared.
 
 use fs_objects::{ActivityFilter, ActivityId, Origin, Outcome, Recorded, StoredObject, Write};
 use tokio::sync::broadcast;
@@ -44,11 +44,29 @@ impl TaskRepo {
         Self { by, ..self.clone() }
     }
 
-    /// The same tasks, written as the step `step` of the run `run`: the same pair acts once.
+    /// The same tasks, written as the step `step` of the run `run`, without the fingerprint of the request: the same pair acts
+    /// once, whatever was asked (a second, different request is taken for a repetition and its writes are lost).
     #[must_use]
+    #[deprecated(
+        since = "0.2.0",
+        note = "use `with_step_for`: a step without the fingerprint of its request cannot tell a repetition from another request"
+    )]
     pub fn with_step(&self, run: &str, step: &str) -> Self {
         Self {
+            #[allow(deprecated)]
             by: self.by.clone().step(run, step),
+            ..self.clone()
+        }
+    }
+
+    /// Pattern: Idempotent Receiver with Request Fingerprint (IETF idempotency-key draft §2.7) over `By::step_for` – the same
+    /// tasks, written as the step `step` of the run `run`, asked by `request` (what the caller asked for, as stable bytes,
+    /// never the writes). The same pair with the same request acts once (the answer is the old unit, see `Recorded::replayed`);
+    /// with another request or another sender the store writes nothing and the outcome is `Outcome::StepReused` ([`Error::StepReused`]).
+    #[must_use]
+    pub fn with_step_for(&self, run: &str, step: &str, request: &[u8]) -> Self {
+        Self {
+            by: self.by.clone().step_for(run, step, request),
             ..self.clone()
         }
     }
@@ -85,7 +103,7 @@ impl TaskRepo {
         let stored = self.stored(id).await?.ok_or(Error::NotFound(id))?;
         let gone = super::crud::entry_of(stored).ok();
         let outcome = self.write_unit(vec![Write::Delete { id, expect }]).await?;
-        if matches!(outcome, Outcome::Done(_)) {
+        if matches!(&outcome, Outcome::Done(done) if !done.replayed) {
             self.feed.notify(&TaskChange::Deleted(id));
             if let Some(gone) = gone {
                 self.queue_unblocked(&gone.task, None);
@@ -157,7 +175,8 @@ impl TaskRepo {
                 },
             ])
             .await?;
-        if matches!(outcome, Outcome::Done(_)) {
+        // a repetition wrote nothing: nobody is told twice
+        if matches!(&outcome, Outcome::Done(done) if !done.replayed) {
             self.feed.notify(&match created {
                 Some(id) => TaskChange::Created(id),
                 None => TaskChange::Updated(id),
@@ -235,9 +254,24 @@ fn no_store() -> Error {
     ))
 }
 
+/// The id of the record a command made: on a repetition (`replayed`) the one of the OLD unit, never the freshly built one, which was
+/// never written.
+pub(super) fn written_id(done: &Recorded, fresh: fs_objects::ObjectId) -> fs_objects::ObjectId {
+    if done.replayed {
+        done.head.object
+    } else {
+        fresh
+    }
+}
+
 /// A unit that did not go through, as an error (no `expect` was given, so a clash is strange but still told).
 pub(super) fn refused(outcome: &Outcome) -> Error {
     match outcome {
+        // the head of the old unit carries the key that was asked for again
+        Outcome::StepReused { by } => Error::StepReused {
+            run: by.context.clone().unwrap_or_default(),
+            step: by.step.clone().unwrap_or_default(),
+        },
         Outcome::Done(_) => Error::Conflict("written".into()),
         Outcome::Conflict { by, .. } => Error::Conflict(format!(
             "changed since it was read (by {}); nothing was written",
