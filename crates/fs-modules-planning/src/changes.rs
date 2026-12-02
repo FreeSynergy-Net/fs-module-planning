@@ -10,7 +10,7 @@ use fs_tasks_core::TaskRepo;
 use crate::errors::rpc_error;
 use crate::forms::Reading;
 use crate::scope::Scope;
-use crate::write::{Done, problem, to_problem};
+use crate::write::{Done, Failure, STEP_REUSED, boxed, problem, to_problem};
 
 pub(crate) const UNKNOWN_CHANGE: &str = "form-source-unknown-change";
 pub(crate) const NOT_REVERTIBLE: &str = "form-source-not-revertible";
@@ -132,7 +132,7 @@ pub(crate) async fn revert_of(repo: &TaskRepo, id: ActivityId) -> Reverted {
             Reverted::Clash(by, fields.into_iter().map(|f| f.path).collect())
         }
         Ok(Outcome::NotRevertible(why)) => Reverted::Failed(problem(NOT_REVERTIBLE, why, 422)),
-        Ok(Outcome::StepReused { .. }) => Reverted::Failed(*crate::write::step_reused()),
+        Ok(Outcome::StepReused { .. }) => Reverted::Failed(*step_reused()),
         Ok(_) => {
             let known = repo.activity_of(id).await.ok().flatten().is_some();
             Reverted::Failed(if known {
@@ -147,4 +147,14 @@ pub(crate) async fn revert_of(repo: &TaskRepo, id: ActivityId) -> Reverted {
         }
         Err(e) => Reverted::Failed(*to_problem(e)),
     }
+}
+
+/// The step key was used for another request: 422 `step-reused` (the kind of `Refusal::step_reused`), nothing was written.
+#[allow(clippy::unnecessary_box_returns)] // the error type of the commands is boxed
+pub(crate) fn step_reused() -> Failure {
+    boxed(
+        STEP_REUSED,
+        "this step was already used for another request; nothing was written",
+        422,
+    )
 }

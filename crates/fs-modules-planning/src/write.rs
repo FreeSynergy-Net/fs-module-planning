@@ -69,22 +69,13 @@ impl Ran {
                 fields.into_iter().map(|f| f.path).collect(),
             )),
             Outcome::NotRevertible(why) => Err(boxed(REJECTED, why, 422)),
-            Outcome::StepReused { .. } => Err(step_reused()),
+            Outcome::StepReused { .. } => Err(crate::changes::step_reused()),
             _ => Err(boxed(UNKNOWN_RECORD, "the record is gone", 404)),
         }
     }
 }
 
 pub(crate) type Failure = Box<Problem>;
-
-/// The step key was used for another request: 422 `step-reused` (the kind of `Refusal::step_reused`), nothing was written.
-pub(crate) fn step_reused() -> Failure {
-    boxed(
-        STEP_REUSED,
-        "this step was already used for another request; nothing was written",
-        422,
-    )
-}
 
 /// The title is text for people made from the kind (`form-source-unknown-command` is "Unknown command"), never the kind itself.
 fn title_of(kind: &str) -> String {
