@@ -49,7 +49,7 @@ async fn task_create_with_the_key_of_a_board_create_is_step_reused_and_leaves_no
                 )
                 .await
                 .unwrap();
-            assert!(!made.record.is_empty());
+            assert_ne!(made.record, "");
             let card = with_step(
                 inv("task.create", "", &[("title", "Probe"), ("board", "work")]),
                 "r",
