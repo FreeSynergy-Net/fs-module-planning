@@ -74,7 +74,9 @@ async fn columns_without_a_board_or_of_an_unknown_board_are_refused() {
                     "{scope}: {err}"
                 );
             }
-            let err = page(&source.client, ROWS, "lanes:column").await.unwrap_err();
+            let err = page(&source.client, ROWS, "lanes:column")
+                .await
+                .unwrap_err();
             assert!(err.to_string().contains("needs a board"), "{err}");
         })
         .await;
