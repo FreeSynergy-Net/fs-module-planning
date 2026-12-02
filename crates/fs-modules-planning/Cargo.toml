@@ -31,14 +31,14 @@ fake-owner = ["fs-interfaces/fake"]
 
 [dependencies]
 # The core is used without its `contract` feature: the service needs none of its filter conversion.
-fs-tasks-core = { path = "../fs-tasks-core", version = "0.1.3", registry = "freesynergy" }
+fs-tasks-core = { path = "../fs-tasks-core", version = "0.1.4", registry = "freesynergy" }
 # Sample mode only (`--sample`): the fixed sample data and its one owner; nothing of it is used by the real service.
-fs-tasks-sample = { path = "../fs-tasks-sample", version = "0.1.3", registry = "freesynergy" }
+fs-tasks-sample = { path = "../fs-tasks-sample", version = "0.1.4", registry = "freesynergy" }
 # The one place of the module name (socket, catalog, data folder): the client says it, the service uses it.
-fs-modules-planning-client = { path = "../fs-modules-planning-client", version = "0.1.3", registry = "freesynergy" }
-# One source per library: the same tags as the core and fs-rpc (v0.1.3 has fs-interfaces v0.1.0).
+fs-modules-planning-client = { path = "../fs-modules-planning-client", version = "0.1.4", registry = "freesynergy" }
+# One source per library: the same tags as the core and fs-rpc.
 fs-rpc = { version = "0.3", registry = "freesynergy" }
-fs-interfaces = { version = "0.5", registry = "freesynergy" }
+fs-interfaces = { version = "0.5.1", registry = "freesynergy" }
 fs-objects = { version = "0.1", registry = "freesynergy" }
 # The owner is the person "me" of the module person (ADR 0104 E9), asked from its service and never made up. One source per library: it pins the same fs-rpc, fs-interfaces, fs-objects and fs-types.
 fs-person-service = { version = "0.2", registry = "freesynergy", features = ["client"] }
@@ -52,9 +52,9 @@ tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
 
 [dev-dependencies]
 # Fixed and missing owners for the tests (`FixedOwner`, `NoOwner`) and a store owner (`testing::owner()`).
-fs-interfaces = { version = "0.5", registry = "freesynergy", features = ["fake"] }
+fs-interfaces = { version = "0.5.1", registry = "freesynergy", features = ["fake"] }
 fs-objects = { version = "0.1", registry = "freesynergy", features = ["testing"] }
 # The conformance suite of the contract `module_v1` (fixture trait, rules), the same fs-interfaces source as above.
-fs-module = { version = "0.5", registry = "freesynergy" }
+fs-module = { version = "0.5.1", registry = "freesynergy" }
 tempfile = "3"
 tokio = { version = "1", features = ["rt", "net", "sync", "time", "macros"] }

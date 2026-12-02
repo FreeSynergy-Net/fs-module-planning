@@ -50,7 +50,8 @@ pub(crate) fn take(got: &mut BTreeMap<String, String>, path: &str) -> Result<Str
         .ok_or_else(|| boxed(BAD_ARGS, format!("`{path}` is missing"), 400))
 }
 
-/// A neighbour card (record id) or none: an empty text is none (a card at the top or the end has no neighbour on that side).
+/// An optional argument or none: an empty text is none. Used for the neighbour cards (a card at the top or the end has no neighbour on that side) and
+/// also for the optional `board` and `column` of `task.create` (empty = not given).
 pub(crate) fn take_neighbour(got: &mut BTreeMap<String, String>, path: &str) -> Option<String> {
     got.remove(path).filter(|t| !t.is_empty())
 }

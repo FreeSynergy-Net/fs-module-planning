@@ -10,7 +10,7 @@
       "capability": "card.move", "call": "Boards.moveCard", "label": "planning.cmd.card-move", "access": "write",
       "params": [
         { "path": "board", "type": "text", "required": true, "label": "planning.param.board", "group": "planning.group.move", "hint": "planning.hint.board", "order": 1 },
-        { "path": "column", "type": "text", "required": true, "label": "planning.param.column", "group": "planning.group.move", "hint": "planning.hint.column", "order": 2 },
+        { "path": "column", "type": "text", "required": true, "source": {"form": "rows@1.0.0", "scope": "lanes:column:{board}"}, "label": "planning.param.column", "group": "planning.group.move", "hint": "planning.hint.column", "order": 2 },
         { "path": "after", "type": "reference", "label": "planning.param.after", "group": "planning.group.place", "hint": "planning.hint.after", "order": 3 },
         { "path": "before", "type": "reference", "label": "planning.param.before", "group": "planning.group.place", "hint": "planning.hint.before", "order": 4 }
       ],
@@ -21,7 +21,7 @@
       "params": [
         { "path": "title", "type": "text", "required": true, "label": "planning.task.title", "group": "planning.group.basic", "hint": "planning.hint.title", "order": 1 },
         { "path": "board", "type": "text", "context": "boards", "label": "planning.param.board", "group": "planning.group.basic", "hint": "planning.hint.create-board", "order": 2 },
-        { "path": "column", "type": "text", "label": "planning.param.column", "group": "planning.group.basic", "hint": "planning.hint.create-column", "order": 3 },
+        { "path": "column", "type": "text", "source": {"form": "rows@1.0.0", "scope": "lanes:column:{board}"}, "label": "planning.param.column", "group": "planning.group.basic", "hint": "planning.hint.create-column", "order": 3 },
         { "path": "after", "type": "reference", "label": "planning.param.after", "group": "planning.group.place", "hint": "planning.hint.after", "order": 4 },
         { "path": "before", "type": "reference", "label": "planning.param.before", "group": "planning.group.place", "hint": "planning.hint.before", "order": 5 }
       ],

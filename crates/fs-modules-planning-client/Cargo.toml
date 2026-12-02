@@ -14,7 +14,7 @@ name = "fs_modules_planning_client"
 
 [dependencies]
 fs-rpc = { version = "0.3", registry = "freesynergy" }
-fs-interfaces = { version = "0.5", registry = "freesynergy" }
+fs-interfaces = { version = "0.5.1", registry = "freesynergy" }
 fs-jscalendar = { version = "0.1", registry = "freesynergy" }
 capnp = "0.27"
 capnp-rpc = "0.27"
@@ -24,7 +24,7 @@ tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
 [dev-dependencies]
 # Path only (no version): cargo drops it when packaging. fs-modules-planning needs this crate, so a versioned line would be a cycle the registry cannot resolve.
 fs-modules-planning = { path = "../fs-modules-planning" }
-fs-tasks-core = { path = "../fs-tasks-core", version = "0.1.3", registry = "freesynergy" }
+fs-tasks-core = { path = "../fs-tasks-core", version = "0.1.4", registry = "freesynergy" }
 fs-objects = { version = "0.1", registry = "freesynergy", features = ["testing"] }
 tempfile = "3"
 semver = "1"

@@ -654,9 +654,9 @@ dependencies = [
 
 [[package]]
 name = "fs-interfaces"
-version = "0.5.0"
+version = "0.5.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "c9a513851eeafc8c0fdbfcba2700d9f49a342d101e56977adf6a8f65b3d6d32a"
+checksum = "6769fae1bb02d9ba001bab4e9f43862d98b2db3c0e15b26522492977b477d384"
 dependencies = [
  "capnp",
  "fs-types",
@@ -693,9 +693,9 @@ dependencies = [
 
 [[package]]
 name = "fs-module"
-version = "0.5.0"
+version = "0.5.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "46715f30147a2c132ea24e3d7b1c5ca1a4c93c53adcecb32e3e5f140f0a69294"
+checksum = "9019c43da620c29887d969c47dd7dc20ac6b286372ece1c7811b2bbe00dbccf5"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -708,7 +708,7 @@ dependencies = [
 
 [[package]]
 name = "fs-modules-planning"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -729,7 +729,7 @@ dependencies = [
 
 [[package]]
 name = "fs-modules-planning-client"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -824,7 +824,7 @@ dependencies = [
 
 [[package]]
 name = "fs-rank"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "fracindex",
  "thiserror",
@@ -853,7 +853,7 @@ dependencies = [
 
 [[package]]
 name = "fs-tasks-core"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "async-trait",
  "capnp",
@@ -872,7 +872,7 @@ dependencies = [
 
 [[package]]
 name = "fs-tasks-sample"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "chrono",
  "fs-jscalendar",
