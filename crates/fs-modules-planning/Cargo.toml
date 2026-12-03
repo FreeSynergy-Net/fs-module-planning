@@ -37,11 +37,11 @@ fs-tasks-sample = { path = "../fs-tasks-sample", version = "0.2.0", registry = "
 # The one place of the module name (socket, catalog, data folder): the client says it, the service uses it.
 fs-modules-planning-client = { path = "../fs-modules-planning-client", version = "0.2.0", registry = "freesynergy" }
 # One source per library: the same tags as the core and fs-rpc.
-fs-rpc = { version = "0.3.1", registry = "freesynergy" }
+fs-rpc = { version = "0.4", registry = "freesynergy" }
 fs-interfaces = { version = "0.5.2", registry = "freesynergy" }
 fs-objects = { version = "0.1.1", registry = "freesynergy" }
 # The owner is the person "me" of the module person (ADR 0104 E9), asked from its service and never made up. One source per library: it pins the same fs-rpc, fs-interfaces, fs-objects and fs-types.
-fs-person-service = { version = "0.2", registry = "freesynergy", features = ["client"] }
+fs-person-service = { version = "0.3", registry = "freesynergy", features = ["client"] }
 capnp = "0.27"
 capnp-rpc = "0.27"
 serde_json = "1"
