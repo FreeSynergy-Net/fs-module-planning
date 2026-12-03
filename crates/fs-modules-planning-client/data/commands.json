@@ -1,6 +1,6 @@
 {
   "module": "planning",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "contract": "planning",
   "scope": "own-contract",
   "form_source_level": 2,
@@ -25,7 +25,7 @@
         { "path": "after", "type": "reference", "label": "planning.param.after", "group": "planning.group.place", "hint": "planning.hint.after", "order": 4 },
         { "path": "before", "type": "reference", "label": "planning.param.before", "group": "planning.group.place", "hint": "planning.hint.before", "order": 5 }
       ],
-      "help": { "topic": "planning-task-create", "text": { "en": "Create a task and put its card into a column (without column: the first column of the board), between two cards of the column (after, before). Without board the only board is meant; with none or several it is refused with the reason.", "de": "Legt eine Aufgabe an und stellt ihre Karte in eine Spalte (ohne column: die erste Spalte des Boards), zwischen zwei Karten der Spalte (after, before). Ohne board gilt das einzige Board, bei keinem oder mehreren gibt es einen Fehler mit Grund." } }
+      "help": { "topic": "planning-task-create", "text": { "en": "Create a task and put its card into a column (without column: the first column of the board), between two cards of the column (after, before). On a board with a label the task gets that label. Without board the only board is meant; with none or several it is refused with the reason.", "de": "Legt eine Aufgabe an und stellt ihre Karte in eine Spalte (ohne column: die erste Spalte des Boards), zwischen zwei Karten der Spalte (after, before). Auf einem Board mit Label bekommt die Aufgabe dieses Label. Ohne board gilt das einzige Board, bei keinem oder mehreren gibt es einen Fehler mit Grund." } }
     },
     {
       "capability": "task.edit", "call": "Items.edit", "label": "planning.cmd.task-edit", "access": "write",

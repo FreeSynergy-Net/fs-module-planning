@@ -180,3 +180,54 @@ async fn a_new_task_is_offered_only_when_a_board_exists() {
         })
         .await;
 }
+
+/// The uids of the cards a board shows, by the cards form (`cards-in-columns`) of the board named `board`.
+async fn shown(source: &form_source::Client, board: &str) -> Vec<String> {
+    page(source, "cards-in-columns@1.1", board)
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|r| field(&r, "title").to_owned())
+        .collect()
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_card_made_on_a_board_with_a_label_takes_the_label_and_shows_on_that_board_only() {
+    let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
+    LocalSet::new()
+        .run_until(async {
+            let (socket, _stop, repo) = serve_repo(dir.path()).await;
+            let connection = fs_rpc::connect::<form_source::Client>(&socket)
+                .await
+                .unwrap();
+            let source = connection.client.clone();
+            for (name, label) in [("Home", "home"), ("Work", "work")] {
+                call(
+                    &source,
+                    "board.create",
+                    "",
+                    &[("name", name), ("label", label)],
+                )
+                .await
+                .unwrap();
+            }
+            call(&source, "board.create", "", &[("name", "All")])
+                .await
+                .unwrap();
+            let uid = call(
+                &source,
+                "task.create",
+                "",
+                &[("title", "Card1"), ("column", "todo"), ("board", "Home")],
+            )
+            .await
+            .unwrap();
+            assert_eq!(shown(&source, "Home").await, ["Card1"]);
+            assert!(shown(&source, "Work").await.is_empty(), "not on Work");
+            assert_eq!(shown(&source, "All").await, ["Card1"], "no label = all");
+            let task = repo.get_by_uid(&uid).await.unwrap().unwrap().task;
+            assert_eq!(task.keywords.get("home"), Some(&true));
+            assert_eq!(task.keywords.len(), 1);
+        })
+        .await;
+}

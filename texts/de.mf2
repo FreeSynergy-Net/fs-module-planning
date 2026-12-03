@@ -41,7 +41,7 @@ planning.hint.create-board = Board (Name oder Id); leer heißt das einzige Board
 planning.hint.create-column = Spalte (ihre Id); leer heißt die erste Spalte des Boards
 planning.hint.board-name = Name des Boards (Pflicht)
 planning.hint.board-new-name = Neuer Name des Boards; er darf nicht leer sein
-planning.hint.board-label = Label: das Board zeigt die Aufgaben mit diesem Label; leer heißt alle Aufgaben
+planning.hint.board-label = Label, z. B. home: das Board zeigt die Aufgaben mit diesem Label, und eine neue Aufgabe auf dem Board bekommt es; leer = alle Aufgaben
 planning.hint.edit-title = Neuer Titel; er darf nicht leer sein
 planning.hint.edit-description = Neue Beschreibung; leer entfernt sie
 planning.hint.edit-due = Neue Fälligkeit mit Datum und Uhrzeit, zum Beispiel 2026-12-01T09:00:00; leer entfernt sie

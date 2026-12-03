@@ -8,7 +8,8 @@
 //! undo takes both back.
 
 use fs_objects::{ObjectId, Outcome};
-use fs_tasks_core::{Boards, CardOp, Error, Task, TaskItems, TaskRepo};
+use fs_tasks_core::lists::{View, defaults_for};
+use fs_tasks_core::{Boards, CardOp, Day, Error, Task, TaskItems, TaskRepo};
 
 /// Put the card `uid` into `column` between `after` and `before` (record ids of the neighbour cards; `None` = no card on that side; if
 /// they are no longer neighbours `after` is the anchor, see `Board::place_card`). A board changed by someone else in between is a
@@ -30,7 +31,8 @@ pub(crate) async fn place(
 }
 
 /// A new task with `title`, placed: the task and the place are ONE unit, so a placing that fails (conflict, a column or board that
-/// vanished) leaves no task behind and a retry cannot make it twice. Returns the `uid` and what the store made of the unit.
+/// vanished) leaves no task behind and a retry cannot make it twice. On a board with a `label` the task takes that label (its keyword) from
+/// the rule of the view `defaults_for(View::Board)`, so the card it puts there is not hidden by the board's own filter. Returns the `uid` and what the store made of the unit.
 pub(crate) async fn create_placed(
     repo: &TaskRepo,
     id: ObjectId,
@@ -38,9 +40,16 @@ pub(crate) async fn create_placed(
     column: &str,
     (after, before): (Option<&str>, Option<&str>),
 ) -> fs_tasks_core::Result<(String, Outcome)> {
-    let task = Task::new(title);
+    let mut task = Task::new(title);
     let uid = task.uid.clone();
     let (board, revision) = placed(repo, id, &uid, column, after, before).await?;
+    let view = View::Board {
+        label: board.label.as_deref(),
+        column,
+    };
+    for label in defaults_for(&view, Day::today()).labels {
+        task.label(&label);
+    }
     let outcome = repo
         .write_card(CardOp::Create(Box::new(task)), id, revision, board)
         .await?;

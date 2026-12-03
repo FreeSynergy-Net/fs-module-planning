@@ -120,3 +120,39 @@ async fn a_board_that_is_not_there_does_not_talk_about_a_task() {
         })
         .await;
 }
+
+/// Counts the changes the feed tells (Observer for the test).
+#[derive(Default)]
+struct Count(std::sync::Mutex<Vec<fs_tasks_core::TaskChange>>);
+
+impl fs_tasks_core::TaskListener for Count {
+    fn changed(&self, change: &fs_tasks_core::TaskChange) {
+        self.0.lock().unwrap().push(*change);
+    }
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_true_repetition_of_task_edit_tells_nobody_twice() {
+    use fs_tasks_core::{TaskChange, TaskFeed};
+    LocalSet::new()
+        .run_until(async {
+            let w = super::fixture::world().await;
+            let core = PlanningCore::new(w.repo.clone());
+            let uid = &w.uids[0];
+            let count = std::sync::Arc::new(Count::default());
+            let _subscription = w.repo.subscribe(count.clone());
+            let ask = || with_step(inv("task.edit", uid, &[("title", "Edited")]), "r", "3");
+            core.apply(&cx(), ask()).await.unwrap();
+            let again = core.apply(&cx(), ask()).await.unwrap();
+            assert_eq!(again.record, *uid);
+            let told = count.0.lock().unwrap().clone();
+            let updated = told
+                .iter()
+                .filter(|c| matches!(c, TaskChange::Updated(_)))
+                .count();
+            assert_eq!(updated, 1, "one Updated for one edit, not two: {told:?}");
+            let task = w.repo.get_by_uid(uid).await.unwrap().unwrap().task;
+            assert_eq!(task.title.as_deref(), Some("Edited"));
+        })
+        .await;
+}

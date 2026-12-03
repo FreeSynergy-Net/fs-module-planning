@@ -27,9 +27,13 @@ impl TaskRepo {
         if let Some(v) = old_stored.index.get("tzdb_version") {
             o.index.insert("tzdb_version".into(), v.clone());
         }
-        self.put_one(o).await?;
-        self.feed.notify(&TaskChange::Updated(id));
+        let done = self.put_one(o).await?;
         let entry = self.entry(id).await?.ok_or(Error::NotFound(id))?;
+        // a repetition (`replayed`) wrote nothing: nobody is told twice
+        if done.replayed {
+            return Ok(entry);
+        }
+        self.feed.notify(&TaskChange::Updated(id));
         // Who is ready now because this edit freed it (the task started or was completed, gave up an edge it held, or
         // a cycle was resolved).
         self.queue_unblocked(&old, Some(&entry));

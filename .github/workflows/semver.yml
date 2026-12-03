@@ -25,24 +25,24 @@ jobs:
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a4c03fec126d60bd7494f3dd806cf38553fdc92a
         with:
           package: fs-rank
-          version: "0.2.0"
+          version: "0.3.0"
       - name: semver fs-tasks-core
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a4c03fec126d60bd7494f3dd806cf38553fdc92a
         with:
           package: fs-tasks-core
-          version: "0.2.0"
+          version: "0.3.0"
       - name: semver fs-tasks-sample
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a4c03fec126d60bd7494f3dd806cf38553fdc92a
         with:
           package: fs-tasks-sample
-          version: "0.2.0"
+          version: "0.3.0"
       - name: semver fs-modules-planning
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a4c03fec126d60bd7494f3dd806cf38553fdc92a
         with:
           package: fs-modules-planning
-          version: "0.2.0"
+          version: "0.3.0"
       - name: semver fs-modules-planning-client
         uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a4c03fec126d60bd7494f3dd806cf38553fdc92a
         with:
           package: fs-modules-planning-client
-          version: "0.2.0"
+          version: "0.3.0"

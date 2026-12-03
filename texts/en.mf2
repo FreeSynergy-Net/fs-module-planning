@@ -41,7 +41,7 @@ planning.hint.create-board = Board (name or id); empty means the only board
 planning.hint.create-column = Column (its id); empty means the first column of the board
 planning.hint.board-name = Name of the board (required)
 planning.hint.board-new-name = New name of the board; it cannot be empty
-planning.hint.board-label = Label: the board shows the tasks that carry it; empty means every task
+planning.hint.board-label = Label, e.g. home: the board shows the tasks that carry it, and a new task made on the board gets it; empty = all tasks
 planning.hint.edit-title = New title; it cannot be empty
 planning.hint.edit-description = New description; empty removes it
 planning.hint.edit-due = New due date and time, for example 2026-12-01T09:00:00; empty removes it
