@@ -249,7 +249,7 @@ pub(crate) async fn create_task(
     let (id, repo) = (entry.id, repo.clone());
     let (uid, outcome) = run_to_end(async move {
         let near = (after.as_deref(), before.as_deref());
-        create_placed(&repo, id, title, &column, near).await
+        Box::pin(create_placed(&repo, id, title, &column, near)).await
     })
     .await
     .map_err(|e| boxed(INTERNAL, e.to_string(), 500))?

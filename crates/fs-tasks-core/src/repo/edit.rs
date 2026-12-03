@@ -27,10 +27,10 @@ impl TaskRepo {
         if let Some(v) = old_stored.index.get("tzdb_version") {
             o.index.insert("tzdb_version".into(), v.clone());
         }
-        let done = self.put_one(o).await?;
+        let replayed = self.put_one(o).await?.replayed;
         let entry = self.entry(id).await?.ok_or(Error::NotFound(id))?;
         // a repetition (`replayed`) wrote nothing: nobody is told twice
-        if done.replayed {
+        if replayed {
             return Ok(entry);
         }
         self.feed.notify(&TaskChange::Updated(id));
