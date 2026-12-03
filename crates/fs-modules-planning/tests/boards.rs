@@ -181,7 +181,7 @@ async fn a_new_task_is_offered_only_when_a_board_exists() {
         .await;
 }
 
-/// The uids of the cards a board shows, by the cards form (`cards-in-columns`) of the board named `board`.
+/// The titles of the cards a board shows, by the cards form (`cards-in-columns`) of the board named `board`.
 async fn shown(source: &form_source::Client, board: &str) -> Vec<String> {
     page(source, "cards-in-columns@1.1", board)
         .await
