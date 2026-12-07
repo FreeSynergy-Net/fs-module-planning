@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## 0.3.1
+
+Fix (release blocker): planning no longer stops a running person service of another version and no longer exits at start (`person service has no "me" yet ... cannot-restart`). It is built with the client of `fs-person-service` 0.3.1 (minimum), which accepts a person service of any version; program name and protocol level are still compared. No API change. All five crates are 0.3.1; the version in `semver.yml` is 0.3.1. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Korrektur (Release-Blocker): planning beendet keinen laufenden person-Dienst anderer Version mehr und bricht beim Start nicht mehr ab (`person service has no "me" yet ... cannot-restart`). Es ist mit dem Client aus `fs-person-service` 0.3.1 gebaut (Mindestversion), der einen person-Dienst jeder Version nimmt; Programmname und Protokollstufe werden weiter verglichen. Keine API-Änderung. Alle fünf Crates sind 0.3.1; die Version in `semver.yml` ist 0.3.1. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.3.0
 
 BREAKING in `fs-modules-planning-client` (minor, as 0.x), caused ONLY by the types of `fs-rpc`: `fs-rpc` 0.3.1 -> 0.4, and `ensure_service` / `ensure_service_found` take `&fs_rpc::Expected` and `&fs_rpc::SingleTimes` (public API), which are other types in fs-rpc 0.4; a caller must be on fs-rpc 0.4 too. The dev dependency `fs-person-service` 0.2 -> 0.3 (on fs-rpc 0.4): one `fs-rpc` in the graph; `tests/person_owner` passes. The semver gate does not see a break through a dependency; it is named here by hand.
