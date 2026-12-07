@@ -115,9 +115,7 @@ fn the_file_keeps_the_duties_of_the_host() {
     assert_eq!(doc["module"], module);
     assert_eq!(doc["contract"], doc["module"]);
     assert_eq!(doc["scope"], "own-contract");
-    // three parts (`semver`, version rule V); 0.1.1: the help text of `task.create` names the label of the board
-    let version = semver::Version::parse(doc["version"].as_str().unwrap()).unwrap();
-    assert_eq!(version, semver::Version::new(0, 1, 1));
+    // the number of `version` is checked in `catalog_version.rs`: it is the package version
     let word = |s: &str| {
         !s.is_empty()
             && s.bytes()
