@@ -10,6 +10,9 @@ Fix (release blocker): planning no longer stops a running person service of anot
 Data, read before updating: planning converts its database to store schema 6 on the first start (since 0.2.0, through fs-objects 0.1.1). The conversion is one way and the program makes no backup; an older version cannot open the database afterwards. Whoever wants to go back copies the data folder before the first start.
 - Auf Deutsch: Daten, vor dem Update lesen: planning wandelt seine Datenbank beim ersten Start auf Speicher-Schema 6 um (seit 0.2.0, durch fs-objects 0.1.1). Die Umwandlung geht nur in eine Richtung, und das Programm legt keine Sicherung an; eine ältere Version kann die Datenbank danach nicht mehr öffnen. Wer zurück können will, kopiert den Datenordner vor dem ersten Start.
 
+Known limitation: until the next version the contract doors of this module ask no permission rule; any program of the same system user, including a bot, can use them.
+- Auf Deutsch: Bekannte Einschränkung: Bis zur nächsten Fassung fragen die Vertrags-Türen dieses Moduls keine Rechte-Regel; jedes Programm desselben Systemnutzers, auch ein Bot, kann sie benutzen.
+
 ## 0.3.0
 
 BREAKING in `fs-modules-planning-client` (minor, as 0.x), caused ONLY by the types of `fs-rpc`: `fs-rpc` 0.3.1 -> 0.4, and `ensure_service` / `ensure_service_found` take `&fs_rpc::Expected` and `&fs_rpc::SingleTimes` (public API), which are other types in fs-rpc 0.4; a caller must be on fs-rpc 0.4 too. The dev dependency `fs-person-service` 0.2 -> 0.3 (on fs-rpc 0.4): one `fs-rpc` in the graph; `tests/person_owner` passes. The semver gate does not see a break through a dependency; it is named here by hand.
