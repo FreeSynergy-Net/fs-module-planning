@@ -26,6 +26,8 @@ mod core;
 mod core_conv;
 mod describe;
 mod door;
+#[cfg(test)]
+mod door_tests;
 mod edit;
 mod errors;
 mod facts;

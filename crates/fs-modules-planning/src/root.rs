@@ -128,7 +128,18 @@ impl Planning {
         ports: Ports,
         refused: impl Fn(&CallerError) + 'static,
     ) -> Self {
-        let core = PlanningCore::new(repo);
+        Self::with_core(PlanningCore::new(repo), ports, refused)
+    }
+
+    /// Like [`with_ports`](Self::with_ports) over a module the host built itself (`PlanningCore::with_rules`): both doors ask its rules.
+    ///
+    /// # Panics
+    /// As [`new`](Self::new): outside a `LocalSet`.
+    pub fn with_core(
+        core: PlanningCore,
+        ports: Ports,
+        refused: impl Fn(&CallerError) + 'static,
+    ) -> Self {
         Self {
             guarded: Guarded::new(core, ports),
             refused: Rc::new(refused),
