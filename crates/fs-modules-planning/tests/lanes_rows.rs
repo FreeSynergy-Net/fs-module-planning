@@ -211,7 +211,7 @@ async fn a_task_is_a_row_with_the_standard_columns() {
                     .map(|(_, v)| v.clone())
                     .collect()
             };
-            assert_eq!(all("Full", "due"), ["2026-11-26T08:00:00Z"]);
+            assert_eq!(all("Full", "due"), ["2026-11-26T09:00:00"]);
             assert_eq!(all("Full", "timeZone"), ["Europe/Berlin"]);
             assert_eq!(all("Full", "priority"), ["2"]);
             assert_eq!(all("Full", "percentComplete"), ["40"]);

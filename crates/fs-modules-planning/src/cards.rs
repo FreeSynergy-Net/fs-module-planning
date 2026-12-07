@@ -93,30 +93,25 @@ impl Reading {
             ("title", task.title.clone().unwrap_or_default()),
             ("index", at.to_string()),
         ];
-        row.extend(self.shared(task)?);
+        row.extend(shared(task));
         row.push(("column-label", label.clone()));
         if let Some(limit) = limit {
             row.push(("column-limit", limit.to_string()));
         }
         Ok(Some(row))
     }
+}
 
-    /// What a card and a task row share: `due` as an instant, `percentComplete`, the own channels and the facts of `task`.
-    pub(crate) fn shared(&self, task: &Task) -> capnp::Result<Vec<(&'static str, String)>> {
-        let mut row = Vec::new();
-        // RFC 3339 date-time with offset (form art `time`), not the naive JSCalendar LocalDateTime
-        row.extend(
-            self.repo
-                .due_instant(task)
-                .map_err(rpc_error)?
-                .map(|due| ("due", due)),
-        );
-        row.extend(
-            task.percent_complete
-                .map(|p| ("percentComplete", p.to_string())),
-        );
-        row.extend(crate::facts::channels(task));
-        row.extend(crate::facts::of(task));
-        Ok(row)
-    }
+/// What a card and a task row share: `due`, `percentComplete`, the own channels and the facts of `task`.
+pub(crate) fn shared(task: &Task) -> Vec<(&'static str, String)> {
+    let mut row = Vec::new();
+    // the stored JSCalendar `LocalDateTime` as `task.edit` takes it (RFC 8984); the zone goes beside it as `timeZone`
+    row.extend(task.due.clone().map(|due| ("due", due)));
+    row.extend(
+        task.percent_complete
+            .map(|p| ("percentComplete", p.to_string())),
+    );
+    row.extend(crate::facts::channels(task));
+    row.extend(crate::facts::of(task));
+    row
 }

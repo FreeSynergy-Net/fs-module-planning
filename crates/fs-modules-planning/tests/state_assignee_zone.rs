@@ -1,5 +1,5 @@
 //! The channels `state`, `assignee` and `time-zone` of `cards-in-columns@1.4.0` over a real service: the status word of the five (RFC 8984
-//! 5.2.5), one value per person in charge (the value repeats, same path), and the zone beside `due`, which stays an instant with `Z`.
+//! 5.2.5), one value per person in charge (the value repeats, same path), and the zone beside `due`, which is the `LocalDateTime` in that zone.
 //!
 //! Pattern: Projection (the module sends the superset in the values of the standard; grouping by state or person is the frontend's choice).
 #![cfg(unix)]
@@ -70,11 +70,11 @@ async fn state_assignee_and_time_zone_follow_the_task() {
                     .map(|(_, v)| v.clone())
                     .collect()
             };
-            // 09:00 in Berlin in November is 08:00 UTC, and the zone is named beside it
-            assert_eq!(field(row("Zoned"), "due"), "2026-11-26T08:00:00Z");
+            // 09:00 on the clock in Berlin, and the zone is named beside it
+            assert_eq!(field(row("Zoned"), "due"), "2026-11-26T09:00:00");
             assert_eq!(all("Zoned", "timeZone"), ["Europe/Berlin"]);
-            // no zone = floating: the instant in the floating zone, no value for the zone
-            assert_eq!(field(row("Floating"), "due"), "2026-11-26T09:00:00Z");
+            // no zone = floating: the same clock time, no value for the zone
+            assert_eq!(field(row("Floating"), "due"), "2026-11-26T09:00:00");
             assert_eq!(all("Floating", "timeZone").len(), 0);
             // one value per person, same path; nobody = no value
             assert_eq!(

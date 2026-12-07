@@ -7,7 +7,7 @@
 use fs_tasks_core::TaskItems;
 
 use crate::board_rows::BOARDS;
-use crate::cards::Card;
+use crate::cards::{Card, shared};
 use crate::errors::rpc_error;
 use crate::forms::Reading;
 use crate::lanes::LANES;
@@ -26,7 +26,7 @@ const TASK_STATUS: [&str; 6] = [
 ];
 
 /// The fields of the type `Task` of `rows@1.0.0` that are sent (`catalog/forms.json`: `label`, `order`, the columns): a value of the
-/// shared set (`Reading::shared`) that is not one of them stays out.
+/// shared set (`cards::shared`) that is not one of them stays out.
 const TASK_FIELDS: [&str; 14] = [
     "title",
     "index",
@@ -80,7 +80,7 @@ impl Reading {
             ("title", task.title.clone().unwrap_or_default()),
             ("index", card.at.to_string()),
         ];
-        row.extend(self.shared(task)?);
+        row.extend(shared(task));
         // only the six words of RFC 10051 section 11.2 (STATUS of a task); another word is NOT sent
         row.extend(
             task.task_status()

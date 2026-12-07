@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## 0.3.2
+
+Fix (patch): what the forms serve as `due` now goes back into `task.edit`. `cards-in-columns` and `rows` delivered a UTC time with `Z`, which `task.edit` refuses; the same digits without `Z` were taken as local time. Now `due` is the stored JSCalendar `LocalDateTime` (RFC 8984, no `Z`), the zone stands beside it in `timeZone`; without `timeZone` it is floating. Stored data is unchanged. A reader that took the served `due` as an instant must now apply `timeZone` itself. The declared field type stays `date-time`. Test in `tests/due_roundtrip.rs`. All five crates are 0.3.2; the version in `semver.yml` is 0.3.2. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Korrektur (Patch): was die Forms als `due` ausliefern, geht jetzt in `task.edit` zurück. `cards-in-columns` und `rows` lieferten eine UTC-Zeit mit `Z`, die `task.edit` ablehnt; dieselben Ziffern ohne `Z` galten als Ortszeit. Jetzt ist `due` die gespeicherte JSCalendar-`LocalDateTime` (RFC 8984, ohne `Z`), die Zone steht daneben in `timeZone`; ohne `timeZone` ist sie floating. Gespeicherte Daten bleiben unverändert. Wer das ausgelieferte `due` als Zeitpunkt las, muss `timeZone` nun selbst anwenden. Der deklarierte Feldtyp bleibt `date-time`. Test in `tests/due_roundtrip.rs`. Alle fünf Crates sind 0.3.2; die Version in `semver.yml` ist 0.3.2. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.3.1
 
 Fix (release blocker): planning no longer stops a running person service of another version and no longer exits at start (`person service has no "me" yet ... cannot-restart`). It is built with the client of `fs-person-service` 0.3.1 (minimum), which accepts a person service of any version; program name and protocol level are still compared. No API change. All five crates are 0.3.1; the version in `semver.yml` is 0.3.1. Written with AI help (Claude Sonnet 5.5, worker).

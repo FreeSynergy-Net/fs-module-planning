@@ -1,4 +1,4 @@
-//! What a card carries for the time and the column: `due` as an RFC 3339 `date-time` WITH an offset (the form art `time`), the
+//! What a card carries for the time and the column: `due` as the JSCalendar `LocalDateTime` (no offset; RFC 8984), the
 //! column name beside its id, and the percent. Over a real service in a temporary folder.
 #![cfg(unix)]
 
@@ -12,7 +12,7 @@ use fs_tasks_core::Task;
 use tokio::task::LocalSet;
 
 #[tokio::test(flavor = "current_thread")]
-async fn due_is_an_instant_with_offset_and_the_column_shows_its_name() {
+async fn due_is_a_local_time_and_the_column_shows_its_name() {
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
     LocalSet::new()
         .run_until(async {
@@ -40,9 +40,9 @@ async fn due_is_an_instant_with_offset_and_the_column_shows_its_name() {
             }
             let rows = page(&source.client, FORM_CARDS, "work").await.unwrap();
             let row = |title: &str| rows.iter().find(|r| field(r, "title") == title).unwrap();
-            // 12:00 in Berlin in November is 11:00 UTC; the floating one has no zone and is read in the floating zone (UTC)
-            assert_eq!(field(row("Zoned"), "due"), "2026-11-26T11:00:00Z");
-            assert_eq!(field(row("Floating"), "due"), "2026-11-26T12:00:00Z");
+            // the wall clock as stored, with a zone beside it or floating
+            assert_eq!(field(row("Zoned"), "due"), "2026-11-26T12:00:00");
+            assert_eq!(field(row("Floating"), "due"), "2026-11-26T12:00:00");
             assert_eq!(field(row("Bare"), "due"), "", "no due, no value");
             assert_eq!(field(row("Zoned"), "percentComplete"), "40");
             assert_eq!(field(row("Bare"), "percentComplete"), "");

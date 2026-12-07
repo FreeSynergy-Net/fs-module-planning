@@ -9,7 +9,7 @@ use fs_tasks_core::model::actor_of;
 /// The own channels of `cards-in-columns@1.4.0` that are set on `task`: `priority` (RFC 8984 section 4.4.1, 1..9; 0 is "not set", other
 /// integers are reserved and not sent), `color` (section 4.2.11, as the member `color` the task carries; not typed in the model, so it is read as the
 /// standard member of the open map), `estimated` (section 5.2.3 `estimatedDuration`, ISO 8601 as stored), `state` (section 5.2.5 `progress`,
-/// the valid word of `effective_progress()`; a missing `progress` is derived after section 5.2.5), `time-zone` (section 4.7.1 `timeZone`, only when set; `due` stays an instant with `Z`) and `assignee` (see
+/// the valid word of `effective_progress()`; a missing `progress` is derived after section 5.2.5), `time-zone` (section 4.7.1 `timeZone`, only when set; `due` is the `LocalDateTime` in that zone) and `assignee` (see
 /// [`assignees`]). The values go out under the field names of the catalog (`estimatedDuration`, `progress`, `timeZone`, `assignee`).
 pub(crate) fn channels(task: &Task) -> Vec<(&'static str, String)> {
     let mut out = Vec::new();
@@ -168,7 +168,7 @@ mod channel_tests {
     }
 
     #[test]
-    fn the_zone_is_sent_only_when_set_and_due_keeps_its_instant() {
+    fn the_zone_is_sent_only_when_set() {
         let mut task = Task::new("t");
         assert_eq!(named(&task, "timeZone").len(), 0, "floating: no value");
         task.time_zone = Some("Europe/Berlin".into());
