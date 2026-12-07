@@ -11,7 +11,7 @@ use std::sync::Arc;
 use capnp_rpc::new_client;
 use fs_interfaces::tasks_capnp::tasks;
 use fs_rpc::{
-    Caller, CallerError, Guarded, OsUserIsPerson, PerConnection, PersonOfConnection, Ports,
+    Caller, CallerError, Guarded, OsUserIsPerson, PerConnection, PersonOfConnection, Ports, Run,
     with_form_source,
 };
 use fs_tasks_core::TaskRepo;
@@ -116,13 +116,46 @@ impl Planning {
         person: impl PersonOfConnection + 'static,
         refused: impl Fn(&CallerError) + 'static,
     ) -> Self {
+        Self::with_ports(repo, Ports::new(OsUserIsPerson, person), refused)
+    }
+
+    /// Like [`new`](Self::new) with the ports the host wired itself: who is a person, the permits of run profiles, the conditions.
+    ///
+    /// # Panics
+    /// As [`new`](Self::new): outside a `LocalSet`.
+    pub fn with_ports(
+        repo: Arc<TaskRepo>,
+        ports: Ports,
+        refused: impl Fn(&CallerError) + 'static,
+    ) -> Self {
         let core = PlanningCore::new(repo.clone());
         Self {
-            guarded: Guarded::new(core, Ports::new(OsUserIsPerson, person)),
+            guarded: Guarded::new(core, ports),
             repo,
             refused: Rc::new(refused),
             keep: Vec::new(),
         }
+    }
+
+    /// The ports of both doors (a host starts a run with them).
+    #[must_use]
+    pub fn ports(&self) -> &Rc<Ports> {
+        self.guarded.ports()
+    }
+
+    /// The capability of a connection that belongs to a RUN: `Tasks` and `FormSource` on one seat of that run. Only the program
+    /// that holds the run makes it; `bootstrap` of the public socket never does.
+    #[must_use]
+    pub fn connect_run(&self, caller: &Caller, run: &Rc<Run>) -> capnp::capability::Client {
+        self.open(caller, Some(run.clone()))
+    }
+
+    fn open(&self, caller: &Caller, run: Option<Rc<Run>>) -> capnp::capability::Client {
+        let repo = Arc::new(self.repo.as_actor(actor_of(caller)));
+        let seat = self.guarded.ports().seat(caller, run).map(Rc::new);
+        let form = self.guarded.connect_seat(seat);
+        let tasks = new_client::<tasks::Client, _>(Root { repo }).client;
+        with_form_source(tasks, form)
     }
 
     /// Keep `thing` alive as long as the service serves.
@@ -135,10 +168,7 @@ impl Planning {
 
 impl PerConnection for Planning {
     fn bootstrap(&mut self, caller: &Caller) -> capnp::capability::Client {
-        let repo = Arc::new(self.repo.as_actor(actor_of(caller)));
-        let form = self.guarded.connect(caller);
-        let tasks = new_client::<tasks::Client, _>(Root { repo }).client;
-        with_form_source(tasks, form)
+        self.open(caller, None)
     }
 
     fn refused(&mut self, why: &CallerError) {
