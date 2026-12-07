@@ -654,11 +654,12 @@ dependencies = [
 
 [[package]]
 name = "fs-interfaces"
-version = "0.5.2"
+version = "0.5.4"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "c553855b358bc53d8fba1fe814d3e39870dbc0aa2d23c5921c46e0c7a23b3674"
+checksum = "751bf1133ad3e673364ff2dc5e04a32c3e8395730c95c231520ec4a7e19d2dea"
 dependencies = [
  "capnp",
+ "fs-kernel-registry",
  "fs-types",
  "semver",
 ]
@@ -681,6 +682,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-registry"
+version = "0.5.4"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "938718e308210aa71c94f1c630864c625b761629f07020b832d8b1d62f47a4c0"
+
+[[package]]
 name = "fs-lib-jscontact"
 version = "0.1.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
@@ -693,9 +700,9 @@ dependencies = [
 
 [[package]]
 name = "fs-module"
-version = "0.5.2"
+version = "0.5.4"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "e36760235230c128453e0a7d785c42eac53ccd52540a3b05cf20dfc8b1323c38"
+checksum = "c34e8ffb51906bc7f7542ac1c4499c3d5f80b4b9b233c2a832305a238f98051b"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -781,8 +788,7 @@ dependencies = [
 [[package]]
 name = "fs-person"
 version = "0.3.1"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "53959bb4eba7eec8ae0ee292357685732676c64e153b29ab3002a95a6089c82a"
+source = "git+https://github.com/FreeSynergy-Net/fs-module-person?rev=8083d3a4c8ed5f149c935e856e1c11ea62cb912d#8083d3a4c8ed5f149c935e856e1c11ea62cb912d"
 dependencies = [
  "async-trait",
  "capnp",
@@ -808,8 +814,7 @@ dependencies = [
 [[package]]
 name = "fs-person-service"
 version = "0.3.1"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "c5925085c89590bf169754f4b3f5d24ad4595abd7d0a4c1d8dd117b25ff8435c"
+source = "git+https://github.com/FreeSynergy-Net/fs-module-person?rev=8083d3a4c8ed5f149c935e856e1c11ea62cb912d#8083d3a4c8ed5f149c935e856e1c11ea62cb912d"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -832,9 +837,8 @@ dependencies = [
 
 [[package]]
 name = "fs-rpc"
-version = "0.4.0"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "88323b2ea5312ec8eb23416327c54b9a8d2def6081facbb63f41bac1b9ed7520"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=a584db2016fb4ac647b3120f72db2e092a663c10#a584db2016fb4ac647b3120f72db2e092a663c10"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -883,9 +887,8 @@ dependencies = [
 
 [[package]]
 name = "fs-trusted-path"
-version = "0.4.0"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "72966c1f0f2c21ce827799b0edc0194027cd0cf954b55e01b138ce8a2aa8a73f"
+version = "0.5.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=a584db2016fb4ac647b3120f72db2e092a663c10#a584db2016fb4ac647b3120f72db2e092a663c10"
 dependencies = [
  "windows-sys 0.61.2",
 ]

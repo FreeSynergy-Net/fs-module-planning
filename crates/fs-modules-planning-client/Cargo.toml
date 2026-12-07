@@ -13,8 +13,9 @@ publish = ["freesynergy"]
 name = "fs_modules_planning_client"
 
 [dependencies]
-fs-rpc = { version = "0.4", registry = "freesynergy" }
-fs-interfaces = { version = "0.5.2", registry = "freesynergy" }
+# Exception until fs-rpc 0.5 is in the registry: pinned by git rev (repo fs-kernel-rpc); back to the registry before a version of this crate is published.
+fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "a584db2016fb4ac647b3120f72db2e092a663c10", version = "0.5.0" }
+fs-interfaces = { version = "0.5.4", registry = "freesynergy" }
 fs-jscalendar = { version = "0.1", registry = "freesynergy" }
 capnp = "0.27"
 capnp-rpc = "0.27"

@@ -26,7 +26,7 @@ async-trait = "0.1"
 tokio = { version = "1", features = ["sync"] }
 capnp = { version = "0.27", optional = true }
 # The contract and the provider rule (ADR 0045). The generated code is re-exported with feature `contract`.
-fs-interfaces = { version = "0.5.2", registry = "freesynergy" }
+fs-interfaces = { version = "0.5.4", registry = "freesynergy" }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["full"] }
