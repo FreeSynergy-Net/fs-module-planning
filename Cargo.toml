@@ -9,3 +9,7 @@ repository = "https://github.com/FreeSynergy/fs-modules-planning"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.89"
+
+# TEMPORARY, drop this block (and its commit) BEFORE landing: fs-person-service 0.3.1 is not in the registry yet.
+[patch.freesynergy]
+fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-modules-person", rev = "349790473aa6796ba72a696025a441bd144b795a" }
