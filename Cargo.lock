@@ -699,6 +699,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-lib-rank"
+version = "0.1.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "3fe88a8b246ab30a4190cb6717268cf9f10b69a06e9fec5a2fc9fba002cb6b6c"
+dependencies = [
+ "fracindex",
+ "thiserror",
+]
+
+[[package]]
 name = "fs-module"
 version = "0.5.4"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
@@ -828,14 +838,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-rank"
-version = "0.3.2"
-dependencies = [
- "fracindex",
- "thiserror",
-]
-
-[[package]]
 name = "fs-rpc"
 version = "0.5.0"
 source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=a584db2016fb4ac647b3120f72db2e092a663c10#a584db2016fb4ac647b3120f72db2e092a663c10"
@@ -864,8 +866,8 @@ dependencies = [
  "chrono",
  "fs-interfaces",
  "fs-jscalendar",
+ "fs-lib-rank",
  "fs-objects",
- "fs-rank",
  "serde",
  "serde_json",
  "tempfile",

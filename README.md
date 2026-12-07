@@ -8,7 +8,7 @@ FreeSynergy planning modules: dependencies (RFC 9253), critical path, hand order
 
 Version 0.3.2 (the served `due` is the JSCalendar `LocalDateTime` that `task.edit` takes, the zone beside it in `timeZone`; no longer a UTC time with `Z`). 0.3.1 (a newer or older running person service is used and no longer stopped, through the client of fs-person-service 0.3.1). 0.3.0 (BREAKING in the client crate through fs-rpc 0.4 types in `ensure_service`; `task.create` on a board with a label gives the task that label; a repeated `task.edit` tells the feed once). Before that 0.2.0 (the step key with another request is `step-reused` 422, a true repetition answers with the first record; `fs-tasks-core` `Error` is `non_exhaustive`; fs-interfaces 0.5.2, fs-objects 0.1.1; before that 0.1.5: heartbeat through fs-rpc 0.3.1 `Serving::with_heartbeat()`; the heartbeat runs through fs-rpc on Windows too (test green on the Windows runner); a Windows package (MSI) is not built yet, it follows once the MSI build is proven; catalog: `column` of `task.create`/`card.move` has `source` = the columns of the chosen board; `task.create` parameter `column` is optional, empty = the first column of the board; `board` has `context: boards`; fs-interfaces 0.5.1). Since 0.1.0 all own dependencies come from the registry `freesynergy`.
 
-The old island (`fs-tasks-local`, `fs-tasks-testdata`, `fs-tasks-server`, frozen `tasks_v1`, old git pins) was removed in 0.1.0; its history stays in the branch `archive/tasks-legacy-before-0-1-0` (list of sha256 of the moved files: `docs/insel-umzug-sha256.txt`). Today the repository holds the crates `fs-rank`, `fs-tasks-core`, `fs-tasks-sample`, `fs-modules-planning` and `fs-modules-planning-client`.
+The old island (`fs-tasks-local`, `fs-tasks-testdata`, `fs-tasks-server`, frozen `tasks_v1`, old git pins) was removed in 0.1.0; its history stays in the branch `archive/tasks-legacy-before-0-1-0` (list of sha256 of the moved files: `docs/insel-umzug-sha256.txt`). Today the repository holds the crates `fs-tasks-core`, `fs-tasks-sample`, `fs-modules-planning` and `fs-modules-planning-client`.
 
 
 ## Form source (tasks)
@@ -23,8 +23,8 @@ Decision (strategy 6e, F2): the renaming to `fs-todo` stays a later step. A bund
 
 - `fs-dependency`: dependencies between items (RFC 9253 `FINISHTOSTART`, `DEPENDS-ON`), cycles, readiness.
 - `fs-critical-path`: critical path and slack (CPM), built on `fs-dependency`.
-- `fs-rank`: hand order of items (fractional rank; a crate of this workspace, a thin adapter around `fracindex`; used by `Board.place` of `fs-tasks-core`).
-- `fs-checklist`: checklists with their own order, built on `fs-rank`.
+- `fs-lib-rank`: hand order of items (fractional rank; its own repository `FreeSynergy-Net/fs-lib-rank`, from the registry, a thin adapter around `fracindex`; used by `Board.place` of `fs-tasks-core`).
+- `fs-checklist`: checklists with their own order, built on `fs-lib-rank`.
 - `fs-progress`: progress states as a rule set with RFC 8984 defaults.
 - `fs-claim`: who takes an item, and until when.
 - `fs-todo` (data module): the to-do item as JSCalendar Task (RFC 8984) / VTODO (RFC 5545), with `fs-todo-testdata`.
