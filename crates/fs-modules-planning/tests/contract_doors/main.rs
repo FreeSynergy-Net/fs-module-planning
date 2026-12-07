@@ -3,7 +3,6 @@
 //!
 //! Pattern: Table test (one row per method of the contract: the command keys it must ask) + Test double (Fake of the port `Permits`).
 #![cfg(unix)]
-#![cfg(unix)]
 
 mod calls;
 mod world;
@@ -12,7 +11,7 @@ use fs_interfaces::tasks_capnp::tasks;
 use tokio::task::LocalSet;
 
 use calls::{DOORS, call, refused};
-use world::{World, plain, run, service, state, world};
+use world::{World, plain, run, service, service_without, state, world};
 
 /// A sender that must be refused at `door`, and nothing changed.
 async fn must_refuse(
@@ -86,6 +85,39 @@ async fn a_run_passes_a_door_only_with_every_key_of_it_in_its_profile() {
                 let planning = service(&world, &rest);
                 let who = format!("run without {missing}");
                 bad.extend(must_refuse(&run(&planning).await, &world, door, &who).await);
+            }
+        }
+        assert!(bad.is_empty(), "{bad:#?}");
+    })
+    .await;
+}
+
+/// The rules of the module are asked at the contract doors: a command the provider cannot do is refused there even to the owner,
+/// nothing is written, and the doors that do not need it stay open. (`column.create` and `column.limit` are not commands of the
+/// form door, so `PlanningRules` refuses neither; `editColumns` is held here by its `card.move`.)
+#[tokio::test(flavor = "current_thread")]
+async fn a_command_the_rules_refuse_closes_exactly_its_doors_even_for_the_owner() {
+    in_local(async {
+        let mut bad = Vec::new();
+        for cannot in [
+            "task.create",
+            "task.edit",
+            "task.delete",
+            "board.create",
+            "card.move",
+        ] {
+            for (door, keys) in DOORS {
+                let world = world().await;
+                let owner = plain(&mut service_without(&world, cannot), "owner");
+                if keys.contains(&cannot) {
+                    let who = format!("owner without {cannot}");
+                    bad.extend(must_refuse(&owner, &world, door, &who).await);
+                } else {
+                    let answer = call(&owner, &world, door).await;
+                    if refused(&answer) {
+                        bad.push(format!("owner without {cannot} at {door}: {answer:?}"));
+                    }
+                }
             }
         }
         assert!(bad.is_empty(), "{bad:#?}");

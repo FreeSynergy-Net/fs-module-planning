@@ -5,15 +5,18 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use fs_interfaces::Capabilities;
 use fs_interfaces::module::{Actor, Refusal};
 use fs_interfaces::object::{Budget, Frame, Permit, Permits, ProfileRef, Reply, STEPS};
 use fs_interfaces::owner::fake::person;
 use fs_interfaces::tasks_capnp::tasks;
-use fs_modules_planning::Planning;
+use fs_modules_planning::{Planning, PlanningCore, PlanningRules};
 use fs_objects::{Store, TursoStore};
 use fs_rpc::{Caller, PerConnection as _, Ports};
 use fs_tasks_core::{Boards as _, Task, TaskItems as _, TaskRepo};
 use fs_types::Utc;
+
+use crate::calls::DOORS;
 
 /// The permits of the named profiles; a name that is not in the map is unknown.
 struct FakePermits(HashMap<String, Permit>);
@@ -61,6 +64,23 @@ pub async fn world() -> World {
 
 /// `owner` and `other` are persons, `bot` is a bot, `nobody` has no person.
 pub fn service(world: &World, permits: &[&str]) -> Planning {
+    Planning::with_ports(world.repo.clone(), ports(world, permits), |_| {})
+}
+
+/// The same senders over a module whose provider can do everything it says, except `cannot`.
+pub fn service_without(world: &World, cannot: &str) -> Planning {
+    let mut caps = Capabilities::new("fs-tasks");
+    for key in DOORS.iter().flat_map(|(_, k)| k.iter()) {
+        if *key != cannot {
+            caps.supported(*key);
+        }
+    }
+    let rules = PlanningRules::new(caps).with_owner(world.repo.owner().clone());
+    let core = PlanningCore::with_rules(world.repo.clone(), rules);
+    Planning::with_core(core, ports(world, &[]), |_| {})
+}
+
+fn ports(world: &World, permits: &[&str]) -> Ports {
     let owner = world.repo.owner().clone();
     let allowed = Permit::of(
         permits.iter().copied(),
@@ -68,7 +88,7 @@ pub fn service(world: &World, permits: &[&str]) -> Planning {
         Budget::of([(STEPS, 100)]),
     )
     .unwrap();
-    let ports = Ports::new(
+    Ports::new(
         |c: &Caller| {
             if c.id() == "bot" {
                 Actor::Bot
@@ -82,8 +102,7 @@ pub fn service(world: &World, permits: &[&str]) -> Planning {
             _ => None,
         },
     )
-    .with_permits(FakePermits(HashMap::from([("p".to_owned(), allowed)])));
-    Planning::with_ports(world.repo.clone(), ports, |_| {})
+    .with_permits(FakePermits(HashMap::from([("p".to_owned(), allowed)])))
 }
 
 fn tasks_of(client: capnp::capability::Client) -> tasks::Client {

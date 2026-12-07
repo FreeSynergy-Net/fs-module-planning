@@ -39,8 +39,12 @@ fn refused(why: Refusal) -> capnp::Error {
 }
 
 impl Door {
-    /// The store handle of this connection for a call that needs ALL of `commands` (each is one step of a run).
+    /// The store handle of this connection for a call that needs ALL of `commands` (each is one step of a run). A call that names
+    /// no command is refused: nothing would have been asked.
     pub(crate) async fn pass(&self, commands: &[&str]) -> Result<Arc<TaskRepo>, capnp::Error> {
+        if commands.is_empty() {
+            return Err(refused(Refusal::forbidden("no-command")));
+        }
         let seat = self
             .seat
             .as_deref()
