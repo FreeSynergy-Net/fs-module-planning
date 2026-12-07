@@ -1,6 +1,6 @@
 //! The rights of the planning module, for `fs_rpc::Guarded`.
 //!
-//! Pattern: Strategy (the `RightsRules` of one data kind, asked by the wrapper before every change).
+//! Pattern: Strategy (the `RightsRules` of one data kind, asked before every change by the wrapper and by the contract doors, `door.rs`).
 //! Honest, as in `write.rs`: the core has no rights per person (only the owner reaches the socket), so what a person may do is what
 //! the provider supports (`TaskItems::capabilities`); rights per person (groups, several users) come later and replace this
 //! Strategy, not the wrapper. A command that is not a command of this module is NOT refused here: no right is asked for what does

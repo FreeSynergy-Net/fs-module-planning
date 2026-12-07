@@ -1,9 +1,9 @@
 //! The root capability `Tasks` and the factory of the capability of one connection.
 //!
-//! Pattern: Factory + Adapter — `Planning` builds, for every connection, a root over a view of the store written AS THE CALLER of
-//! that connection (the system says who it is: `SO_PEERCRED` on Unix, the pipe client's token on Windows; never a field a client
-//! sends). The root hands out `Items` and `Boards` and names what it can do; next to it, on the same capability, `FormSource` is
-//! served by `Guarded<PlanningCore>` (rights asked by `PlanningRules` before every change, never by this file).
+//! Pattern: Factory + Adapter — `Planning` builds, for every connection, ONE seat (the system says who it is: `SO_PEERCRED` on Unix,
+//! the pipe client's token on Windows; never a field a client sends) and a root over it. The root hands out `Items` and `Boards`,
+//! which reach the store only through `Door` (`door.rs`), and names what it can do; next to it, on the same capability and seat,
+//! `FormSource` is served by `Guarded<PlanningCore>`. Both ask `PlanningRules`; this file asks nothing itself.
 
 use std::rc::Rc;
 use std::sync::Arc;
@@ -18,6 +18,7 @@ use fs_tasks_core::TaskRepo;
 
 use crate::boards::BoardsImpl;
 use crate::core::PlanningCore;
+use crate::door::Door;
 use crate::items::ItemsImpl;
 
 /// The contract version this service speaks.
@@ -51,7 +52,7 @@ pub(crate) fn actor_iri(system_id: &str) -> String {
 }
 
 struct Root {
-    repo: Arc<TaskRepo>,
+    door: Rc<Door>,
 }
 
 type Done = Result<(), capnp::Error>;
@@ -77,7 +78,7 @@ impl tasks::Server for Root {
         mut results: tasks::ItemsResults,
     ) -> Done {
         let items = ItemsImpl {
-            items: self.repo.clone(),
+            door: self.door.clone(),
         };
         results.get().set_items(new_client(items));
         Ok(())
@@ -89,7 +90,7 @@ impl tasks::Server for Root {
         mut results: tasks::BoardsResults,
     ) -> Done {
         let boards = BoardsImpl {
-            boards: self.repo.clone(),
+            door: self.door.clone(),
         };
         results.get().set_boards(new_client(boards));
         Ok(())
@@ -98,7 +99,6 @@ impl tasks::Server for Root {
 
 /// The service: one store, one capability per connection. `FormSource` is the one `Guarded<PlanningCore>` of the service, `Tasks` the roots.
 pub struct Planning {
-    repo: Arc<TaskRepo>,
     guarded: Guarded<PlanningCore>,
     refused: Rc<dyn Fn(&CallerError)>,
     /// What lives as long as the service (the heartbeat); dropped with it.
@@ -128,10 +128,9 @@ impl Planning {
         ports: Ports,
         refused: impl Fn(&CallerError) + 'static,
     ) -> Self {
-        let core = PlanningCore::new(repo.clone());
+        let core = PlanningCore::new(repo);
         Self {
             guarded: Guarded::new(core, ports),
-            repo,
             refused: Rc::new(refused),
             keep: Vec::new(),
         }
@@ -151,10 +150,14 @@ impl Planning {
     }
 
     fn open(&self, caller: &Caller, run: Option<Rc<Run>>) -> capnp::capability::Client {
-        let repo = Arc::new(self.repo.as_actor(actor_of(caller)));
         let seat = self.guarded.ports().seat(caller, run).map(Rc::new);
-        let form = self.guarded.connect_seat(seat);
-        let tasks = new_client::<tasks::Client, _>(Root { repo }).client;
+        let form = self.guarded.connect_seat(seat.clone());
+        let door = Rc::new(Door {
+            core: self.guarded.core().clone(),
+            ports: self.guarded.ports().clone(),
+            seat,
+        });
+        let tasks = new_client::<tasks::Client, _>(Root { door }).client;
         with_form_source(tasks, form)
     }
 

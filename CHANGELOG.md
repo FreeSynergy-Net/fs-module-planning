@@ -2,6 +2,13 @@
 
 Version = tag.
 
+## Unreleased
+
+Security (B6-S2): the contract doors of the module (`Tasks`: `Items.create/edit/get/getByUid/delete/list`, `Boards.create/list/layout/editColumns/moveCard`) ask the same profile step of the seat as the form door (`Ports::clears`) and then `PlanningRules`, before they touch the store (`door.rs`). Keys: `task.create`, `task.edit`, `task.delete`, `board.create`, `card.move`, reads `form.read`; `editColumns` needs `column.create`, `column.limit` AND `card.move`, whatever it changes. A connection without a known person and a bot without a run get nothing; a run gets what its profile lists and pays one step per key, from the same budget as at the form door (one seat per connection). Writes of the contract doors carry the claimed origin of the connection, as at the form door. New: `Planning::with_ports`, `Planning::ports`, `Planning::connect_run`. Needs the unreleased `fs-rpc` with `Ports::clears` and `fs-interfaces` with profiles.
+
+Honest limit: the shipped service treats every program of the same system user as the person (`OsUserIsPerson`), so such a program is not stopped; the module has no rights per person; no host starts runs yet. `Control.stop` of fs-rpc asks no rule. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Sicherheit (B6-S2): Die Vertrags-Türen des Moduls (`Items`, `Boards`) fragen vor jedem Zugriff auf den Speicher denselben Profil-Schritt wie die Formular-Tür und danach `PlanningRules`. Eine Verbindung ohne bekannte Person und ein Bot ohne Lauf bekommen nichts; ein Lauf bekommt, was sein Profil nennt. `editColumns` braucht `column.create`, `column.limit` und `card.move`. Ehrliche Grenze: Der ausgelieferte Dienst behandelt jedes Programm desselben Systemnutzers als die Person, ein solches Programm wird also nicht aufgehalten; Rechte je Person gibt es nicht; noch startet kein host Läufe. `Control.stop` aus fs-rpc fragt keine Regel. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.3.1
 
 Fix (release blocker): planning no longer stops a running person service of another version and no longer exits at start (`person service has no "me" yet ... cannot-restart`). It is built with the client of `fs-person-service` 0.3.1 (minimum), which accepts a person service of any version; program name and protocol level are still compared. No API change. All five crates are 0.3.1; the version in `semver.yml` is 0.3.1. Written with AI help (Claude Sonnet 5.5, worker).
