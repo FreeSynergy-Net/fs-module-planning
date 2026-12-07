@@ -234,7 +234,12 @@ async fn state(world: &World) -> String {
 }
 
 /// A sender that must be refused at `door`, and nothing changed.
-async fn must_refuse(tasks: &tasks::Client, world: &World, door: &str, who: &str) -> Option<String> {
+async fn must_refuse(
+    tasks: &tasks::Client,
+    world: &World,
+    door: &str,
+    who: &str,
+) -> Option<String> {
     let before = state(world).await;
     let answer = call(tasks, world, door).await;
     let wrote = state(world).await != before;

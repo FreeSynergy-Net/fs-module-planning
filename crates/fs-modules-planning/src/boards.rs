@@ -6,7 +6,6 @@
 
 use std::collections::BTreeMap;
 use std::rc::Rc;
-use std::sync::Arc;
 
 use fs_interfaces::tasks_capnp::{board, board_column, board_layout, boards, placement};
 use fs_rpc::{run_to_end, write_envelope};
@@ -14,11 +13,12 @@ use fs_rpc::{run_to_end, write_envelope};
 use fs_tasks_core::model::{Board, Column, Layout};
 use fs_tasks_core::{BoardEntry, Boards, Revision};
 
+use crate::door::Door;
 use crate::errors::{rejected, rpc_error};
 use crate::wire::{count, read_id};
 
 pub(crate) struct BoardsImpl {
-    pub(crate) boards: Arc<dyn Boards>,
+    pub(crate) door: Rc<Door>,
 }
 
 type Done = Result<(), capnp::Error>;
@@ -109,11 +109,11 @@ impl boards::Server for BoardsImpl {
         params: boards::CreateParams,
         mut results: boards::CreateResults,
     ) -> Done {
+        let repo = self.door.pass(&["board.create"]).await?;
         let p = params.get()?;
         let name = p.get_name()?.to_string()?;
         let label = p.get_label()?.to_string()?;
         let label = (!label.is_empty()).then_some(label);
-        let repo = self.boards.clone();
         let entry = run_to_end(async move { repo.board_create(&name, label.as_deref()).await })
             .await?
             .map_err(rpc_error)?;
@@ -125,7 +125,8 @@ impl boards::Server for BoardsImpl {
         _params: boards::ListParams,
         mut results: boards::ListResults,
     ) -> Done {
-        let entries = self.boards.boards().await.map_err(rpc_error)?;
+        let repo = self.door.pass(&["form.read"]).await?;
+        let entries = repo.boards().await.map_err(rpc_error)?;
         let mut list = results.get().init_boards(count(entries.len())?);
         for (i, entry) in (0u32..).zip(&entries) {
             write_board(list.reborrow().get(i), entry)?;
@@ -138,8 +139,9 @@ impl boards::Server for BoardsImpl {
         params: boards::LayoutParams,
         mut results: boards::LayoutResults,
     ) -> Done {
+        let repo = self.door.pass(&["form.read"]).await?;
         let id = read_id(params.get()?.get_id()?)?;
-        let layout = self.boards.board_layout(id).await.map_err(rpc_error)?;
+        let layout = repo.board_layout(id).await.map_err(rpc_error)?;
         write_layout(results.get().init_layout(), &layout)
     }
 
@@ -148,6 +150,11 @@ impl boards::Server for BoardsImpl {
         params: boards::EditColumnsParams,
         mut results: boards::EditColumnsResults,
     ) -> Done {
+        // The call replaces columns, limits and the places of the cards at once: it needs all three keys, whatever it changes.
+        let repo = self
+            .door
+            .pass(&["column.create", "column.limit", "card.move"])
+            .await?;
         let p = params.get()?;
         let id = read_id(p.get_id()?)?;
         let revision = Revision::from(p.get_revision());
@@ -157,7 +164,6 @@ impl boards::Server for BoardsImpl {
             .map(read_column)
             .collect::<capnp::Result<_>>()?;
         let order = read_order(p.get_order()?)?;
-        let repo = self.boards.clone();
         let entry = run_to_end(async move {
             // The name and the label stay as stored; only columns and places are replaced here.
             let Some(current) = repo.board_get(id).await? else {
@@ -182,12 +188,12 @@ impl boards::Server for BoardsImpl {
         params: boards::MoveCardParams,
         mut results: boards::MoveCardResults,
     ) -> Done {
+        let repo = self.door.pass(&["card.move"]).await?;
         let p = params.get()?;
         let id = read_id(p.get_id()?)?;
         let uid = p.get_uid()?.to_string()?;
         let column = p.get_column()?.to_string()?;
         let index = usize::try_from(p.get_index()).ok();
-        let repo = self.boards.clone();
         let entry = run_to_end(async move { repo.board_move_card(id, &uid, &column, index).await })
             .await?
             .map_err(rpc_error)?;

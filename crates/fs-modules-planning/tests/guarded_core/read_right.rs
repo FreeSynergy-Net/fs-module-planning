@@ -1,8 +1,8 @@
 //! The read right (`form.read`, asked by `fs_rpc::Guarded` for every record of a page): the rules of planning allow it on purpose, so a
-//! page over `Guarded<PlanningCore>` is not empty, even for a provider that supports no command and for a caller who is not a person.
+//! page over `Guarded<PlanningCore>` is not empty, even for a provider that supports no command. A bot without a run gets nothing.
 //!
 //! Pattern: Strategy (`PlanningRules` is the Strategy under test; the wrapper only asks). There are no rights per person yet (only the
-//! owner reaches the socket), so a caller other than the owner gets what the rules say: the same as the owner. Rights per person
+//! owner reaches the socket), so another person gets what the rules say: the same as the owner. Rights per person
 //! replace the Strategy later and change this test then.
 use fs_interfaces::Capabilities;
 use fs_interfaces::module::Actor;
@@ -41,19 +41,21 @@ async fn the_page_is_readable_through_guarded_and_not_empty() {
         .await;
 }
 
+/// The rules of planning would allow a bot; the seat step before them does not: a bot without a run has no profile.
 #[tokio::test(flavor = "current_thread")]
-async fn a_caller_that_is_not_a_person_reads_what_the_rules_say_the_same_as_the_owner() {
+async fn a_bot_without_a_run_reads_nothing() {
     LocalSet::new()
         .run_until(async {
             let w = world().await;
-            let owner = rows_for(&w, || Actor::Person, Capabilities::new("fs-tasks")).await;
-            let bot = rows_for(&w, || Actor::Bot, Capabilities::new("fs-tasks")).await;
-            assert!(bot.len() >= 3, "{bot:?}");
-            let mut a = owner.clone();
-            let mut b = bot.clone();
-            a.sort();
-            b.sort();
-            assert_eq!(a, b);
+            let core = PlanningCore::with_rules(
+                w.repo.clone(),
+                PlanningRules::new(Capabilities::new("fs-tasks")),
+            );
+            let ports = Ports::new(|_: &Peer| Actor::Bot, |_: &Peer| Some(person(OWNER)));
+            let mut g = Guarded::new(core, ports);
+            let read = super::common::page(&open(&mut g), FORM, "work").await;
+            let why = read.expect_err("a bot got a page").to_string();
+            assert!(why.contains("403"), "{why}");
         })
         .await;
 }

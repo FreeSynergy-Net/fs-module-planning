@@ -25,6 +25,7 @@ mod commands;
 mod core;
 mod core_conv;
 mod describe;
+mod door;
 mod edit;
 mod errors;
 mod facts;

@@ -5,8 +5,8 @@
 //! command is the key of `fs-interfaces schema/capabilities.txt`, never a name with the prefix of the module (the host adds that). Every
 //! value of a command is text; an argument that is not named in `catalog/commands.json` or that comes twice is refused with its reason.
 //! Rights, honestly: the core has no rights per person. Only the owner is admitted at the socket (fs-rpc: Unix mode 0600, Windows
-//! `only_me` and no remote clients), and he may do all with his data; `invoke` gives no right that `Tasks` on the same socket does not
-//! give already (`Items.create`/`delete`, `Boards.moveCard`). So `may` ("this person may" in the contract) is what the provider reports
+//! `only_me` and no remote clients), and he may do all with his data; `invoke` and the contract doors of `Tasks` on the same socket ask
+//! the same seat step and the same rules (`door.rs`). So `may` ("this person may" in the contract) is what the provider reports
 //! as supported (`TaskItems::capabilities`), nothing more is claimed; rights per person (groups, several users) come later. A command
 //! the provider cannot do is `form-source-forbidden` (403, said by `PlanningRules`): `formsource.capnp` names no kinds for `invoke`, and the host (SW-5) tells them apart only later, so no new kind `unsupported` (501) is started here.
 

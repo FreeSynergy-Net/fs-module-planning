@@ -66,7 +66,7 @@ impl PlanningCore {
     /// The store handle of ONE connection: written as its actor, from the origin it claimed, as the step if there is one. `request`
     /// = what the caller asked for (`Invocation::canonical()`, never the writes): the same step key with another request is
     /// `step-reused`, not a repetition.
-    fn handle(
+    pub(crate) fn handle(
         &self,
         cx: &Context,
         step: Option<&(String, String)>,

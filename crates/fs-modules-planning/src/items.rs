@@ -4,17 +4,17 @@
 //! `unimplemented` (the capability list does not name them); they are added with the programs that need them.
 
 use std::rc::Rc;
-use std::sync::Arc;
 
 use fs_interfaces::tasks_capnp::items;
 use fs_rpc::{check_answer, run_to_end};
 use fs_tasks_core::TaskItems;
 
+use crate::door::Door;
 use crate::errors::rpc_error;
 use crate::wire::{count, read_id, read_task, required, write_task};
 
 pub(crate) struct ItemsImpl {
-    pub(crate) items: Arc<dyn TaskItems>,
+    pub(crate) door: Rc<Door>,
 }
 
 type Done = Result<(), capnp::Error>;
@@ -25,8 +25,8 @@ impl items::Server for ItemsImpl {
         params: items::CreateParams,
         mut results: items::CreateResults,
     ) -> Done {
+        let items = self.door.pass(&["task.create"]).await?;
         let task = read_task(params.get()?.get_jscalendar()?)?;
-        let items = self.items.clone();
         let entry = run_to_end(async move { items.create(task).await })
             .await?
             .map_err(rpc_error)?;
@@ -40,10 +40,10 @@ impl items::Server for ItemsImpl {
         params: items::EditParams,
         mut results: items::EditResults,
     ) -> Done {
+        let items = self.door.pass(&["task.edit"]).await?;
         let p = params.get()?;
         let id = read_id(p.get_id()?)?;
         let task = read_task(p.get_jscalendar()?)?;
-        let items = self.items.clone();
         let entry = run_to_end(async move { items.edit(id, task).await })
             .await?
             .map_err(rpc_error)?;
@@ -52,8 +52,9 @@ impl items::Server for ItemsImpl {
     }
 
     async fn get(self: Rc<Self>, params: items::GetParams, mut results: items::GetResults) -> Done {
+        let items = self.door.pass(&["form.read"]).await?;
         let id = read_id(params.get()?.get_id()?)?;
-        let found = self.items.get(id).await.map_err(rpc_error)?;
+        let found = items.get(id).await.map_err(rpc_error)?;
         let mut out = results.get();
         out.set_found(found.is_some());
         if let Some(entry) = found {
@@ -67,8 +68,9 @@ impl items::Server for ItemsImpl {
         params: items::GetByUidParams,
         mut results: items::GetByUidResults,
     ) -> Done {
+        let items = self.door.pass(&["form.read"]).await?;
         let uid = required(params.get()?.get_uid()?, "uid")?.to_string();
-        let found = self.items.get_by_uid(&uid).await.map_err(rpc_error)?;
+        let found = items.get_by_uid(&uid).await.map_err(rpc_error)?;
         let mut out = results.get();
         out.set_found(found.is_some());
         if let Some(entry) = found {
@@ -82,8 +84,8 @@ impl items::Server for ItemsImpl {
         params: items::DeleteParams,
         _results: items::DeleteResults,
     ) -> Done {
+        let items = self.door.pass(&["task.delete"]).await?;
         let id = read_id(params.get()?.get_id()?)?;
-        let items = self.items.clone();
         run_to_end(async move { items.delete(id).await })
             .await?
             .map_err(rpc_error)
@@ -95,7 +97,8 @@ impl items::Server for ItemsImpl {
         _params: items::ListParams,
         mut results: items::ListResults,
     ) -> Done {
-        let entries = self.items.list().await.map_err(rpc_error)?;
+        let items = self.door.pass(&["form.read"]).await?;
+        let entries = items.list().await.map_err(rpc_error)?;
         let weight: usize = entries
             .iter()
             .map(|e| e.task.to_value().to_string().len() + 512)
