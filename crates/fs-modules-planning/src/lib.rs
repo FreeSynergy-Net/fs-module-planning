@@ -6,7 +6,7 @@
 //! catalog (command id to contract call) is the data file `catalog/commands.json` of this repository, read by the client.
 //!
 //! The library takes NOTHING from its process: the composition root (the binary of this crate, or a program that links the module
-//! in through [`PlanningMaker`]) hands it one start value, and [`build`] makes the module of it. Asking the module `person` for the
+//! in through [`maker()`], feature `maker`) hands it one start value, and [`build`] makes the module of it. Asking the module `person` for the
 //! owner is the work of the binary (`service/`, feature `service`).
 //!
 //! Interface status: draft (ADR 0045). Windows: the transport is fs-rpc's named pipe; the tests are written to run there too.
@@ -43,6 +43,7 @@ mod forms;
 mod items;
 mod lanes;
 mod list;
+#[cfg(feature = "maker")]
 mod maker;
 mod page_data;
 mod place;
@@ -68,7 +69,8 @@ pub use core::PlanningCore;
 pub use describe::{PROGRESS, TASK, TaskType};
 pub use edit::EDIT_ARGS;
 pub use forms::{FORM_CARDS, FORM_NAME, FORM_ROWS, LEVEL, PROVIDER};
-pub use maker::PlanningMaker;
+#[cfg(feature = "maker")]
+pub use maker::{PlanningMaker, maker};
 pub use root::{CAPABILITIES, CONTRACT_VERSION, Planning, actor_of};
 pub use rules::PlanningRules;
 pub use sample::{READ_ONLY, SAMPLE_PROGRAM, sample_repo, socket_program};

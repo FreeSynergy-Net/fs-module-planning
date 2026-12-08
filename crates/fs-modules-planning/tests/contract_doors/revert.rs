@@ -12,7 +12,11 @@ use crate::calls::call;
 use crate::world::{World, plain, service, world};
 
 async fn newest(world: &World) -> String {
-    let heads = world.repo.changes_of(&Default::default()).await.unwrap();
+    let heads = world
+        .repo
+        .changes_of(&fs_objects::ChangeFilter::default())
+        .await
+        .unwrap();
     heads.last().unwrap().id.as_uuid().to_string()
 }
 

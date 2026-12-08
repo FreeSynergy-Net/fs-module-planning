@@ -58,7 +58,11 @@ async fn a_change_without_its_note_stays_unnamed_beside_a_later_named_one() {
             let w = world().await;
             let (task, _) = w.repo.rev_of(&w.uids[0]).await.unwrap().unwrap();
             // the task was made by the store itself, so its creation has no note
-            let heads = w.repo.changes_of(&Default::default()).await.unwrap();
+            let heads = w
+                .repo
+                .changes_of(&fs_objects::ChangeFilter::default())
+                .await
+                .unwrap();
             let made = heads.iter().find(|a| a.object == task.id).unwrap();
             let made = made.id.as_uuid().to_string();
             let core = PlanningCore::new(w.repo.clone());

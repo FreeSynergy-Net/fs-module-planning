@@ -25,12 +25,22 @@ test = false
 required-features = ["fake-owner"]
 
 [[test]]
+name = "start_value"
+required-features = ["maker"]
+
+[[test]]
+name = "packed_texts"
+required-features = ["maker"]
+
+[[test]]
 name = "process"
 required-features = ["fake-owner"]
 
 [features]
-default = ["service"]
-# The service binary: it asks the module person for the owner. A program that links the module in turns this off.
+default = ["service", "maker"]
+# `maker()` and `PlanningMaker`, for a program that links the module in (`default-features = false, features = ["maker"]`).
+maker = []
+# The service binary: it asks the module person for the owner. A program that links the module in leaves it off.
 service = ["dep:fs-person-service"]
 fake-owner = ["fs-interfaces/fake"]
 

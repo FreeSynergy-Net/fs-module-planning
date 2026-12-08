@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+Breaking for a program that links the module in (bundle road, MK-x): the lib root exports `maker()`; it and `PlanningMaker` are behind the new cargo feature `maker` (on by default), so such a program takes `default-features = false, features = ["maker"]`. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Bruch für Programme, die das module einbinden: Am Anfang der Bibliothek steht jetzt `maker()`; zusammen mit `PlanningMaker` hängt es am neuen cargo feature `maker` (standardmäßig an), solche Programme nehmen `default-features = false, features = ["maker"]`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 Breaking (final contract 0.6.0, review before release): the command of every unit of change is noted in the log (a log-only entry, `TaskRepo::for_command`), and `command_of` answers it, for an undo the original command. Only a change with a noted command can be taken back: changes written before this version, and the column edits of the contract door (several keys in one call, or keys the form door does not declare), are refused. A paged answer carries no total (the wrapper). Written by a worker with the help of Claude (Anthropic).
 - Auf Deutsch: Bruch (endgültiger Vertrag 0.6.0, vor dem Release prüfen): Zu jeder Änderungseinheit wird der Befehl im Protokoll festgehalten (ein reiner Protokolleintrag), `command_of` nennt ihn, bei einem Zurücknehmen den ursprünglichen. Nur eine Änderung mit festgehaltenem Befehl lässt sich zurücknehmen: ältere Änderungen und die Spaltenänderungen der Vertragstür werden abgelehnt. Eine seitenweise Antwort trägt keine Gesamtzahl. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 

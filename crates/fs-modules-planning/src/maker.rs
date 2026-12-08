@@ -22,6 +22,12 @@ const CATALOG: &[CatalogFile] = &include!("../data/catalog.rs");
 #[derive(Clone, Copy, Debug, Default)]
 pub struct PlanningMaker;
 
+/// The entry point every linked module has at its lib root: what a generated program lists.
+#[must_use]
+pub fn maker() -> Box<dyn Maker> {
+    Box::new(PlanningMaker)
+}
+
 impl Keyed for PlanningMaker {
     fn key(&self) -> &str {
         PROVIDER
