@@ -9,7 +9,7 @@
   <url type="homepage">https://github.com/FreeSynergy-Net/fs-modules-planning</url>
   <custom>
     <value key="fs:provides">planning@0.1.0</value>
-    <value key="fs:needs">person@~0.0.3</value>
+    <value key="fs:needs">person@~0.0.4</value>
   </custom>
   <releases>
     <release version="0.6.0"/>

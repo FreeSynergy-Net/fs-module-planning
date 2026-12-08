@@ -2,12 +2,13 @@
 
 Version = tag.
 
-## Unreleased
+## 0.6.0
+
+Breaking against 0.4.0: contract 0.6 (fs-rpc, fs-interfaces, fs-kernel-service-kit 0.6 and fs-objects 0.2 from the registry `freesynergy`); needs the module person 0.5.0. Changes written before this version can no longer be taken back. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Bruch gegenüber 0.4.0: Vertrag 0.6, braucht das module person 0.5.0. Änderungen, die vor dieser Version geschrieben wurden, lassen sich nicht mehr zurücknehmen. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 
 `contract_version` 0.1.4: tells a planning with the `progress` parameter apart. `task.edit` takes `progress` (RFC 8984): `completed` marks a task done, `needs-action` takes that back, empty leaves it to the participants; `progressUpdated` is stamped. Who is in charge and the progress are value objects of the task (`Assignee`, `Progress`); breaking for a caller of `Task::set_assignees`. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: `task.edit` nimmt `progress`: `completed` hakt eine Aufgabe ab, `needs-action` öffnet sie wieder, leer überlässt es den Teilnehmenden. Zuständige und Fortschritt sind Wertobjekte der Aufgabe; Bruch für Aufrufer von `Task::set_assignees`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
-
-## 0.6.0
 
 `contract_version` 0.1.3: tells a planning with `bars-in-time` and the `assignee` parameter apart. The forms are entries of the shared `FormTable` (`fs-kernel-service-kit`); what is served does not change. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: `contract_version` 0.1.3 unterscheidet ein planning mit `bars-in-time` und dem Parameter `assignee`. Die Formen stehen in der gemeinsamen Tabelle `FormTable`; was geliefert wird, bleibt gleich. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
