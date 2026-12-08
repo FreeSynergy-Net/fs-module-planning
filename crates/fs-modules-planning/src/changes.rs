@@ -4,7 +4,7 @@
 //! Pattern: Compensating Transaction (`revert_of`), Repository (`board_of`: lookup by key), Observer queries (`changes_page`). The
 //! bodies of `PlanningCore`; what `Guarded` does around them (checks, record, report) is not here.
 
-use fs_objects::{Activity, ActivityId, ChangeFilter, Outcome};
+use fs_objects::{Activity, ActivityId, ActivityKind, ChangeFilter, Outcome};
 use fs_tasks_core::TaskRepo;
 
 use crate::errors::rpc_error;
@@ -108,6 +108,43 @@ pub(crate) async fn record_of(repo: &TaskRepo, a: &Activity) -> String {
         Ok(None) if a.kind.as_str() == "Delete" => format!("urn:uuid:{}", a.object),
         _ => a.object.to_string(),
     }
+}
+
+/// The command that made the unit `id`; for an undo (of an undo, however deep) the ORIGINAL one. `None`: no such unit, or no
+/// command is noted for it.
+pub(crate) async fn command_made(
+    repo: &TaskRepo,
+    id: ActivityId,
+) -> fs_tasks_core::Result<Option<String>> {
+    let Some(mut head) = repo.activity_of(id).await? else {
+        return Ok(None);
+    };
+    if head.unit.is_some() || !is_change(&head) {
+        return Ok(None);
+    }
+    // an undo names a member of the unit it takes back, which is older: the walk ends
+    while let Some(target) = head.target {
+        let Some(member) = repo.activity_of(target).await? else {
+            return Ok(None);
+        };
+        let next = match member.unit {
+            Some(unit) => repo.activity_of(unit).await?,
+            None => Some(member),
+        };
+        match next {
+            Some(older) if older.id.as_uuid() < head.id.as_uuid() => head = older,
+            _ => return Ok(None),
+        }
+    }
+    repo.command_noted(&head).await
+}
+
+/// A log entry that changed state (the note of a command and other log-only entries are no changes).
+pub(crate) fn is_change(a: &Activity) -> bool {
+    matches!(
+        a.kind,
+        ActivityKind::Create | ActivityKind::Update | ActivityKind::Delete | ActivityKind::Undo
+    )
 }
 
 /// What taking a change back came to.

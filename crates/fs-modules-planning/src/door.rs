@@ -63,9 +63,11 @@ impl Door {
                 return Err(refused(Refusal::forbidden(reason)));
             }
         }
-        self.backing
-            .handle(&who, None, &[])
-            .map(Arc::new)
-            .map_err(refused)
+        let repo = self.backing.handle(&who, None, &[]).map_err(refused)?;
+        // a call of several keys has no ONE command to name: what it writes cannot be taken back at the form door
+        Ok(Arc::new(match commands {
+            [one] if *one != READ_COMMAND => repo.for_command(one),
+            _ => repo,
+        }))
     }
 }

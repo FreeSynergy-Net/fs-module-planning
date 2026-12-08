@@ -15,9 +15,9 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use fs_interfaces::module::{
-    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Declaration, FeedBreak, FeedLoss,
-    Follow, ModuleCore, ModuleRead, Page, PageQuery, RecordView, Refusal, RightsRules, StepRef,
-    Value,
+    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
+    FeedBreak, FeedLoss, Follow, ModuleCore, ModuleRead, Page, PageQuery, RecordView, Refusal,
+    RightsRules, StepRef, Value,
 };
 use fs_interfaces::object::Stamped;
 use fs_objects::{ActivityId, Origin};
@@ -28,7 +28,7 @@ use tokio::task::JoinHandle;
 
 use crate::args::{Pairs, parse_expect, parse_step};
 use crate::backing::Backing;
-use crate::changes::{Reverted, UNKNOWN_CHANGE, revert_of, seen, seen_of_head};
+use crate::changes::{Reverted, UNKNOWN_CHANGE, command_made, revert_of, seen, seen_of_head};
 use crate::commands::dispatch;
 use crate::core_conv::{applied, change_ref, clash, refusal_of, refusal_of_error};
 use crate::declared;
@@ -38,7 +38,7 @@ use crate::forms::{
 };
 use crate::rules::PlanningRules;
 use crate::scope::scopes_of;
-use crate::write::{Ran, known, problem};
+use crate::write::{Ran, known, problem, to_problem};
 
 /// The planning module over one store.
 pub struct PlanningCore {
@@ -106,6 +106,11 @@ fn pairs(args: &[Value]) -> Vec<(String, String)> {
     args.iter()
         .map(|v| (v.path.clone(), v.text.clone()))
         .collect()
+}
+
+fn activity_id(change: &str) -> Option<ActivityId> {
+    let id = uuid::Uuid::parse_str(change).ok()?;
+    ActivityId::from_uuid(id).ok()
 }
 
 impl ModuleRead for PlanningCore {
@@ -249,7 +254,10 @@ impl ModuleCore for PlanningCore {
             None => None,
         };
         known(&c.command).map_err(plain)?;
-        let repo = self.backing.handle(cx, step.as_ref(), &c.canonical())?;
+        let repo = self
+            .backing
+            .handle(cx, step.as_ref(), &c.canonical())?
+            .for_command(&c.command);
         let args = pairs(&c.args);
         let args: &Pairs = &args;
         let record = c.record.unwrap_or_default();
@@ -274,16 +282,13 @@ impl ModuleCore for PlanningCore {
 
     async fn revert(
         &self,
-        cx: &Context,
-        change: &str,
+        cleared: ClearedRevert<'_>,
         step: StepRef,
         _at: Utc,
     ) -> Result<Applied, Refusal> {
+        let (cx, change) = (cleared.cx(), cleared.change());
         let unknown = || refusal_of(&problem(UNKNOWN_CHANGE, "no such change", 404));
-        let id = uuid::Uuid::parse_str(change)
-            .ok()
-            .and_then(|u| ActivityId::from_uuid(u).ok())
-            .ok_or_else(unknown)?;
+        let id = activity_id(change).ok_or_else(unknown)?;
         let step = parse_step(&step.run, &step.step).map_err(|p| refusal_of(&p))?;
         // the store fingerprints a revert itself (it knows the whole request: the change); the bytes here only name it
         let repo = self.backing.handle(cx, step.as_ref(), change.as_bytes())?;
@@ -295,5 +300,16 @@ impl ModuleCore for PlanningCore {
             Reverted::Clash(by, paths) => Err(clash(&by, &seen(&repo, &by).await, &paths)),
             Reverted::Failed(why) => Err(refusal_of(&why)),
         }
+    }
+
+    /// A connection reads every record and every change of this store (`rules.rs`), so only a sender that is no connection gets
+    /// nothing; a text that is no change id and a change without a noted command are `None` like an unknown one.
+    async fn command_of(&self, cx: &Context, change: &str) -> Result<Option<String>, Refusal> {
+        let (Ok(me), Some(id)) = (self.source(cx), activity_id(change)) else {
+            return Ok(None);
+        };
+        command_made(&me.repo, id)
+            .await
+            .map_err(|e| refusal_of(&to_problem(e)))
     }
 }

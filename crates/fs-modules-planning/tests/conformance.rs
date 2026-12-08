@@ -45,7 +45,9 @@ async fn the_suite_of_module_v1_passes_on_the_planning_service() {
                     // nothing declared: no filter, no tree, no kinds of function sets
                     || s.starts_with("W1-W10")
                     || s.starts_with("TC1-TC6")
-                    || s.starts_with("23 function sets")),
+                    || s.starts_with("23 function sets")
+                    // no command of planning is human only, so the kit has no fixture for the people-only rows
+                    || s.starts_with("HR")),
                 "{:#?}",
                 report.skipped
             );

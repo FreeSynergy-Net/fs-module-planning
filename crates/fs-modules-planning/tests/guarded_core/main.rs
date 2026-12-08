@@ -7,6 +7,7 @@
 #![allow(clippy::unused_async_trait_impl, clippy::result_large_err)]
 
 mod board_owner;
+mod command_of;
 #[path = "../common/mod.rs"]
 mod common;
 mod core_calls;
@@ -25,9 +26,9 @@ use fixture::{FORM, World, world};
 use fs_interfaces::Capabilities;
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::{
-    Actor, Applied, Ask, Blob, Caller, ChangeFeed, ChangePage, ChangesQuery, Context, Declaration,
-    FeedBreak, Follow, HiddenReason, Invocation, ModuleCore, ModuleRead, Page, PageQuery, Refusal,
-    RightsRules, StepRef, Verdict,
+    Actor, Applied, Ask, Blob, Caller, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert,
+    Context, Declaration, FeedBreak, Follow, HiddenReason, Invocation, ModuleCore, ModuleRead,
+    Page, PageQuery, Refusal, RightsRules, StepRef, Verdict,
 };
 use fs_interfaces::object::{Command, Stamped};
 pub(crate) use fs_interfaces::owner::fake::person;
@@ -42,7 +43,7 @@ pub(crate) const OWNER: &str = "urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01";
 /// The skips that are right by design (the same reasons as `tests/conformance.rs`): "11 forbidden" (no rights per person: nothing is
 /// locked in planning), "L2-9 gone" (the contract has no redaction), "20 blob" (planning has no image field), "9 board." (rule 9 asks the
 /// FIRST form only; the commands of a board are offered at the board list `rows@1.0.0` scope `boards`, their arguments are held strict by `tests/strict.rs`), "W1-W10", "TC1-TC6", "23" (no filter, tree or kinds declared).
-const ALLOWED_SKIPS: [&str; 7] = [
+const ALLOWED_SKIPS: [&str; 8] = [
     "11 forbidden",
     "L2-9 gone",
     "20 blob",
@@ -50,6 +51,8 @@ const ALLOWED_SKIPS: [&str; 7] = [
     "W1-W10",
     "TC1-TC6",
     "23 function sets",
+    // no command of planning is human only: no fixture for the people-only rows
+    "HR",
 ];
 
 fn ports() -> Ports {
@@ -128,8 +131,16 @@ impl ModuleCore for Counting {
         self.applied.set(self.applied.get() + 1);
         self.inner.apply(sent).await
     }
-    async fn revert(&self, cx: &Context, c: &str, s: StepRef, at: Utc) -> Result<Applied, Refusal> {
-        self.inner.revert(cx, c, s, at).await
+    async fn revert(
+        &self,
+        cleared: ClearedRevert<'_>,
+        s: StepRef,
+        at: Utc,
+    ) -> Result<Applied, Refusal> {
+        self.inner.revert(cleared, s, at).await
+    }
+    async fn command_of(&self, cx: &Context, change: &str) -> Result<Option<String>, Refusal> {
+        self.inner.command_of(cx, change).await
     }
 }
 

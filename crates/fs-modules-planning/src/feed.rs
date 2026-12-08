@@ -11,6 +11,7 @@ use fs_tasks_core::TaskRepo;
 use tokio::sync::broadcast::{Receiver, error::RecvError};
 use tokio::task::JoinHandle;
 
+use crate::changes::is_change;
 use crate::changes::seen;
 use crate::core_conv::change_ref;
 use crate::scope::scopes_of;
@@ -32,7 +33,7 @@ pub(crate) fn pump(
         loop {
             match rx.recv().await {
                 // the head of a unit only (its members are not changes of their own)
-                Ok(a) if a.unit.is_none() => {
+                Ok(a) if a.unit.is_none() && is_change(&a) => {
                     let change = change_ref(&a, &seen(&repo, &a).await)
                         .in_scopes(scopes_of(&repo, &a).await);
                     sink(&change);

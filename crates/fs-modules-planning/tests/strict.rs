@@ -254,7 +254,8 @@ async fn a_page_says_what_may_be_done_and_pages_by_cursor() {
                 }
                 let answer = request.send().promise.await.unwrap();
                 let page = answer.get().unwrap().get_page().unwrap();
-                assert_eq!(page.get_total(), 3);
+                // a paged answer carries no total (contract 0.6.0)
+                assert!(!page.get_has_total());
                 // what the provider supports: on the set, a new card; on a record, move and delete; keys of the contract
                 let on_set: Vec<_> = page
                     .get_may()

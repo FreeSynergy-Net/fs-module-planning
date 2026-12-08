@@ -135,7 +135,7 @@ async fn a_task_is_created_between_neighbours_of_a_full_column_and_deleted() {
             for (uid, why) in [
                 (uids[1].clone(), "form-source-unknown-record"),
                 ("no-such-uid".to_owned(), "form-source-unknown-record"),
-                ("u".repeat(300), "form-source-bad-arguments"),
+                ("u".repeat(256), "form-source-bad-arguments"),
                 (String::new(), "form-source-bad-arguments"),
             ] {
                 let (kind, _) = call(&source, "task.delete", &uid, &[]).await.unwrap_err();
@@ -193,7 +193,7 @@ async fn a_card_moves_between_neighbours_in_a_full_column_and_a_wrong_uid_is_tol
             let args = to("done", &[]);
             for (uid, why) in [
                 ("no-such-uid".to_owned(), "form-source-unknown-record"),
-                ("u".repeat(300), "form-source-bad-arguments"),
+                ("u".repeat(256), "form-source-bad-arguments"),
                 (String::new(), "form-source-bad-arguments"),
             ] {
                 let (kind, _) = call(&source, "card.move", &uid, &args).await.unwrap_err();

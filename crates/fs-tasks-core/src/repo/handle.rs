@@ -22,6 +22,8 @@ pub struct TaskRepo {
     pub(crate) feed: Arc<Registry>,
     /// Who writes, for whom, from where and in which step: every write of this handle goes through it (`write_by`).
     pub(crate) by: By,
+    /// The command that writes through this handle; noted with every unit (see `command_note.rs`).
+    pub(crate) command: Option<Arc<str>>,
     /// Set for sample data: every write is refused with this text (nothing is written).
     pub(crate) read_only: Option<Arc<str>>,
     /// The whole store, where there is one: undo, the log of changes and the change stream need more than the narrow traits.
@@ -70,6 +72,7 @@ impl TaskRepo {
             info: None,
             feed: Arc::default(),
             by: By::new(actor, owner),
+            command: None,
             read_only: None,
             store: None,
             instance: "local.invalid".into(),

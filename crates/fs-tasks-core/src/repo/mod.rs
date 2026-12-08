@@ -7,6 +7,7 @@ mod backend;
 mod boards;
 mod build;
 mod claim;
+mod command_note;
 mod consts;
 mod crud;
 mod deps;

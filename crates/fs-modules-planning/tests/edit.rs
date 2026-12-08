@@ -143,7 +143,7 @@ async fn wrong_input_is_refused_and_writes_nothing() {
                     vec![("title", "x")],
                     "form-source-unknown-record",
                 ),
-                ("u".repeat(300), vec![("title", "x")], BAD),
+                ("u".repeat(256), vec![("title", "x")], BAD),
                 (String::new(), vec![("title", "x")], BAD),
             ];
             for (uid, args, kind) in &refused {

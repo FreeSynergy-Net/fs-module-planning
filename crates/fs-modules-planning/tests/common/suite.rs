@@ -6,7 +6,7 @@
 use fs_interfaces::formsource_capnp::form_source;
 use fs_module::{
     CommandKind, DeclaredCommand, DeclaredForm, FormSourceFixture, Ordered, Sample, ValueField,
-    ValueKind, Verify, read_commands,
+    Verify, read_commands,
 };
 
 pub const FORM: &str = "cards-in-columns@1.4.0";
@@ -44,28 +44,23 @@ impl FormSourceFixture for Planning {
             .iter()
             .find(|f| f["type"] == "Board")
             .unwrap();
+        let names = |form: &serde_json::Value| -> Vec<String> {
+            form["fields"]
+                .as_object()
+                .unwrap()
+                .keys()
+                .cloned()
+                .collect()
+        };
+        let in_scope = |key: &str, scope: &str, fields: Vec<String>| {
+            let mut form = DeclaredForm::new(key, fields);
+            scope.clone_into(&mut form.scope);
+            form
+        };
         vec![
-            DeclaredForm {
-                key: FORM.into(),
-                scope: "work".into(),
-                fields: forms[0]["fields"]
-                    .as_object()
-                    .unwrap()
-                    .keys()
-                    .cloned()
-                    .collect(),
-            },
+            in_scope(FORM, "work", names(&forms[0])),
             // the boards: the form `rows@1.0.0` of the type `Board`, scope `boards`; the commands of a board are offered there
-            DeclaredForm {
-                key: "rows@1.0.0".into(),
-                scope: "boards".into(),
-                fields: boards["fields"]
-                    .as_object()
-                    .unwrap()
-                    .keys()
-                    .cloned()
-                    .collect(),
-            },
+            in_scope("rows@1.0.0", "boards", names(boards)),
         ]
     }
 
@@ -82,6 +77,12 @@ impl FormSourceFixture for Planning {
     }
 
     fn samples(&self) -> Vec<Sample> {
+        let call =
+            |command: &str, record: &str, args: Vec<(String, String)>, makes: bool, verify| {
+                let mut sample = Sample::new(command, record);
+                (sample.args, sample.makes_record, sample.verify) = (args, makes, verify);
+                sample
+            };
         let a = |k: &str, v: &str| (k.to_owned(), v.to_owned());
         let value = |path: &str, text: &str| Verify::Value {
             form: FORM.into(),
@@ -90,69 +91,63 @@ impl FormSourceFixture for Planning {
             text: text.into(),
         };
         vec![
-            Sample {
-                command: "card.move".into(),
-                record: self.uids[2].clone(),
-                args: vec![
+            call(
+                "card.move",
+                &self.uids[2],
+                vec![
                     a("board", "work"),
                     a("column", "doing"),
                     a("after", ""),
                     a("before", ""),
                 ],
-                makes_record: true,
-                verify: value("column", "doing"),
-            },
-            Sample {
-                command: "task.create".into(),
-                record: String::new(),
-                args: vec![
+                true,
+                value("column", "doing"),
+            ),
+            call(
+                "task.create",
+                "",
+                vec![
                     a("title", "Made"),
                     a("board", "work"),
                     a("column", "todo"),
                     a("before", &self.uids[0]),
                 ],
-                makes_record: true,
-                verify: value("title", "Made"),
-            },
-            Sample {
-                command: "task.edit".into(),
-                record: self.uids[0].clone(),
-                args: vec![a("title", "Edited"), a("priority", "2")],
-                makes_record: true,
-                verify: value("title", "Edited"),
-            },
+                true,
+                value("title", "Made"),
+            ),
+            call(
+                "task.edit",
+                &self.uids[0],
+                vec![a("title", "Edited"), a("priority", "2")],
+                true,
+                value("title", "Edited"),
+            ),
             // the boards: read back by the form `rows@1.0.0` scope `boards` in `tests/boards.rs`; here the suite sees that they run
-            Sample {
-                command: "board.create".into(),
-                record: String::new(),
-                args: vec![a("name", "extra")],
-                makes_record: true,
-                verify: Verify::None,
-            },
-            Sample {
-                command: "board.rename".into(),
-                record: "extra".into(),
-                args: vec![a("name", "extra-2")],
-                makes_record: true,
-                verify: Verify::None,
-            },
-            Sample {
-                command: "board.delete".into(),
-                record: "extra-2".into(),
-                args: vec![],
-                makes_record: false,
-                verify: Verify::None,
-            },
-            Sample {
-                command: "task.delete".into(),
-                record: self.uids[1].clone(),
-                args: vec![],
-                makes_record: false,
-                verify: Verify::Gone {
+            call(
+                "board.create",
+                "",
+                vec![a("name", "extra")],
+                true,
+                Verify::None,
+            ),
+            call(
+                "board.rename",
+                "extra",
+                vec![a("name", "extra-2")],
+                true,
+                Verify::None,
+            ),
+            call("board.delete", "extra-2", vec![], false, Verify::None),
+            call(
+                "task.delete",
+                &self.uids[1],
+                vec![],
+                false,
+                Verify::Gone {
                     form: FORM.into(),
                     record: self.uids[1].clone(),
                 },
-            },
+            ),
         ]
     }
 
@@ -161,35 +156,27 @@ impl FormSourceFixture for Planning {
     }
 
     fn ordered(&self) -> Option<Ordered> {
-        Some(Ordered {
-            command: "card.move".into(),
-            form: FORM.into(),
-            record: self.uids[2].clone(),
-            neighbour: self.uids[0].clone(),
-            args: vec![
-                ("board".into(), "work".into()),
-                ("column".into(), "todo".into()),
-            ],
-        })
+        let mut ordered = Ordered::new("card.move", FORM, &self.uids[2], &self.uids[0]);
+        ordered.args = vec![
+            ("board".into(), "work".into()),
+            ("column".into(), "todo".into()),
+        ];
+        Some(ordered)
     }
 
     fn value_fields(&self) -> Vec<ValueField> {
         [
-            ("description", ValueKind::Description),
-            ("color", ValueKind::Color),
-            ("estimatedDuration", ValueKind::Estimated),
-            ("progress", ValueKind::State),
-            ("timeZone", ValueKind::TimeZone),
-            ("assignee", ValueKind::Assignee),
-            ("column-limit", ValueKind::ColumnLimit),
-            ("priority", ValueKind::Priority),
+            ("description", "description"),
+            ("color", "color"),
+            ("estimatedDuration", "estimated"),
+            ("progress", "state"),
+            ("timeZone", "time-zone"),
+            ("assignee", "assignee"),
+            ("column-limit", "column-limit"),
+            ("priority", "priority"),
         ]
         .into_iter()
-        .map(|(path, kind)| ValueField {
-            form: FORM.into(),
-            path: path.into(),
-            kind,
-        })
+        .map(|(path, check)| ValueField::new(FORM, path, check))
         .collect()
     }
 }

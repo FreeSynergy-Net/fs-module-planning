@@ -44,9 +44,12 @@ async fn writes_run_in_the_work_under_way_of_the_start_value() {
     LocalSet::new()
         .run_until(async {
             let underway = Underway::new();
-            let start = Start::new(dir.path().join("planning"), OsUserIsPerson)
-                .with_owner(fs_objects::testing::owner())
-                .with_ending(fs_rpc::Stop::new(), underway.clone());
+            let start = Start::new(
+                dir.path().join("planning"),
+                fs_rpc::FixedActor(fs_interfaces::module::Actor::Person),
+            )
+            .with_owner(fs_objects::testing::owner())
+            .with_ending(fs_rpc::Stop::new(), underway.clone());
             let mut planning = build(&start).await.unwrap();
             let client = planning.bootstrap(&fs_rpc::Caller::new("1000", None));
             let tasks = tasks::Client { client };
