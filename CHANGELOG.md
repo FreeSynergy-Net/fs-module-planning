@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+`task.edit` writes who is in charge: new parameter `assignee` (a reference, repeats: one IRI per person; replaces who was in charge, one empty value removes all), so no new command; undone like every edit. A new participant gets no name and no actor type. `contract_version` 0.1.2. New in `fs-tasks-core`: `Task::set_assignees`, `assignee_iri`, `check_assignee`. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: `task.edit` schreibt, wer zuständig ist: neuer Parameter `assignee` (Verweis, wiederholbar: je Person eine IRI; ersetzt die bisherigen, ein leerer Wert entfernt alle), also kein neuer Befehl; zurücknehmen wie jede Änderung. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 Breaking for a program that links the module in (bundle road, MK-x): the lib root exports `maker()`; it and `PlanningMaker` are behind the new cargo feature `maker` (on by default), so such a program takes `default-features = false, features = ["maker"]`. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: Bruch für Programme, die das module einbinden: Am Anfang der Bibliothek steht jetzt `maker()`; zusammen mit `PlanningMaker` hängt es am neuen cargo feature `maker` (standardmäßig an), solche Programme nehmen `default-features = false, features = ["maker"]`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 

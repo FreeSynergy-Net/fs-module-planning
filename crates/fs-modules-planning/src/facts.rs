@@ -4,7 +4,7 @@
 //! Pattern: Adapter (typed task member to the text of a form field; nothing is invented, `note` has no member in the contract). `description` goes out as it is, whatever its `descriptionContentType` (text/html stays raw).
 
 use fs_tasks_core::Task;
-use fs_tasks_core::model::actor_of;
+use fs_tasks_core::model::assignee_iri;
 
 /// The own channels of `cards-in-columns@1.4.0` that are set on `task`: `priority` (RFC 8984 section 4.4.1, 1..9; 0 is "not set", other
 /// integers are reserved and not sent), `color` (section 4.2.11, as the member `color` the task carries; not typed in the model, so it is read as the
@@ -53,25 +53,12 @@ pub(crate) fn state_word(task: &Task) -> Option<String> {
     (STATES.contains(&word) || vendor).then(|| word.to_owned())
 }
 
-/// The IRI of each person in charge (`Task::assignees()`, the one place that says "responsible"), in the order of the participant keys (a map: lexicographic, `p10` before `p2`): the actor IRI
-/// (`freesynergy.net:actor`), else `mailto:` + the email (RFC 6068), else no value for that participant.
+/// The IRI of each person in charge (`Task::assignees()`, the one place that says "responsible"), in the order of the participant keys (a map: lexicographic, `p10` before `p2`):
+/// `assignee_iri` of each, the same name `task.edit` takes; a participant without one gives no value.
 pub(crate) fn assignees(task: &Task) -> Vec<String> {
     task.assignees()
         .into_iter()
-        .filter_map(|p| {
-            actor_of(p)
-                .filter(|a| !a.is_empty())
-                .map(str::to_owned)
-                .or_else(|| {
-                    // `email` may already carry `mailto:` (as `calendar_address` does): never doubled
-                    p.email
-                        .as_deref()
-                        .or(p.calendar_address.as_deref())
-                        .map(|e| e.trim().trim_start_matches("mailto:"))
-                        .filter(|e| !e.is_empty())
-                        .map(|e| format!("mailto:{e}"))
-                })
-        })
+        .filter_map(assignee_iri)
         .collect()
 }
 

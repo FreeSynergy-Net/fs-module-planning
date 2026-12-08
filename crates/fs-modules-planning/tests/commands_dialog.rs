@@ -114,10 +114,17 @@ fn types_and_limits_are_the_ones_the_service_checks() {
         (Some(0.0), Some(9.0))
     );
     assert_eq!(param("due").kind, Some(ParamKind::from_word("time")));
+    // the people in charge: a reference per person, tied to the type field `assignee`
+    let people = param("assignee");
+    assert_eq!(people.kind, Some(ParamKind::from_word("reference")));
+    assert_eq!(
+        (people.field.as_deref(), people.repeats),
+        (Some("assignee"), true)
+    );
     for c in &read {
         for p in &c.params {
             assert!(
-                !p.repeats && p.choices.is_empty() && p.default.is_empty(),
+                p.repeats == (p.name == "assignee") && p.choices.is_empty() && p.default.is_empty(),
                 "{}",
                 p.name
             );
@@ -128,7 +135,7 @@ fn types_and_limits_are_the_ones_the_service_checks() {
                     p.name
                 );
             }
-            let want = if matches!(p.name.as_str(), "after" | "before") {
+            let want = if matches!(p.name.as_str(), "after" | "before" | "assignee") {
                 "reference"
             } else {
                 "text"

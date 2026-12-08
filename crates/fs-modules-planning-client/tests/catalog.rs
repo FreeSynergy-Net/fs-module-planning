@@ -61,7 +61,8 @@ fn the_shipped_catalog_names_the_commands_by_contract_key_with_their_arguments()
             ("title", "text", false),
             ("description", "text", false),
             ("due", "time", false),
-            ("priority", "number", false)
+            ("priority", "number", false),
+            ("assignee", "reference", false)
         ]
     );
     assert_eq!(catalog.command("task.delete").unwrap().call, "Items.delete");
@@ -121,7 +122,7 @@ fn the_file_keeps_the_duties_of_the_host() {
         version,
         semver::Version::parse(env!("CARGO_PKG_VERSION")).unwrap()
     );
-    assert_eq!(doc["contract_version"], "0.1.1");
+    assert_eq!(doc["contract_version"], "0.1.2");
     let word = |s: &str| {
         !s.is_empty()
             && s.bytes()

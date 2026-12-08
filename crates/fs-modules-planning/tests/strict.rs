@@ -121,6 +121,7 @@ fn valid(key: &str) -> Vec<(&'static str, &'static str)> {
             ("description", "A note"),
             ("due", "2026-12-01T09:00:00"),
             ("priority", "3"),
+            ("assignee", "freesynergy.net:person:ada"),
         ],
         "board.create" => vec![("name", "extra"), ("label", "")],
         "board.rename" => vec![("name", "renamed")],

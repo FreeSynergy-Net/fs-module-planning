@@ -122,7 +122,78 @@ pub fn actor_of(p: &Participant) -> Option<&str> {
     p.extra.get(ACTOR_KEY).and_then(Value::as_str)
 }
 
+/// The IRI a participant in charge is named by: the actor IRI (`freesynergy.net:actor`), else `mailto:` + the email (RFC 6068), else none.
+pub fn assignee_iri(p: &Participant) -> Option<String> {
+    actor_of(p)
+        .filter(|a| !a.is_empty())
+        .map(str::to_owned)
+        .or_else(|| {
+            // `email` may already carry `mailto:` (as `calendar_address` does): never doubled
+            p.email
+                .as_deref()
+                .or(p.calendar_address.as_deref())
+                .map(|e| e.trim().trim_start_matches("mailto:"))
+                .filter(|e| !e.is_empty())
+                .map(|e| format!("mailto:{e}"))
+        })
+}
+
+/// Can `iri` name someone in charge: an IRI with a scheme and something behind it (RFC 3987), no blank, at most [`MAX_ACTOR_IRI`] bytes?
+pub fn check_assignee(iri: &str) -> Result<(), String> {
+    check_actor(iri, "")?;
+    let scheme = |s: &str| {
+        s.starts_with(|c: char| c.is_ascii_alphabetic())
+            && s.chars()
+                .all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c))
+    };
+    match iri.split_once(':') {
+        Some((head, rest))
+            if scheme(head)
+                && !rest.is_empty()
+                && !iri.chars().any(|c| c.is_whitespace() || c.is_control()) =>
+        {
+            Ok(())
+        }
+        _ => Err(format!("{iri:?} is not an IRI")),
+    }
+}
+
 impl Task {
+    /// Make exactly `people` (IRIs as [`assignee_iri`] gives them, none = nobody) the ones in charge. One who is already a participant
+    /// only gets the role `chair`; a new one gets no name and no actor type (an IRI says neither). One who is no longer in charge loses
+    /// the role `chair` and stays a participant while another role is left.
+    pub fn set_assignees(&mut self, people: &[&str]) {
+        // the new ones first, so no key of a participant that goes is given to another in the same change
+        for iri in people {
+            let known = self
+                .participants
+                .values_mut()
+                .find(|p| assignee_iri(p).as_deref() == Some(*iri));
+            if let Some(p) = known {
+                p.roles.insert("chair".into(), true);
+                continue;
+            }
+            let mut p = Participant::default();
+            p.type_ = Some("Participant".into());
+            p.roles.insert("chair".into(), true);
+            match iri.strip_prefix("mailto:") {
+                Some(address) => p.email = Some(address.to_owned()),
+                None => {
+                    p.extra.insert(ACTOR_KEY.into(), json!(iri));
+                }
+            }
+            let key = next_participant_key(&self.participants);
+            self.participants.insert(key, p);
+        }
+        self.participants.retain(|_, p| {
+            let stays = assignee_iri(p).is_some_and(|i| people.contains(&i.as_str()));
+            if stays || p.roles.remove("chair") != Some(true) {
+                return true;
+            }
+            !p.roles.is_empty()
+        });
+    }
+
     /// Assign the task to an actor (role `chair`, "responsible"); returns the participant key. Assigning the same actor IRI twice keeps
     /// the one participant (its name and type are updated).
     pub fn assign_actor(&mut self, actor: &str, kind: ActorType, name: &str) -> String {

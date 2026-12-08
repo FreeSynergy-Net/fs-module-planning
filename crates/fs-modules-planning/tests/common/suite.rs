@@ -122,6 +122,14 @@ impl FormSourceFixture for Planning {
                 true,
                 value("title", "Edited"),
             ),
+            // the people in charge: the same command, one argument per person
+            call(
+                "task.edit",
+                &self.uids[0],
+                vec![a("assignee", "freesynergy.net:person:ada")],
+                true,
+                value("assignee", "freesynergy.net:person:ada"),
+            ),
             // the boards: read back by the form `rows@1.0.0` scope `boards` in `tests/boards.rs`; here the suite sees that they run
             call(
                 "board.create",

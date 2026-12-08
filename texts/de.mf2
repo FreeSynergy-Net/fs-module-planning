@@ -32,6 +32,7 @@ planning.group.place = Platz in der Spalte
 planning.group.move = Verschieben nach
 planning.group.when = Wann
 planning.group.importance = Wichtigkeit
+planning.group.people = Personen
 planning.hint.board = Board (Name oder Id)
 planning.hint.column = Spalte (ihre Id)
 planning.hint.after = Karte, die in der Spalte direkt vor dieser kommt; leer für keine
@@ -46,6 +47,7 @@ planning.hint.edit-title = Neuer Titel; er darf nicht leer sein
 planning.hint.edit-description = Neue Beschreibung; leer entfernt sie
 planning.hint.edit-due = Neue Fälligkeit mit Datum und Uhrzeit, zum Beispiel 2026-12-01T09:00:00; leer entfernt sie
 planning.hint.edit-priority = Neue Priorität, eine ganze Zahl von 0 bis 9; leer entfernt sie
+planning.hint.edit-assignee = Wer zuständig ist, je Person ein Eintrag (eine IRI); ersetzt die bisherigen, leer entfernt alle
 
 # Wörter der Parameter (Beschriftung eines Feldes im Dialog; die Wörter des Aufgabentyps werden wiederverwendet) und die Frage vor dem Löschen
 planning.param.board = Board

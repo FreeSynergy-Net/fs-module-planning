@@ -32,6 +32,7 @@ planning.group.place = Place in the column
 planning.group.move = Move to
 planning.group.when = When
 planning.group.importance = Importance
+planning.group.people = People
 planning.hint.board = Board (name or id)
 planning.hint.column = Column (its id)
 planning.hint.after = Card that comes right before this one in the column; empty for none
@@ -46,6 +47,7 @@ planning.hint.edit-title = New title; it cannot be empty
 planning.hint.edit-description = New description; empty removes it
 planning.hint.edit-due = New due date and time, for example 2026-12-01T09:00:00; empty removes it
 planning.hint.edit-priority = New priority, a whole number from 0 to 9; empty removes it
+planning.hint.edit-assignee = Who is in charge, one entry per person (an IRI); replaces who was in charge, empty removes all
 
 # Words of the parameters (label of a field in the dialog; the words of the task type are reused) and the question before a delete
 planning.param.board = Board
