@@ -1,6 +1,5 @@
 //! `FormSource` strictness over a real service, driven by the file `catalog/commands.json` itself: every command is served, every
-//! `params` entry is taken, and an unknown, a doubled or a missing argument is refused with its reason and changes nothing. Also
-//! `may` and the paging by cursor.
+//! `params` entry is taken, and an unknown, a doubled or a missing argument is refused with its reason and changes nothing. Also `may` and the paging by cursor.
 #![cfg(unix)]
 
 mod common;

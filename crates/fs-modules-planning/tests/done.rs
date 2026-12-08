@@ -51,7 +51,10 @@ async fn done_and_back_and_who_is_in_charge() {
                 "a name is no reference"
             );
             edit("assignee", "").await.unwrap();
-            assert!(stored(&repo, &uid).await.assignees().is_empty());
+            assert_eq!(
+                stored(&repo, &uid).await.assignees(),
+                [] as [&fs_tasks_core::Participant; 0]
+            );
         })
         .await;
 }
