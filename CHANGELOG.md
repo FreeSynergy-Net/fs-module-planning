@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+`task.edit` takes `progress` (RFC 8984): `completed` marks a task done, `needs-action` takes that back, empty leaves it to the participants; `progressUpdated` is stamped. Who is in charge and the progress are value objects of the task (`Assignee`, `Progress`); breaking for a caller of `Task::set_assignees`. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: `task.edit` nimmt `progress`: `completed` hakt eine Aufgabe ab, `needs-action` öffnet sie wieder, leer überlässt es den Teilnehmenden. Zuständige und Fortschritt sind Wertobjekte der Aufgabe; Bruch für Aufrufer von `Task::set_assignees`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.6.0
 
 `contract_version` 0.1.3: tells a planning with `bars-in-time` and the `assignee` parameter apart. The forms are entries of the shared `FormTable` (`fs-kernel-service-kit`); what is served does not change. Written with AI help (Claude Sonnet 5.5, worker).

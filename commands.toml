@@ -110,7 +110,7 @@ activity = "Update"
 call = "Items.edit"
 label = "planning.cmd.task-edit"
 access = "write"
-help = { topic = "planning-task-edit", text = { en = "Change a task: the fields that are given are set, the others stay (title, description, due as a local date-time such as 2026-12-01T09:00:00, priority as a whole number from 0 to 9, assignee as the IRI of each person in charge, replacing who was in charge). An empty description, due, priority or assignee removes it; a title cannot be empty. At least one field is needed. The card stays where it is. A wrong value is refused and nothing is written.", de = "Ändert eine Aufgabe: die genannten Felder werden gesetzt, die anderen bleiben (Titel, Beschreibung, Fälligkeit als lokale Zeit wie 2026-12-01T09:00:00, Priorität als ganze Zahl von 0 bis 9, Zuständige als IRI je Person; sie ersetzen die bisherigen). Eine leere Beschreibung, Fälligkeit, Priorität oder Zuständigkeit entfernt sie; ein Titel darf nicht leer sein. Mindestens ein Feld ist nötig. Die Karte bleibt, wo sie ist. Ein falscher Wert wird abgelehnt und nichts wird geschrieben." } }
+help = { topic = "planning-task-edit", text = { en = "Change a task: the fields that are given are set, the others stay (title, description, due as a local date-time such as 2026-12-01T09:00:00, priority as a whole number from 0 to 9, assignee as the IRI of each person in charge, replacing who was in charge, progress as completed to mark it done or needs-action to take that back). An empty description, due, priority, assignee or progress removes it; a title cannot be empty. At least one field is needed. The card stays where it is. A wrong value is refused and nothing is written.", de = "Ändert eine Aufgabe: die genannten Felder werden gesetzt, die anderen bleiben (Titel, Beschreibung, Fälligkeit als lokale Zeit wie 2026-12-01T09:00:00, Priorität als ganze Zahl von 0 bis 9, Zuständige als IRI je Person; sie ersetzen die bisherigen, Fortschritt als completed für erledigt oder needs-action für wieder offen). Eine leere Beschreibung, Fälligkeit, Priorität, Zuständigkeit oder Fortschritt entfernt sie; ein Titel darf nicht leer sein. Mindestens ein Feld ist nötig. Die Karte bleibt, wo sie ist. Ein falscher Wert wird abgelehnt und nichts wird geschrieben." } }
 
 [[commands.params]]
 path = "title"
@@ -155,6 +155,22 @@ label = "planning.task.assignee"
 group = "planning.group.people"
 hint = "planning.hint.edit-assignee"
 order = 5
+
+[[commands.params]]
+path = "progress"
+type = "choice"
+field = "progress"
+label = "planning.task.progress"
+group = "planning.group.progress"
+hint = "planning.hint.edit-progress"
+order = 6
+choices = [
+    { value = "needs-action", label = "planning.task.progress.needs-action" },
+    { value = "in-process", label = "planning.task.progress.in-process" },
+    { value = "completed", label = "planning.task.progress.completed" },
+    { value = "failed", label = "planning.task.progress.failed" },
+    { value = "cancelled", label = "planning.task.progress.cancelled" },
+]
 
 [[commands]]
 capability = "task.delete"

@@ -124,7 +124,9 @@ fn types_and_limits_are_the_ones_the_service_checks() {
     for c in &read {
         for p in &c.params {
             assert!(
-                p.repeats == (p.name == "assignee") && p.choices.is_empty() && p.default.is_empty(),
+                p.repeats == (p.name == "assignee")
+                    && p.choices.is_empty() == (p.name != "progress")
+                    && p.default.is_empty(),
                 "{}",
                 p.name
             );
@@ -137,6 +139,8 @@ fn types_and_limits_are_the_ones_the_service_checks() {
             }
             let want = if matches!(p.name.as_str(), "after" | "before" | "assignee") {
                 "reference"
+            } else if p.name == "progress" {
+                "choice"
             } else {
                 "text"
             };

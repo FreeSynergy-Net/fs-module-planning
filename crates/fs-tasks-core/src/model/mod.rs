@@ -5,11 +5,13 @@
 //! Unknown and vendor properties stay verbatim in `extra`, so round trips lose nothing.
 
 mod actor;
+mod assignee;
 mod board;
 mod exec;
 mod gap;
 mod ops;
 mod place;
+mod progress;
 mod relation;
 mod task;
 mod work;
@@ -18,6 +20,7 @@ pub use actor::{
     ACTOR_KEY, ACTOR_TYPE_KEY, AI_KEY, ActorType, MAX_ACTOR_IRI, MAX_ACTOR_NAME, MAX_CLAIM_HOURS,
     actor_of, actor_type_of, assignee_iri, check_actor, check_assignee, is_non_human,
 };
+pub use assignee::Assignee;
 pub use board::{Board, BoardTask, Column, ColumnLayout, Layout};
 pub use exec::{
     ATTEMPTS_KEY, CLAIM_KEY, Claim, ERROR_KEY, LOOP_KEY, LoopPass, MAX_EXEC_BYTES, RESULT_KEY,
@@ -30,6 +33,7 @@ pub use fs_jscalendar::model::{
 pub use gap::{GAP_KEY, MAX_GAP_DAYS, parse_gap};
 pub use ops::TASK_STATUS_KEY;
 pub use place::Place;
+pub use progress::Progress;
 pub use relation::Relation;
 pub use task::Task;
 pub use work::{

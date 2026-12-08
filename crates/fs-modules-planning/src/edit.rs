@@ -3,7 +3,7 @@
 //! Pattern: Command (one function over the core) + Optimistic Lock (the task is written with the revision it was read with).
 
 use fs_rpc::Underway;
-use fs_tasks_core::model::check_assignee;
+use fs_tasks_core::model::{Assignee, Progress};
 use fs_tasks_core::{Revision, TaskItems, TaskRepo};
 
 use crate::args::{Pairs, check_uid, text_args};
@@ -12,29 +12,30 @@ use crate::write::{
 };
 
 /// The arguments `task.edit` takes.
-pub const EDIT_ARGS: [&str; 5] = ["title", "description", "due", "priority", PEOPLE];
+pub const EDIT_ARGS: [&str; 6] = ["title", "description", "due", "priority", PEOPLE, "progress"];
 /// The one argument that repeats (`repeats` in the catalog): one value per person in charge.
 const PEOPLE: &str = "assignee";
 
 /// The values of [`PEOPLE`] as the people to be in charge: none given = `None` (stays as it is), one empty value = nobody.
-fn people_of(values: &[&str]) -> Result<Option<Vec<String>>, Failure> {
+fn people_of(values: &[&str]) -> Result<Option<Vec<Assignee>>, Failure> {
     match values {
         [] => Ok(None),
         [only] if only.trim().is_empty() => Ok(Some(Vec::new())),
-        many => {
-            let people: Vec<String> = many.iter().map(|v| v.trim().to_owned()).collect();
-            for iri in &people {
-                check_assignee(iri)
-                    .map_err(|why| boxed(REJECTED, format!("`{PEOPLE}`: {why}"), 422))?;
-            }
-            Ok(Some(people))
-        }
+        many => many
+            .iter()
+            .map(|v| {
+                Assignee::parse(v)
+                    .map_err(|why| boxed(REJECTED, format!("`{PEOPLE}`: {why}"), 422))
+            })
+            .collect::<Result<_, _>>()
+            .map(Some),
     }
 }
 
-/// `task.edit`: change the fields of the task `uid` that are given (`title`, `description`, `due`, `priority`, `assignee`), the others stay. The
+/// `task.edit`: change the fields of the task `uid` that are given (`title`, `description`, `due`, `priority`, `assignee`, `progress`), the others stay.
+/// `progress` = `completed` marks it done, `needs-action` takes that back. The
 /// values of `assignee` (one argument per person, IRIs) replace who is in charge. An
-/// empty `description`, `due`, `priority` or `assignee` removes it; a `title` cannot be empty. `due` and `priority` are judged by the core as for any
+/// empty `description`, `due`, `priority`, `assignee` or `progress` removes it; a `title` cannot be empty. `due` and `priority` are judged by the core as for any
 /// task (a local date-time, a whole number 0 to 9), a wrong value is `rejected` and nothing is written. The card stays where it is.
 /// No compare-and-set on the `rev` yet: an `expect` is refused (never silently dropped).
 pub(crate) async fn edit_task(
@@ -84,7 +85,18 @@ pub(crate) async fn edit_task(
             };
     }
     if let Some(people) = people {
-        task.set_assignees(&people.iter().map(String::as_str).collect::<Vec<_>>());
+        task.set_assignees(&people);
+    }
+    if let Some(text) = got.remove("progress") {
+        let word = some(text);
+        let progress = match word.as_deref().map(str::trim) {
+            None => None,
+            Some(w) => Some(Progress::parse(w).ok_or_else(|| {
+                boxed(REJECTED, format!("`progress`: {w:?} is no progress"), 422)
+            })?),
+        };
+        let now = jiff::Timestamp::now().strftime("%Y-%m-%dT%H:%M:%SZ");
+        task.set_progress(progress, &now.to_string());
     }
     // written with the revision that was read: a change by someone else in between is a conflict (409), never a lost update
     let (repo, id, read) = (repo.clone(), entry.id, Revision::of(&entry));

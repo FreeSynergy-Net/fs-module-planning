@@ -5,6 +5,7 @@
 //! controlled by the vendor); the standard member `kind` is only the form JSCalendar understands (`individual`, `group`,
 //! `resource`: "a non-human resource other than a location") and is written for the export.
 
+use super::assignee::Assignee;
 use fs_jscalendar::model::{Participant, next_participant_key};
 use serde_json::{Value, json};
 
@@ -159,12 +160,13 @@ pub fn check_assignee(iri: &str) -> Result<(), String> {
 }
 
 impl Task {
-    /// Make exactly `people` (IRIs as [`assignee_iri`] gives them, none = nobody) the ones in charge. One who is already a participant
+    /// Make exactly `people` (none = nobody) the ones in charge. One who is already a participant
     /// only gets the role `chair`; a new one gets no name and no actor type (an IRI says neither). One who is no longer in charge loses
     /// the role `chair` and stays a participant while another role is left.
-    pub fn set_assignees(&mut self, people: &[&str]) {
+    pub fn set_assignees(&mut self, people: &[Assignee]) {
+        let people: Vec<&str> = people.iter().map(Assignee::iri).collect();
         // the new ones first, so no key of a participant that goes is given to another in the same change
-        for iri in people {
+        for iri in &people {
             let known = self
                 .participants
                 .values_mut()
