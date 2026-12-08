@@ -2,7 +2,8 @@
 //!
 //! Pattern: Abstract Factory (`fs_rpc::Maker`, key = provider id) over the one [`build`]. It needs the module `person` made
 //! first (the root learns the owner there); it holds no link to it. The catalog is compiled in from copies inside the crate
-//! (`data/`), each held byte for byte equal to the installed file by a test.
+//! (`data/`), each held byte for byte equal to the installed file by a test; the words (`data/texts/`) are packed from
+//! `texts/` as the packaging step packs them, held by `tests/packed_texts.rs`.
 
 use std::io;
 use std::pin::Pin;
@@ -14,13 +15,8 @@ use crate::build::build;
 use crate::forms::PROVIDER;
 use crate::root::Planning;
 
-/// The files an installed module has in its folder.
-const CATALOG: [CatalogFile; 4] = [
-    CatalogFile::new("commands.json", include_bytes!("../data/commands.json")),
-    CatalogFile::new("forms.json", include_bytes!("../data/forms.json")),
-    CatalogFile::new("settings.toml", include_bytes!("../data/settings.toml")),
-    CatalogFile::new("types.bin", include_bytes!("../data/types.bin")),
-];
+/// The files an installed module has in its folder, with its packed words (installed below `texts/`). The list is generated.
+const CATALOG: &[CatalogFile] = &include!("../data/catalog.rs");
 
 /// The maker of the module `planning` (always over its store, never over the sample data).
 #[derive(Clone, Copy, Debug, Default)]
@@ -38,7 +34,7 @@ impl Maker for PlanningMaker {
     }
 
     fn catalog(&self) -> &'static [CatalogFile] {
-        &CATALOG
+        CATALOG
     }
 
     fn make(&self, start: Start) -> Pin<Box<dyn Future<Output = io::Result<Box<dyn Made>>> + '_>> {
