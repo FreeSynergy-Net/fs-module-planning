@@ -9,16 +9,16 @@ use super::task::Task;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Progress(&'static str);
 
-/// The five words, in the order of the RFC.
-const WORDS: [&str; 5] = [
-    "needs-action",
-    "in-process",
-    "completed",
-    "failed",
-    "cancelled",
-];
-
 impl Progress {
+    /// The five words, in the order of the RFC: the ONE list (validation, type description, state of a card and lanes use it).
+    pub const WORDS: [&'static str; 5] = [
+        "needs-action",
+        "in-process",
+        "completed",
+        "failed",
+        "cancelled",
+    ];
+
     /// Done.
     pub const COMPLETED: Self = Self("completed");
     /// Not done (any more).
@@ -27,7 +27,7 @@ impl Progress {
     /// The progress `word` says; `None` for any other text.
     #[must_use]
     pub fn parse(word: &str) -> Option<Self> {
-        WORDS.into_iter().find(|w| *w == word).map(Self)
+        Self::WORDS.into_iter().find(|w| *w == word).map(Self)
     }
 
     /// The word as stored.

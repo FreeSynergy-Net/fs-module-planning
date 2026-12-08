@@ -123,7 +123,7 @@ fn the_file_keeps_the_duties_of_the_host() {
         version,
         semver::Version::parse(env!("CARGO_PKG_VERSION")).unwrap()
     );
-    assert_eq!(doc["contract_version"], "0.1.3");
+    assert_eq!(doc["contract_version"], "0.1.4");
     let word = |s: &str| {
         !s.is_empty()
             && s.bytes()

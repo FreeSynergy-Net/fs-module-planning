@@ -11,10 +11,11 @@
 
 use std::collections::BTreeSet;
 
+use fs_tasks_core::model::Progress;
 use fs_tasks_core::{BoardEntry, Boards, Task};
 
 use crate::errors::rpc_error;
-use crate::facts::{STATES, assignees, state_word};
+use crate::facts::{assignees, state_word};
 use crate::forms::Reading;
 use crate::write::{UNKNOWN_SCOPE, board_named, problem};
 
@@ -117,7 +118,7 @@ impl Reading {
             Axis::State | Axis::Assignee => {
                 let tasks = self.tasks_of(board.unwrap_or("")).await?;
                 if matches!(axis, Axis::State) {
-                    STATES
+                    Progress::WORDS
                         .map(str::to_owned)
                         .into_iter()
                         .chain(vendor_states(tasks.iter().map(|t| &t.task)))
@@ -144,7 +145,7 @@ impl Reading {
 fn vendor_states<'a>(tasks: impl Iterator<Item = &'a Task>) -> BTreeSet<String> {
     tasks
         .filter_map(state_word)
-        .filter(|w| !STATES.contains(&w.as_str()))
+        .filter(|w| !Progress::WORDS.contains(&w.as_str()))
         .collect()
 }
 

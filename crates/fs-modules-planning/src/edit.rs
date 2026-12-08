@@ -12,7 +12,14 @@ use crate::write::{
 };
 
 /// The arguments `task.edit` takes.
-pub const EDIT_ARGS: [&str; 6] = ["title", "description", "due", "priority", PEOPLE, "progress"];
+pub const EDIT_ARGS: [&str; 6] = [
+    "title",
+    "description",
+    "due",
+    "priority",
+    PEOPLE,
+    "progress",
+];
 /// The one argument that repeats (`repeats` in the catalog): one value per person in charge.
 const PEOPLE: &str = "assignee";
 
@@ -24,8 +31,7 @@ fn people_of(values: &[&str]) -> Result<Option<Vec<Assignee>>, Failure> {
         many => many
             .iter()
             .map(|v| {
-                Assignee::parse(v)
-                    .map_err(|why| boxed(REJECTED, format!("`{PEOPLE}`: {why}"), 422))
+                Assignee::parse(v).map_err(|why| boxed(REJECTED, format!("`{PEOPLE}`: {why}"), 422))
             })
             .collect::<Result<_, _>>()
             .map(Some),

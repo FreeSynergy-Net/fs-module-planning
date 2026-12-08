@@ -7,19 +7,14 @@
 //! Only the fields of the task that the service really serves (the facts of `cards-in-columns`) and writes are described;
 //! the board, column and place of the card are not fields of the task.
 
+use fs_tasks_core::model::Progress;
 use fs_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
 
 /// The name of the type in the catalog (the JSCalendar type of what is stored).
 pub const TASK: &str = "Task";
 
 /// The values of `progress` (RFC 8984 section 5.2.5), each has the word `planning.task.progress.<value>`.
-pub const PROGRESS: [&str; 5] = [
-    "needs-action",
-    "in-process",
-    "completed",
-    "failed",
-    "cancelled",
-];
+pub const PROGRESS: [&str; 5] = Progress::WORDS;
 
 /// The task as a data type: its fields are the properties of the RFC 8984 `Task` the service serves, except `assignee`.
 ///

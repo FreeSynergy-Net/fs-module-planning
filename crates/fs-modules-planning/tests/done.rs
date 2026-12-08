@@ -46,7 +46,10 @@ async fn done_and_back_and_who_is_in_charge() {
 
             edit("assignee", PERSON).await.unwrap();
             assert_eq!(stored(&repo, &uid).await.assignees().len(), 1);
-            assert!(edit("assignee", "Ada").await.is_err(), "a name is no reference");
+            assert!(
+                edit("assignee", "Ada").await.is_err(),
+                "a name is no reference"
+            );
             edit("assignee", "").await.unwrap();
             assert!(stored(&repo, &uid).await.assignees().is_empty());
         })

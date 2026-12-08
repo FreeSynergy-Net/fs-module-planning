@@ -4,7 +4,7 @@
 //! Pattern: Adapter (typed task member to the text of a form field; nothing is invented, `note` has no member in the contract). `description` goes out as it is, whatever its `descriptionContentType` (text/html stays raw).
 
 use fs_tasks_core::Task;
-use fs_tasks_core::model::assignee_iri;
+use fs_tasks_core::model::{Progress, assignee_iri};
 
 /// The own channels of `cards-in-columns@1.4.0` that are set on `task`: `priority` (RFC 8984 section 4.4.1, 1..9; 0 is "not set", other
 /// integers are reserved and not sent), `color` (section 4.2.11, as the member `color` the task carries; not typed in the model, so it is read as the
@@ -34,15 +34,6 @@ pub(crate) fn channels(task: &Task) -> Vec<(&'static str, String)> {
     out
 }
 
-/// The five status words of RFC 8984 5.2.5, in the order of the RFC (the one list: `state_word` and the lanes use it).
-pub(crate) const STATES: [&str; 5] = [
-    "needs-action",
-    "in-process",
-    "completed",
-    "failed",
-    "cancelled",
-];
-
 /// The status word of the task (RFC 8984 section 5.2.5, `effective_progress()`): one of the five words of the RFC, or a vendor word
 /// `<domain>:<name>`. A stored word that is neither is NOT sent (no value; nothing is guessed or mapped to another status).
 pub(crate) fn state_word(task: &Task) -> Option<String> {
@@ -50,7 +41,7 @@ pub(crate) fn state_word(task: &Task) -> Option<String> {
     let vendor = word
         .split_once(':')
         .is_some_and(|(domain, name)| !domain.is_empty() && !name.is_empty());
-    (STATES.contains(&word) || vendor).then(|| word.to_owned())
+    (Progress::WORDS.contains(&word) || vendor).then(|| word.to_owned())
 }
 
 /// The IRI of each person in charge (`Task::assignees()`, the one place that says "responsible"), in the order of the participant keys (a map: lexicographic, `p10` before `p2`):

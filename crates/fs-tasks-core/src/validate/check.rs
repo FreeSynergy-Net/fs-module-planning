@@ -7,17 +7,11 @@ use fs_jscalendar::validate::{Ctx, common, into_result, shared};
 use fs_jscalendar::{Issue, quoted};
 
 use crate::error::Result;
-use crate::model::Task;
+use crate::model::{Progress, Task};
 use crate::time::{Dur, parse_local, parse_utc};
 
 /// The allowed `progress` values.
-pub const PROGRESS: [&str; 5] = [
-    "needs-action",
-    "in-process",
-    "completed",
-    "failed",
-    "cancelled",
-];
+pub const PROGRESS: [&str; 5] = Progress::WORDS;
 
 /// All problems found in the task; empty = valid.
 pub fn issues(t: &Task) -> Vec<Issue> {

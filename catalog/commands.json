@@ -306,7 +306,7 @@
     }
   ],
   "contract": "planning",
-  "contract_version": "0.1.3",
+  "contract_version": "0.1.4",
   "form_source_level": 2,
   "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
   "module": "planning",
