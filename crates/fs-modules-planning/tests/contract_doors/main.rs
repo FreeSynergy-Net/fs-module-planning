@@ -5,6 +5,7 @@
 #![cfg(unix)]
 
 mod calls;
+mod revert;
 mod world;
 
 use fs_interfaces::tasks_capnp::tasks;
