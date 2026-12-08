@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+New form `bars-in-time@1.1.0` from `due`, read only, so a calendar can show task due dates (scope: a board, empty = every board; a task without `due` is not a record). A due time without a zone is shown in the zone of this computer. Breaking for a caller of `build_over`: it takes the viewer's zone. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Neue Form `bars-in-time@1.1.0` aus `due`, nur zum Lesen, damit ein Kalender Fälligkeiten zeigen kann (Aufgaben ohne `due` fehlen). Eine Fälligkeit ohne Zeitzone erscheint in der Zeitzone dieses Rechners. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 `task.edit` writes who is in charge: new parameter `assignee` (a reference, repeats: one IRI per person; replaces who was in charge, one empty value removes all), so no new command; undone like every edit. A new participant gets no name and no actor type. `contract_version` 0.1.2. New in `fs-tasks-core`: `Task::set_assignees`, `assignee_iri`, `check_assignee`. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: `task.edit` schreibt, wer zuständig ist: neuer Parameter `assignee` (Verweis, wiederholbar: je Person eine IRI; ersetzt die bisherigen, ein leerer Wert entfernt alle), also kein neuer Befehl; zurücknehmen wie jede Änderung. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 

@@ -26,6 +26,7 @@ pub use fs_interfaces::{common_capnp, tasks_capnp};
 #[cfg(feature = "contract")]
 pub mod contract;
 mod day;
+mod due;
 mod error;
 pub mod ical;
 mod interface;
@@ -37,6 +38,7 @@ mod revision;
 pub mod validate;
 
 pub use day::Day;
+pub use due::DueTime;
 pub use error::{Error, MAX_TASK_BYTES, Result};
 pub use fs_jscalendar::upgrade::{Upgraded, upgrade};
 pub use fs_jscalendar::{Issue, now_utc, time, upgrade};

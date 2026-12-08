@@ -105,5 +105,31 @@
       "relatedTo": "reference",
       "privacy": "text"
     }
+  },
+  {
+    "name": "bars-in-time",
+    "version": "1.1.0",
+    "type": "Task",
+    "map": {
+      "items": "Task",
+      "start": "start",
+      "end": "end",
+      "label": "title",
+      "lane": "board",
+      "state": "progress",
+      "progress": "percentComplete",
+      "color": "color",
+      "all-day": "all-day"
+    },
+    "fields": {
+      "start": "date-time",
+      "end": "date-time",
+      "title": "text",
+      "board": "text",
+      "progress": "text",
+      "percentComplete": "number",
+      "color": "text",
+      "all-day": "bool"
+    }
   }
 ]

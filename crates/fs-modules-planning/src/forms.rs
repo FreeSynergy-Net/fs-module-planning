@@ -1,5 +1,5 @@
 //! What the planning module draws and says of itself: the forms it serves (`cards-in-columns@1.4`, and 1.3, 1.2, 1.1 and 1.0 for
-//! reading, `rows@1.0`), its provider name and level, and the reader of its store that `PlanningCore` pages through.
+//! reading, `rows@1.0`, `bars-in-time@1.1`), its provider name and level, and the reader of its store that `PlanningCore` pages through.
 //!
 //! Pattern: Adapter (the board layout and the tasks of the core, as records by the field names of `catalog/forms.json`). The wire of
 //! `FormSource` is not here: `fs_rpc::Guarded<PlanningCore>` serves it, next to the contract `tasks.capnp` on the same socket
@@ -7,9 +7,8 @@
 
 use std::sync::Arc;
 
-use fs_interfaces::forms::parse_key;
 use fs_objects::Origin;
-use fs_tasks_core::TaskRepo;
+use fs_tasks_core::{TaskRepo, Zone};
 
 use crate::write::{BAD_ARGS, problem};
 
@@ -31,39 +30,21 @@ pub const FORM_NAME: &str = "cards-in-columns";
 
 /// The second form: `rows@1.0.0`, with the type `Task` (the tasks as rows) or `Lane` (the lanes of a swim-lane view, scope `lanes:<axis>[:<board>]`).
 pub const FORM_ROWS: &str = "rows@1.0.0";
-const MINORS_SERVED: [u64; 5] = [0, 1, 2, 3, 4];
+
+/// The third form: `bars-in-time@1.1.0`, the due dates of the tasks (read only, `bars.rs`; scope = a board, empty = every board).
+pub const FORM_BARS: &str = "bars-in-time@1.1.0";
 
 /// The most records of one page when the caller names no limit (or a bigger one).
 pub const PAGE_MAX: u32 = 500;
 
 pub(crate) const UNKNOWN_FORM: &str = "form-source-unknown-form";
 
-/// The text of the problem for a form `page` does not serve.
-pub(crate) fn unknown_form_why() -> String {
-    format!("this module draws {FORM_CARDS} (and 1.3, 1.2, 1.1, 1.0 for reading) and {FORM_ROWS}")
-}
-
-/// The text of the problem for a form `watch` and `changes` do not serve (they follow the cards only, not `rows@1.0.0`).
-pub(crate) fn unwatchable_form_why() -> String {
-    format!("this module lets you follow {FORM_CARDS} (and 1.3, 1.2, 1.1, 1.0), not {FORM_ROWS}")
-}
-
 /// The reader of the store for ONE call: the handle written as the connection, and the origin it claimed (`changes` of the own program).
 pub(crate) struct Reading {
     pub(crate) repo: Arc<TaskRepo>,
     pub(crate) origin: Origin,
-}
-
-/// Whether `form` is `rows@1.0.0` (`x.y` and `x.y.z`).
-pub(crate) fn serves_rows(form: &str) -> bool {
-    parse_key(form).is_some_and(|(name, v)| name == "rows" && v.major == 1 && v.minor == 0)
-}
-
-/// Whether `form` is a key of the form this module serves: the name, major 1 and a minor of `MINORS_SERVED` (`x.y` and `x.y.z`).
-pub(crate) fn serves(form: &str) -> bool {
-    parse_key(form).is_some_and(|(name, v)| {
-        name == FORM_NAME && v.major == 1 && MINORS_SERVED.contains(&v.minor)
-    })
+    /// The zone of who looks, for a due time without one.
+    pub(crate) viewer: Option<Zone>,
 }
 
 /// The offset a cursor of this service says (empty = the start); anything else is `bad-arguments`.

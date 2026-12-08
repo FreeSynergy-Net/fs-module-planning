@@ -266,6 +266,7 @@ pub async fn seed_channels(socket: &std::path::Path) {
     full.estimated_duration = Some("PT1H30M".into());
     full.set_vendor("color", serde_json::json!("#ff8800"));
     full.time_zone = Some("Europe/Berlin".into());
+    full.due = Some("2026-12-03T09:00:00".into());
     full.assign_actor(
         "freesynergy.net:person:ada",
         fs_tasks_core::model::ActorType::Person,

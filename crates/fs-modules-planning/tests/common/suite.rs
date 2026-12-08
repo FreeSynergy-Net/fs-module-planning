@@ -10,6 +10,7 @@ use fs_module::{
 };
 
 pub const FORM: &str = "cards-in-columns@1.4.0";
+const BARS: &str = "bars-in-time@1.1.0";
 
 /// The suite's view of planning: two connections of the same service.
 pub struct Planning {
@@ -38,12 +39,11 @@ impl FormSourceFixture for Planning {
     fn forms(&self) -> Vec<DeclaredForm> {
         let forms: serde_json::Value =
             serde_json::from_str(include_str!("../../../../catalog/forms.json")).unwrap();
-        let boards = forms
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|f| f["type"] == "Board")
-            .unwrap();
+        let declared = |key: &str, value: &str| {
+            let all = forms.as_array().unwrap();
+            all.iter().find(|f| f[key] == value).unwrap()
+        };
+        let boards = declared("type", "Board");
         let names = |form: &serde_json::Value| -> Vec<String> {
             form["fields"]
                 .as_object()
@@ -61,6 +61,8 @@ impl FormSourceFixture for Planning {
             in_scope(FORM, "work", names(&forms[0])),
             // the boards: the form `rows@1.0.0` of the type `Board`, scope `boards`; the commands of a board are offered there
             in_scope("rows@1.0.0", "boards", names(boards)),
+            // the due dates; of the cards of the board only the seeded one has a due
+            in_scope(BARS, "work", names(declared("name", "bars-in-time"))),
         ]
     }
 
@@ -157,6 +159,10 @@ impl FormSourceFixture for Planning {
                 },
             ),
         ]
+    }
+
+    fn time_fields(&self) -> Vec<(String, String)> {
+        vec![(BARS.into(), "start".into()), (BARS.into(), "end".into())]
     }
 
     fn strict_scope(&self) -> bool {

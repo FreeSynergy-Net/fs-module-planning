@@ -1,4 +1,4 @@
-//! The planning module as a `ModuleCore` for `fs_rpc::Guarded`: reading, changing, taking back and following, and nothing else.
+//! The planning module for `fs_rpc::Guarded`: reading and following here, changing and taking back in `core_write.rs`.
 //!
 //! Pattern: Template Method (steps) - this delivers only the steps; check -> change -> record -> report stands once in
 //! `Guarded<PlanningCore>`. Adapter: the bodies read and write through the
@@ -15,35 +15,30 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use fs_interfaces::module::{
-    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
-    FeedBreak, FeedLoss, Follow, ModuleCore, ModuleRead, Page, PageQuery, RecordView, Refusal,
-    RightsRules, StepRef, Value,
+    Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Declaration, FeedBreak, FeedLoss, Follow,
+    ModuleRead, Page, PageQuery, RecordView, Refusal, RightsRules, Value,
 };
-use fs_interfaces::object::Stamped;
 use fs_objects::{ActivityId, Origin};
 use fs_rpc::Underway;
-use fs_tasks_core::{TaskItems, TaskRepo};
-use fs_types::Utc;
+use fs_tasks_core::{TaskItems, TaskRepo, Zone};
 use tokio::task::JoinHandle;
 
-use crate::args::{Pairs, parse_expect, parse_step};
 use crate::backing::Backing;
-use crate::changes::{Reverted, UNKNOWN_CHANGE, command_made, revert_of, seen, seen_of_head};
-use crate::commands::dispatch;
-use crate::core_conv::{applied, change_ref, clash, refusal_of, refusal_of_error};
+use crate::changes::seen;
+use crate::core_conv::{change_ref, refusal_of, refusal_of_error};
 use crate::declared;
 use crate::feed::pump;
-use crate::forms::{
-    LEVEL, PROVIDER, Reading, UNKNOWN_FORM, limit_of, offset_of, serves, unwatchable_form_why,
-};
+use crate::forms::{LEVEL, PROVIDER, Reading, UNKNOWN_FORM, limit_of, offset_of};
+use crate::projection::{Projection, drawing, unwatchable_form_why};
 use crate::rules::PlanningRules;
 use crate::scope::scopes_of;
-use crate::write::{Ran, known, problem, to_problem};
+use crate::write::problem;
 
 /// The planning module over one store.
 pub struct PlanningCore {
     pub(crate) backing: Rc<Backing>,
     declared: Declaration,
+    viewer: Option<Zone>,
     broke: RefCell<Option<Rc<FeedBreak>>>,
     feeds: RefCell<Vec<JoinHandle<()>>>,
 }
@@ -62,9 +57,17 @@ impl PlanningCore {
         Self {
             backing: Rc::new(Backing::new(repo, rules)),
             declared: declared::of_the_form_door(),
+            viewer: None,
             broke: RefCell::default(),
             feeds: RefCell::default(),
         }
+    }
+
+    /// The same module for a viewer in `zone`: a due time without a zone is placed there (`bars-in-time`); without it, only its day.
+    #[must_use]
+    pub fn viewed_in(mut self, zone: Option<Zone>) -> Self {
+        self.viewer = zone;
+        self
     }
 
     /// The same module whose writes of several steps are handed to `underway`: the one of the start value, which the root waits
@@ -81,7 +84,7 @@ impl PlanningCore {
     }
 
     /// The readers of the level 1 service over the handle of this connection (one body of reading, not two).
-    fn source(&self, cx: &Context) -> Result<Reading, Refusal> {
+    pub(crate) fn source(&self, cx: &Context) -> Result<Reading, Refusal> {
         let origin = Origin::new(
             &cx.claimed().program,
             &cx.claimed().instance,
@@ -90,6 +93,7 @@ impl PlanningCore {
         Ok(Reading {
             repo: Arc::new(self.backing.handle(cx, None, &[])?),
             origin,
+            viewer: self.viewer.clone(),
         })
     }
 }
@@ -102,13 +106,7 @@ impl Drop for PlanningCore {
     }
 }
 
-fn pairs(args: &[Value]) -> Vec<(String, String)> {
-    args.iter()
-        .map(|v| (v.path.clone(), v.text.clone()))
-        .collect()
-}
-
-fn activity_id(change: &str) -> Option<ActivityId> {
+pub(crate) fn activity_id(change: &str) -> Option<ActivityId> {
     let id = uuid::Uuid::parse_str(change).ok()?;
     ActivityId::from_uuid(id).ok()
 }
@@ -232,7 +230,7 @@ impl ModuleRead for PlanningCore {
     }
 
     fn follows(&self, _cx: &Context, form: &str, scope: &str) -> Result<Follow, Refusal> {
-        if !form.is_empty() && !serves(form) {
+        if !form.is_empty() && !drawing(form).is_some_and(Projection::followed) {
             return Err(refusal_of(&problem(
                 UNKNOWN_FORM,
                 unwatchable_form_why(),
@@ -241,75 +239,5 @@ impl ModuleRead for PlanningCore {
         }
         // `scope` is the id `resolve_scope` returned (empty = all)
         Ok(Follow::in_scope(scope))
-    }
-}
-
-impl ModuleCore for PlanningCore {
-    async fn apply(&self, sent: &Stamped) -> Result<Applied, Refusal> {
-        let (cx, c) = (sent.who(), sent.command().what.clone());
-        let plain = |p: Box<fs_rpc::Problem>| refusal_of(&p);
-        let expect = parse_expect(c.expect.as_deref().unwrap_or("")).map_err(plain)?;
-        let step = match &c.step {
-            Some(s) => parse_step(&s.run, &s.step).map_err(plain)?,
-            None => None,
-        };
-        known(&c.command).map_err(plain)?;
-        let repo = self
-            .backing
-            .handle(cx, step.as_ref(), &c.canonical())?
-            .for_command(&c.command);
-        let args = pairs(&c.args);
-        let args: &Pairs = &args;
-        let record = c.record.unwrap_or_default();
-        match dispatch(
-            &repo,
-            &self.backing.underway,
-            &c.command,
-            record,
-            args,
-            expect,
-        )
-        .await
-        {
-            Ok(Ran::Done(done)) => {
-                let head = seen_of_head(&repo, done.head.as_deref()).await;
-                Ok(applied(&done, &head))
-            }
-            Ok(Ran::Clash(by, paths)) => Err(clash(&by, &seen(&repo, &by).await, &paths)),
-            Err(why) => Err(plain(why)),
-        }
-    }
-
-    async fn revert(
-        &self,
-        cleared: ClearedRevert<'_>,
-        step: StepRef,
-        _at: Utc,
-    ) -> Result<Applied, Refusal> {
-        let (cx, change) = (cleared.cx(), cleared.change());
-        let unknown = || refusal_of(&problem(UNKNOWN_CHANGE, "no such change", 404));
-        let id = activity_id(change).ok_or_else(unknown)?;
-        let step = parse_step(&step.run, &step.step).map_err(|p| refusal_of(&p))?;
-        // the store fingerprints a revert itself (it knows the whole request: the change); the bytes here only name it
-        let repo = self.backing.handle(cx, step.as_ref(), change.as_bytes())?;
-        match revert_of(&repo, id).await {
-            Reverted::Done(made) => {
-                let head = seen_of_head(&repo, made.head.as_deref()).await;
-                Ok(applied(&made, &head))
-            }
-            Reverted::Clash(by, paths) => Err(clash(&by, &seen(&repo, &by).await, &paths)),
-            Reverted::Failed(why) => Err(refusal_of(&why)),
-        }
-    }
-
-    /// A connection reads every record and every change of this store (`rules.rs`), so only a sender that is no connection gets
-    /// nothing; a text that is no change id and a change without a noted command are `None` like an unknown one.
-    async fn command_of(&self, cx: &Context, change: &str) -> Result<Option<String>, Refusal> {
-        let (Ok(me), Some(id)) = (self.source(cx), activity_id(change)) else {
-            return Ok(None);
-        };
-        command_made(&me.repo, id)
-            .await
-            .map_err(|e| refusal_of(&to_problem(e)))
     }
 }

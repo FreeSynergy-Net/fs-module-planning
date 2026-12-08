@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use fs_objects::{OpenOptions, Store, TursoStore};
 use fs_rpc::{Start, prepare_data_dir};
-use fs_tasks_core::TaskRepo;
+use fs_tasks_core::{TaskRepo, Zone};
 
 use crate::core::PlanningCore;
 use crate::root::Planning;
@@ -23,7 +23,7 @@ const STORE_ACTOR: &str = "urn:freesynergy:module:planning";
 /// # Errors
 /// As [`open`] and [`build_over`].
 pub async fn build(start: &Start) -> io::Result<Planning> {
-    build_over(open(start).await?, start)
+    build_over(open(start).await?, start, None)
 }
 
 /// The repository over the store in [`Start::data`], owned by [`Start::owner`].
@@ -46,12 +46,14 @@ pub async fn open(start: &Start) -> io::Result<TaskRepo> {
 }
 
 /// The module over `repo` (the store, or the sample data) behind both doors: every connection acts for the owner of the start
-/// value, and every write of several steps is handed to its work under way. Call it inside the `LocalSet` of the program.
+/// value, a due time without a zone is shown in `viewer`, and every write of several steps is handed to its work under way. Call it inside the `LocalSet` of the program.
 ///
 /// # Errors
 /// The start value has no owner.
-pub fn build_over(repo: TaskRepo, start: &Start) -> io::Result<Planning> {
+pub fn build_over(repo: TaskRepo, start: &Start, viewer: Option<Zone>) -> io::Result<Planning> {
     let ports = start.ports()?;
-    let core = PlanningCore::new(Arc::new(repo)).finishing(start.underway());
+    let core = PlanningCore::new(Arc::new(repo))
+        .viewed_in(viewer)
+        .finishing(start.underway());
     Ok(Planning::with_core(core, ports, |_| {}))
 }

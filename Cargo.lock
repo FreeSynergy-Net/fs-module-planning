@@ -832,6 +832,7 @@ dependencies = [
 name = "fs-modules-planning"
 version = "0.4.0"
 dependencies = [
+ "async-trait",
  "capnp",
  "capnp-rpc",
  "fs-components-mf2",
@@ -846,6 +847,7 @@ dependencies = [
  "fs-tasks-sample",
  "fs-texts-pack",
  "fs-types",
+ "jiff",
  "serde_json",
  "tempfile",
  "tokio",

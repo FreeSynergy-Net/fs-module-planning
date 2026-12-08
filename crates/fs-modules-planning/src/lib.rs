@@ -20,6 +20,7 @@
 
 mod args;
 mod backing;
+mod bars;
 mod board_cmds;
 mod board_rows;
 mod boards;
@@ -30,6 +31,7 @@ mod changes;
 mod commands;
 mod core;
 mod core_conv;
+mod core_write;
 mod declared;
 mod describe;
 mod door;
@@ -49,6 +51,7 @@ mod page_data;
 mod place;
 #[cfg(test)]
 mod place_tests;
+mod projection;
 mod root;
 mod rules;
 mod sample;
@@ -61,6 +64,7 @@ mod wire;
 mod write;
 #[cfg(test)]
 mod write_tests;
+mod zone;
 
 pub use board_cmds::{BOARD_CREATE_ARGS, BOARD_RENAME_ARGS};
 pub use build::{build, build_over, open};
@@ -68,13 +72,14 @@ pub use catalog_file::{read_type_catalog, type_catalog_bytes, type_registry};
 pub use core::PlanningCore;
 pub use describe::{PROGRESS, TASK, TaskType};
 pub use edit::EDIT_ARGS;
-pub use forms::{FORM_CARDS, FORM_NAME, FORM_ROWS, LEVEL, PROVIDER};
+pub use forms::{FORM_BARS, FORM_CARDS, FORM_NAME, FORM_ROWS, LEVEL, PROVIDER};
 #[cfg(feature = "maker")]
 pub use maker::{PlanningMaker, maker};
 pub use root::{CAPABILITIES, CONTRACT_VERSION, Planning, actor_of};
 pub use rules::PlanningRules;
 pub use sample::{READ_ONLY, SAMPLE_PROGRAM, sample_repo, socket_program};
 pub use write::{CREATE_ARGS, MOVE_ARGS};
+pub use zone::computer_zone;
 
 /// The name of the module for the socket (`$XDG_RUNTIME_DIR/freesynergy/planning.sock`) and the data folder: the one constant of the client.
 pub const PROGRAM: &str = fs_modules_planning_client::SOCKET_PROGRAM;

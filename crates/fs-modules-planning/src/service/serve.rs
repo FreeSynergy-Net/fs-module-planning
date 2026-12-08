@@ -11,7 +11,9 @@ use std::io::{self, Write};
 use std::time::Duration;
 
 use fs_interfaces::owner::LocalOwner;
-use fs_modules_planning::{PROGRAM, Planning, build_over, open, sample_repo, socket_program};
+use fs_modules_planning::{
+    PROGRAM, Planning, build_over, computer_zone, open, sample_repo, socket_program,
+};
 use fs_rpc::{
     OsUserIsPerson, ServerIdentity, ServerOptions, Serving, Start, default_data_dir,
     run_until_signal_serving,
@@ -117,7 +119,7 @@ pub(crate) fn serve_waiting(
             }
             repo
         };
-        build_over(repo, &start).map(reporting)
+        build_over(repo, &start, computer_zone()).map(reporting)
     });
     match served {
         Ok(()) => 0,
