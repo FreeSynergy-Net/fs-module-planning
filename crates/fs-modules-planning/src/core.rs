@@ -29,7 +29,7 @@ use crate::core_conv::{change_ref, refusal_of, refusal_of_error};
 use crate::declared;
 use crate::feed::pump;
 use crate::forms::{LEVEL, PROVIDER, Reading, UNKNOWN_FORM, limit_of, offset_of};
-use crate::projection::{Projection, drawing, unwatchable_form_why};
+use crate::projection::{forms, unwatchable_form_why};
 use crate::rules::PlanningRules;
 use crate::scope::scopes_of;
 use crate::write::problem;
@@ -230,7 +230,7 @@ impl ModuleRead for PlanningCore {
     }
 
     fn follows(&self, _cx: &Context, form: &str, scope: &str) -> Result<Follow, Refusal> {
-        if !form.is_empty() && !drawing(form).is_some_and(Projection::followed) {
+        if !form.is_empty() && !forms().get(form).is_some_and(|drawn| drawn.followed()) {
             return Err(refusal_of(&problem(
                 UNKNOWN_FORM,
                 unwatchable_form_why(),

@@ -10,7 +10,7 @@ rust-version.workspace = true
 publish = ["freesynergy"]
 
 [dependencies]
-fs-tasks-core = { path = "../fs-tasks-core", version = "0.4.0", registry = "freesynergy" }
+fs-tasks-core = { path = "../fs-tasks-core", version = "0.6.0", registry = "freesynergy" }
 # The people: the ONE sample of the person directory (names, references, addresses), the same fs-interfaces source and fs-types as the module.
 fs-person-directory = { version = "0.5", registry = "freesynergy" }
 fs-types = { version = "0.1", registry = "freesynergy" }

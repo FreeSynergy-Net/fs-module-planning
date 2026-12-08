@@ -4,6 +4,11 @@ Version = tag.
 
 ## Unreleased
 
+## 0.6.0
+
+`contract_version` 0.1.3: tells a planning with `bars-in-time` and the `assignee` parameter apart. The forms are entries of the shared `FormTable` (`fs-kernel-service-kit`); what is served does not change. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: `contract_version` 0.1.3 unterscheidet ein planning mit `bars-in-time` und dem Parameter `assignee`. Die Formen stehen in der gemeinsamen Tabelle `FormTable`; was geliefert wird, bleibt gleich. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 New form `bars-in-time@1.1.0` from `due`, read only, so a calendar can show task due dates (scope: a board, empty = every board; a task without `due` is not a record). A due time without a zone is shown in the zone of this computer. Breaking for a caller of `build_over`: it takes the viewer's zone. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: Neue Form `bars-in-time@1.1.0` aus `due`, nur zum Lesen, damit ein Kalender Fälligkeiten zeigen kann (Aufgaben ohne `due` fehlen). Eine Fälligkeit ohne Zeitzone erscheint in der Zeitzone dieses Rechners. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 

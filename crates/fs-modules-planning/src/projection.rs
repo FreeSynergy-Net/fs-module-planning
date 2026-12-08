@@ -1,16 +1,17 @@
 //! The forms this module draws, each as one object: which keys it answers to, its records and what may be done there.
 //!
-//! Pattern: Strategy + Registry - [`DRAWN`] is the one list; a new form is a new object in it, `page_data` and `follows` do not change.
+//! Pattern: Strategy + Registry - [`forms`] gives the kit's `FormTable`; a new form is a new object and its entry, `page_data` and
+//! `follows` do not change.
 
 use async_trait::async_trait;
-use fs_interfaces::forms::parse_key;
+use fs_kernel_service_kit::forms::{FormKey, FormTable};
 use fs_tasks_core::{Boards as _, TaskItems as _};
 
 use crate::bars::Bars;
 use crate::board_cmds::{BOARD_RECORD_COMMANDS, BOARD_SET_COMMANDS};
 use crate::board_rows::BOARDS;
 use crate::errors::rpc_error;
-use crate::forms::{FORM_BARS, FORM_CARDS, FORM_NAME, FORM_ROWS, Reading};
+use crate::forms::{FORM_BARS, FORM_CARDS, FORM_ROWS, Reading};
 use crate::lanes::LANES;
 use crate::list::Row;
 use crate::write::{RECORD_COMMANDS, SET_COMMANDS, may};
@@ -25,9 +26,6 @@ pub(crate) struct Offer {
 /// Pattern: Strategy - one form over the tasks and boards of the store.
 #[async_trait(?Send)]
 pub(crate) trait Projection: Sync {
-    /// Whether `key` (`name@x.y` or `name@x.y.z`, the patch does not count) names this form.
-    fn serves(&self, key: &str) -> bool;
-
     /// The total and the records of `scope` from `skip`, at most `limit`.
     async fn records(
         &self,
@@ -48,17 +46,24 @@ pub(crate) trait Projection: Sync {
     }
 }
 
-/// Every form of the module.
-pub(crate) const DRAWN: [&dyn Projection; 3] = [&Cards, &Rows, &Bars];
-
-/// The object that draws `key`, if the module does.
-pub(crate) fn drawing(key: &str) -> Option<&'static dyn Projection> {
-    DRAWN.into_iter().find(|p| p.serves(key))
-}
-
-/// Whether `key` is `name`, major 1, with one of `minors`.
-pub(crate) fn is_key(key: &str, name: &str, minors: &[u64]) -> bool {
-    parse_key(key).is_some_and(|(n, v)| n == name && v.major == 1 && minors.contains(&v.minor))
+/// Every form of the module and the object that draws it.
+/// Built for each call: the library keeps no static (`tests/core_takes_nothing.rs`).
+pub(crate) fn forms() -> FormTable<&'static dyn Projection> {
+    let entries: [(&str, &'static dyn Projection); 7] = [
+        ("cards-in-columns@1.0", &Cards),
+        ("cards-in-columns@1.1", &Cards),
+        ("cards-in-columns@1.2", &Cards),
+        ("cards-in-columns@1.3", &Cards),
+        ("cards-in-columns@1.4", &Cards),
+        ("rows@1.0", &Rows),
+        ("bars-in-time@1.1", &Bars),
+    ];
+    let mut table = FormTable::new();
+    for (form, drawn) in entries {
+        let key = FormKey::parse(form).expect("the fixed forms are `name@x.y`");
+        table.register(key, drawn).expect("each form stands once");
+    }
+    table
 }
 
 /// The text of the problem for a form `page` does not serve.
@@ -95,10 +100,6 @@ struct Cards;
 
 #[async_trait(?Send)]
 impl Projection for Cards {
-    fn serves(&self, key: &str) -> bool {
-        is_key(key, FORM_NAME, &[0, 1, 2, 3, 4])
-    }
-
     async fn records(
         &self,
         reading: &Reading,
@@ -128,10 +129,6 @@ struct Rows;
 
 #[async_trait(?Send)]
 impl Projection for Rows {
-    fn serves(&self, key: &str) -> bool {
-        is_key(key, "rows", &[0])
-    }
-
     async fn records(
         &self,
         reading: &Reading,

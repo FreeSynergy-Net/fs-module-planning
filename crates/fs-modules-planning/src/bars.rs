@@ -10,7 +10,7 @@ use crate::cards::shared;
 use crate::errors::rpc_error;
 use crate::forms::Reading;
 use crate::list::Row;
-use crate::projection::{Projection, is_key};
+use crate::projection::Projection;
 
 /// The values of a task a bar takes over: state, progress and colour.
 const OF_THE_TASK: [&str; 3] = ["progress", "percentComplete", "color"];
@@ -20,10 +20,6 @@ pub(crate) struct Bars;
 
 #[async_trait(?Send)]
 impl Projection for Bars {
-    fn serves(&self, key: &str) -> bool {
-        is_key(key, "bars-in-time", &[1])
-    }
-
     async fn records(
         &self,
         reading: &Reading,

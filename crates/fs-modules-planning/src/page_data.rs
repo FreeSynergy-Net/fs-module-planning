@@ -5,7 +5,7 @@
 
 use crate::forms::{Reading, UNKNOWN_FORM, limit_of};
 use crate::list::Row;
-use crate::projection::{Offer, drawing, unknown_form_why};
+use crate::projection::{Offer, forms, unknown_form_why};
 use crate::write::problem;
 
 /// One page: the rows from `skip`, the total, the end of the window and what the provider supports (for a record, and for the set).
@@ -27,7 +27,8 @@ impl Reading {
         skip: usize,
         limit: u32,
     ) -> capnp::Result<PageData> {
-        let Some(drawn) = drawing(form) else {
+        let table = forms();
+        let Some(drawn) = table.get(form) else {
             return Err(problem(UNKNOWN_FORM, unknown_form_why(), 404).into_error());
         };
         let limit = limit_of(limit);
