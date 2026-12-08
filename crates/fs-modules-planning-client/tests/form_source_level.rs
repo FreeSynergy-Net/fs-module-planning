@@ -28,7 +28,7 @@ fn every_at_least_is_a_plain_x_y_z() {
         .iter()
         .find(|r| r["module"] == "person")
         .expect("planning requires the module person");
-    assert_eq!(person["at_least"], "0.0.3");
+    assert_eq!(person["at_least"], "0.4.0");
     for row in rows {
         let Some(v) = row.get("at_least") else {
             continue;

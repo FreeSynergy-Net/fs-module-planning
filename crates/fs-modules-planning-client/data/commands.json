@@ -1,11 +1,11 @@
 {
   "module": "planning",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "contract": "planning",
   "contract_version": "0.1.1",
   "scope": "own-contract",
   "form_source_level": 2,
-  "requires": [ { "module": "person", "required": true, "at_least": "0.0.3" } ],
+  "requires": [ { "module": "person", "required": true, "at_least": "0.4.0" } ],
   "commands": [
     {
       "capability": "card.move", "call": "Boards.moveCard", "label": "planning.cmd.card-move", "access": "write",
