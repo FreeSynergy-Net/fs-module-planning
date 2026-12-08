@@ -25,22 +25,32 @@ use fixture::{FORM, World, world};
 use fs_interfaces::Capabilities;
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::{
-    Actor, Applied, Ask, Blob, Caller, ChangeFeed, ChangePage, ChangesQuery, Context, FeedBreak,
-    Follow, HiddenReason, Invocation, ModuleCore, Page, PageQuery, Refusal, RightsRules, StepRef,
-    Verdict,
+    Actor, Applied, Ask, Blob, Caller, ChangeFeed, ChangePage, ChangesQuery, Context, Declaration,
+    FeedBreak, Follow, HiddenReason, Invocation, ModuleCore, ModuleRead, Page, PageQuery, Refusal,
+    RightsRules, StepRef, Verdict,
 };
+use fs_interfaces::object::{Command, Stamped};
 pub(crate) use fs_interfaces::owner::fake::person;
 use fs_module::conformance::run_conformance;
 use fs_modules_planning::{PlanningCore, PlanningRules};
 use fs_rpc::{Caller as Peer, Guarded, PerConnection, Ports};
+use fs_types::Utc;
 use tokio::task::LocalSet;
 
 pub(crate) const OWNER: &str = "urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01";
 
 /// The skips that are right by design (the same reasons as `tests/conformance.rs`): "11 forbidden" (no rights per person: nothing is
 /// locked in planning), "L2-9 gone" (the contract has no redaction), "20 blob" (planning has no image field), "9 board." (rule 9 asks the
-/// FIRST form only; the commands of a board are offered at the board list `rows@1.0.0` scope `boards`, their arguments are held strict by `tests/strict.rs`).
-const ALLOWED_SKIPS: [&str; 4] = ["11 forbidden", "L2-9 gone", "20 blob", "9 board."];
+/// FIRST form only; the commands of a board are offered at the board list `rows@1.0.0` scope `boards`, their arguments are held strict by `tests/strict.rs`), "W1-W10", "TC1-TC6", "23" (no filter, tree or kinds declared).
+const ALLOWED_SKIPS: [&str; 7] = [
+    "11 forbidden",
+    "L2-9 gone",
+    "20 blob",
+    "9 board.",
+    "W1-W10",
+    "TC1-TC6",
+    "23 function sets",
+];
 
 fn ports() -> Ports {
     Ports::new(|_: &Peer| Actor::Person, |_: &Peer| Some(person(OWNER)))
@@ -69,7 +79,10 @@ struct Counting {
     applied: Rc<Cell<u32>>,
 }
 
-impl ModuleCore for Counting {
+impl ModuleRead for Counting {
+    fn declared(&self) -> &Declaration {
+        self.inner.declared()
+    }
     fn level(&self) -> u32 {
         self.inner.level()
     }
@@ -87,13 +100,6 @@ impl ModuleCore for Counting {
     }
     async fn blob(&self, cx: &Context, r: &str, f: &str) -> Result<Blob, Refusal> {
         self.inner.blob(cx, r, f).await
-    }
-    async fn apply(&self, cx: &Context, c: Invocation) -> Result<Applied, Refusal> {
-        self.applied.set(self.applied.get() + 1);
-        self.inner.apply(cx, c).await
-    }
-    async fn revert(&self, cx: &Context, c: &str, s: StepRef) -> Result<Applied, Refusal> {
-        self.inner.revert(cx, c, s).await
     }
     async fn changes(&self, cx: &Context, q: ChangesQuery) -> Result<ChangePage, Refusal> {
         self.inner.changes(cx, q).await
@@ -114,6 +120,16 @@ impl ModuleCore for Counting {
     }
     fn follows(&self, cx: &Context, form: &str, scope: &str) -> Result<Follow, Refusal> {
         self.inner.follows(cx, form, scope)
+    }
+}
+
+impl ModuleCore for Counting {
+    async fn apply(&self, sent: &Stamped) -> Result<Applied, Refusal> {
+        self.applied.set(self.applied.get() + 1);
+        self.inner.apply(sent).await
+    }
+    async fn revert(&self, cx: &Context, c: &str, s: StepRef, at: Utc) -> Result<Applied, Refusal> {
+        self.inner.revert(cx, c, s, at).await
     }
 }
 
@@ -225,4 +241,11 @@ fn inv(command: &str, record: &str, args: &[(&str, &str)]) -> Invocation {
         .map(|(p, t)| fs_interfaces::module::Value::new(p, t))
         .collect();
     i
+}
+
+/// What the wrapper would hand the module for `what`, sent by `who`.
+fn stamped(who: &Context, what: Invocation) -> Stamped {
+    let mut command = Command::new("Task", "Update", &what.command);
+    command.what = what;
+    command.stamped_by_connection(who.clone(), Utc::from_millis(0))
 }

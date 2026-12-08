@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use fs_interfaces::tasks_capnp::{board, board_column, board_layout, boards, placement};
-use fs_rpc::{run_to_end, write_envelope};
+use fs_rpc::write_envelope;
 
 use fs_tasks_core::model::{Board, Column, Layout};
 use fs_tasks_core::{BoardEntry, Boards, Revision};
@@ -114,7 +114,11 @@ impl boards::Server for BoardsImpl {
         let name = p.get_name()?.to_string()?;
         let label = p.get_label()?.to_string()?;
         let label = (!label.is_empty()).then_some(label);
-        let entry = run_to_end(async move { repo.board_create(&name, label.as_deref()).await })
+        let entry = self
+            .door
+            .backing
+            .underway
+            .run_to_end(async move { repo.board_create(&name, label.as_deref()).await })
             .await?
             .map_err(rpc_error)?;
         write_board(results.get().init_board(), &entry)
@@ -164,22 +168,26 @@ impl boards::Server for BoardsImpl {
             .map(read_column)
             .collect::<capnp::Result<_>>()?;
         let order = read_order(p.get_order()?)?;
-        let entry = run_to_end(async move {
-            // The name and the label stay as stored; only columns and places are replaced here.
-            let Some(current) = repo.board_get(id).await? else {
-                return Err(fs_tasks_core::Error::Rejected("no such board".into()));
-            };
-            let mut board = Board {
-                columns,
-                ..current.board
-            };
-            board
-                .set_order(&order)
-                .map_err(fs_tasks_core::Error::Rejected)?;
-            repo.board_edit(id, revision, board).await
-        })
-        .await?
-        .map_err(rpc_error)?;
+        let entry = self
+            .door
+            .backing
+            .underway
+            .run_to_end(async move {
+                // The name and the label stay as stored; only columns and places are replaced here.
+                let Some(current) = repo.board_get(id).await? else {
+                    return Err(fs_tasks_core::Error::Rejected("no such board".into()));
+                };
+                let mut board = Board {
+                    columns,
+                    ..current.board
+                };
+                board
+                    .set_order(&order)
+                    .map_err(fs_tasks_core::Error::Rejected)?;
+                repo.board_edit(id, revision, board).await
+            })
+            .await?
+            .map_err(rpc_error)?;
         write_board(results.get().init_board(), &entry)
     }
 
@@ -194,7 +202,11 @@ impl boards::Server for BoardsImpl {
         let uid = p.get_uid()?.to_string()?;
         let column = p.get_column()?.to_string()?;
         let index = usize::try_from(p.get_index()).ok();
-        let entry = run_to_end(async move { repo.board_move_card(id, &uid, &column, index).await })
+        let entry = self
+            .door
+            .backing
+            .underway
+            .run_to_end(async move { repo.board_move_card(id, &uid, &column, index).await })
             .await?
             .map_err(rpc_error)?;
         write_board(results.get().init_board(), &entry)

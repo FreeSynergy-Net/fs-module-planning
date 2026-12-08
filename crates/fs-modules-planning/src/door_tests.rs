@@ -29,7 +29,7 @@ async fn a_call_that_names_no_command_gets_no_store() {
     ));
     let seat = ports.seat(&Caller::new("owner", None), None).map(Rc::new);
     let door = Door {
-        core: Rc::new(PlanningCore::new(Arc::new(repo))),
+        backing: PlanningCore::new(Arc::new(repo)).backing.clone(),
         ports,
         seat,
     };

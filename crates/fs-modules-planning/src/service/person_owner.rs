@@ -14,7 +14,7 @@ use fs_person_service::PersonServiceOwner;
 /// The owner source of the program that runs as `running` (an absolute path): the service of the module person on its usual
 /// socket, started from the program file next to `running` or in `/usr/bin` (never found on `PATH`).
 #[must_use]
-pub fn person_owner(running: &Path) -> Box<dyn LocalOwner> {
+pub(crate) fn person_owner(running: &Path) -> Box<dyn LocalOwner> {
     match PersonServiceOwner::standard(running) {
         Some(owner) => Box::new(owner),
         None => Box::new(NoPlace),

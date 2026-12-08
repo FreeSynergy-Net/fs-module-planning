@@ -2,7 +2,7 @@
 //!
 //! Pattern: Command (one function over the core) + Optimistic Lock (the task is written with the revision it was read with).
 
-use fs_rpc::run_to_end;
+use fs_rpc::Underway;
 use fs_tasks_core::{Revision, TaskItems, TaskRepo};
 
 use crate::args::{Pairs, check_uid, text_args};
@@ -18,6 +18,7 @@ pub const EDIT_ARGS: [&str; 4] = ["title", "description", "due", "priority"];
 /// task (a local date-time, a whole number 0 to 9), a wrong value is `rejected` and nothing is written. The card stays where it is.
 /// No compare-and-set on the `rev` yet: an `expect` is refused (never silently dropped).
 pub(crate) async fn edit_task(
+    underway: &Underway,
     repo: &TaskRepo,
     uid: &str,
     args: &Pairs,
@@ -60,7 +61,8 @@ pub(crate) async fn edit_task(
     }
     // written with the revision that was read: a change by someone else in between is a conflict (409), never a lost update
     let (repo, id, read) = (repo.clone(), entry.id, Revision::of(&entry));
-    run_to_end(async move { repo.edit_checked(id, read, task).await })
+    underway
+        .run_to_end(async move { repo.edit_checked(id, read, task).await })
         .await
         .map_err(|e| boxed(INTERNAL, e.to_string(), 500))?
         .map_err(to_problem)?;

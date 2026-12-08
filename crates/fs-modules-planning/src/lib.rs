@@ -5,6 +5,10 @@
 //! stays behind the `TaskItems` and `Boards` traits of the core: nothing here knows which store holds the tasks. The command
 //! catalog (command id to contract call) is the data file `catalog/commands.json` of this repository, read by the client.
 //!
+//! The library takes NOTHING from its process: the composition root (the binary of this crate, or a program that links the module
+//! in through [`PlanningMaker`]) hands it one start value, and [`build`] makes the module of it. Asking the module `person` for the
+//! owner is the work of the binary (`service/`, feature `service`).
+//!
 //! Interface status: draft (ADR 0045). Windows: the transport is fs-rpc's named pipe; the tests are written to run there too.
 //!
 //! Pattern: Facade — this file only declares modules and re-exports.
@@ -15,15 +19,18 @@
 #![allow(clippy::missing_errors_doc, clippy::unused_async_trait_impl)]
 
 mod args;
+mod backing;
 mod board_cmds;
 mod board_rows;
 mod boards;
+mod build;
 mod cards;
 mod catalog_file;
 mod changes;
 mod commands;
 mod core;
 mod core_conv;
+mod declared;
 mod describe;
 mod door;
 #[cfg(test)]
@@ -36,8 +43,8 @@ mod forms;
 mod items;
 mod lanes;
 mod list;
+mod maker;
 mod page_data;
-mod person_owner;
 mod place;
 #[cfg(test)]
 mod place_tests;
@@ -49,22 +56,23 @@ mod sample_tests;
 mod scope;
 #[cfg(test)]
 mod scope_tests;
-mod serve;
-mod wait_owner;
 mod wire;
 mod write;
 #[cfg(test)]
 mod write_tests;
 
 pub use board_cmds::{BOARD_CREATE_ARGS, BOARD_RENAME_ARGS};
+pub use build::{build, build_over, open};
 pub use catalog_file::{read_type_catalog, type_catalog_bytes, type_registry};
 pub use core::PlanningCore;
 pub use describe::{PROGRESS, TASK, TaskType};
 pub use edit::EDIT_ARGS;
 pub use forms::{FORM_CARDS, FORM_NAME, FORM_ROWS, LEVEL, PROVIDER};
-pub use person_owner::person_owner;
+pub use maker::PlanningMaker;
 pub use root::{CAPABILITIES, CONTRACT_VERSION, Planning, actor_of};
 pub use rules::PlanningRules;
-pub use serve::{PROGRAM, serve_command, serve_waiting, serve_with};
-pub use wait_owner::{OWNER_RETRY_EVERY, OWNER_RETRY_FOR, wait_for_owner};
+pub use sample::{READ_ONLY, SAMPLE_PROGRAM, sample_repo, socket_program};
 pub use write::{CREATE_ARGS, MOVE_ARGS};
+
+/// The name of the module for the socket (`$XDG_RUNTIME_DIR/freesynergy/planning.sock`) and the data folder: the one constant of the client.
+pub const PROGRAM: &str = fs_modules_planning_client::SOCKET_PROGRAM;

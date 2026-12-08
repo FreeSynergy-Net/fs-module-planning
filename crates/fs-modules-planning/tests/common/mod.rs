@@ -51,9 +51,11 @@ pub async fn serve_for(
     tokio::task::spawn_local(async move {
         let _ = fs_rpc::serve_callers(
             bound,
-            Planning::new(
+            Planning::with_ports(
                 service,
-                move |_: &fs_rpc::Caller| known.then(|| person.clone()),
+                fs_rpc::Ports::new(fs_rpc::OsUserIsPerson, move |_: &fs_rpc::Caller| {
+                    known.then(|| person.clone())
+                }),
                 |_| {},
             ),
             async {

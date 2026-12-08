@@ -48,7 +48,7 @@ impl RightsRules for PlanningRules {
         if is_known(command) && !self.caps.is_supported(command) {
             return Verdict::deny("not-possible");
         }
-        if command == "board.delete" && self.owner.as_ref().is_some_and(|o| *o != ask.who.person) {
+        if command == "board.delete" && self.owner.as_ref().is_some_and(|o| o != ask.who.person()) {
             return Verdict::deny("not-owner");
         }
         Verdict::Allow

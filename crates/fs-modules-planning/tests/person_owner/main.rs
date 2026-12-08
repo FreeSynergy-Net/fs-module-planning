@@ -11,9 +11,7 @@ use std::time::{Duration, Instant};
 
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::tasks_capnp::tasks;
-use fs_modules_planning::serve_with;
-use fs_person_service::{COMMAND_CREATE, PersonServiceOwner};
-use fs_rpc::{RestartTimes, SingleTimes};
+use fs_person_service::COMMAND_CREATE;
 
 use home::{Home, local};
 
@@ -60,44 +58,4 @@ fn the_program_starts_and_serves_with_the_me_the_person_service_made_at_its_star
     assert!(again.record.starts_with("urn:uuid:"), "{}", again.record);
     let _ = child.kill();
     let _ = child.wait();
-}
-
-fn short() -> SingleTimes {
-    let ms = Duration::from_millis;
-    SingleTimes {
-        handshake: RestartTimes {
-            call: ms(300),
-            stop: ms(500),
-            start: ms(800),
-        },
-        overall: Duration::from_secs(4),
-        ..SingleTimes::default()
-    }
-}
-
-/// P-owner 3: a module person that cannot be reached (no program to start) is `owner-unreachable` with the socket as the reason,
-/// and nothing is bound or opened.
-#[test]
-fn an_unreachable_module_person_stops_the_service_with_its_reason() {
-    let dir = tempfile::Builder::new().prefix("po").tempdir().unwrap();
-    let person_socket = dir.path().join("p.sock");
-    let owner =
-        PersonServiceOwner::new(&person_socket, dir.path().join("none")).with_times(short());
-    let args = [
-        "serve".into(),
-        "--socket".into(),
-        dir.path().join("planning.sock").into(),
-        "--data".into(),
-        dir.path().join("data").into(),
-    ];
-    let mut stderr = Vec::new();
-    assert_eq!(serve_with(args, &owner, &mut stderr), 1);
-    let text = String::from_utf8(stderr).unwrap();
-    assert!(text.contains("owner-unreachable"), "{text}");
-    assert!(
-        text.contains("p.sock"),
-        "the reason names the socket: {text}"
-    );
-    assert!(!dir.path().join("planning.sock").exists());
-    assert!(!dir.path().join("data").exists());
 }

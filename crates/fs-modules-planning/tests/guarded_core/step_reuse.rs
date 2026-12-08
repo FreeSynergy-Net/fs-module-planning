@@ -22,8 +22,13 @@ async fn board_create_twice_with_one_key_and_another_name_is_step_reused() {
             let w = empty(1024).await;
             let core = PlanningCore::new(w.repo.clone());
             let make = |name| with_step(inv("board.create", "", &[("name", name)]), "r", "1");
-            core.apply(&cx(), make("first")).await.unwrap();
-            let refused = core.apply(&cx(), make("second")).await.unwrap_err();
+            core.apply(&super::stamped(&cx(), make("first")))
+                .await
+                .unwrap();
+            let refused = core
+                .apply(&super::stamped(&cx(), make("second")))
+                .await
+                .unwrap_err();
             assert_eq!(
                 (refused.kind.as_str(), refused.status),
                 ("step-reused", 422),
@@ -43,10 +48,10 @@ async fn task_create_with_the_key_of_a_board_create_is_step_reused_and_leaves_no
             let w = empty(1024).await;
             let core = PlanningCore::new(w.repo.clone());
             let made = core
-                .apply(
+                .apply(&super::stamped(
                     &cx(),
                     with_step(inv("board.create", "", &[("name", "work")]), "r", "1"),
-                )
+                ))
                 .await
                 .unwrap();
             assert_ne!(made.record, "");
@@ -55,7 +60,7 @@ async fn task_create_with_the_key_of_a_board_create_is_step_reused_and_leaves_no
                 "r",
                 "1",
             );
-            let refused = core.apply(&cx(), card).await.unwrap_err();
+            let refused = core.apply(&super::stamped(&cx(), card)).await.unwrap_err();
             assert_eq!(
                 (refused.kind.as_str(), refused.status),
                 ("step-reused", 422),
@@ -73,8 +78,8 @@ async fn a_true_repetition_of_board_create_answers_with_the_first_record() {
             let w = empty(1024).await;
             let core = PlanningCore::new(w.repo.clone());
             let ask = || with_step(inv("board.create", "", &[("name", "work")]), "r", "1");
-            let first = core.apply(&cx(), ask()).await.unwrap();
-            let again = core.apply(&cx(), ask()).await.unwrap();
+            let first = core.apply(&super::stamped(&cx(), ask())).await.unwrap();
+            let again = core.apply(&super::stamped(&cx(), ask())).await.unwrap();
             assert_eq!(first.record, again.record, "the record of the first run");
             let boards = w.repo.boards().await.unwrap();
             assert_eq!(boards.len(), 1);
@@ -97,8 +102,8 @@ async fn a_true_repetition_of_task_create_answers_with_the_first_record() {
                     "2",
                 )
             };
-            let first = core.apply(&cx(), ask()).await.unwrap();
-            let again = core.apply(&cx(), ask()).await.unwrap();
+            let first = core.apply(&super::stamped(&cx(), ask())).await.unwrap();
+            let again = core.apply(&super::stamped(&cx(), ask())).await.unwrap();
             assert_eq!(first.record, again.record, "the uid of the first card");
             let cards = w.repo.list().await.unwrap();
             assert_eq!(cards.len(), 1, "one card, not two");
@@ -142,8 +147,8 @@ async fn a_true_repetition_of_task_edit_tells_nobody_twice() {
             let count = std::sync::Arc::new(Count::default());
             let _subscription = w.repo.subscribe(count.clone());
             let ask = || with_step(inv("task.edit", uid, &[("title", "Edited")]), "r", "3");
-            core.apply(&cx(), ask()).await.unwrap();
-            let again = core.apply(&cx(), ask()).await.unwrap();
+            core.apply(&super::stamped(&cx(), ask())).await.unwrap();
+            let again = core.apply(&super::stamped(&cx(), ask())).await.unwrap();
             assert_eq!(again.record, *uid);
             let told = count.0.lock().unwrap().clone();
             let updated = told

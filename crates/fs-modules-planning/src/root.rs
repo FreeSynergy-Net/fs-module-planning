@@ -10,12 +10,10 @@ use std::sync::Arc;
 
 use capnp_rpc::new_client;
 use fs_interfaces::tasks_capnp::tasks;
-use fs_rpc::{
-    Caller, CallerError, Guarded, OsUserIsPerson, PerConnection, PersonOfConnection, Ports, Run,
-    with_form_source,
-};
+use fs_rpc::{Caller, CallerError, Guarded, PerConnection, Ports, Run, with_form_source};
 use fs_tasks_core::TaskRepo;
 
+use crate::backing::Backing;
 use crate::boards::BoardsImpl;
 use crate::core::PlanningCore;
 use crate::door::Door;
@@ -100,29 +98,19 @@ impl tasks::Server for Root {
 /// The service: one store, one capability per connection. `FormSource` is the one `Guarded<PlanningCore>` of the service, `Tasks` the roots.
 pub struct Planning {
     guarded: Guarded<PlanningCore>,
+    backing: Rc<Backing>,
     refused: Rc<dyn Fn(&CallerError)>,
     /// What lives as long as the service (the heartbeat); dropped with it.
     keep: Vec<Box<dyn std::any::Any>>,
 }
 
 impl Planning {
-    /// Serve `repo`; `person` says whom a connection acts for (a connection it does not know gets nothing: 403), `refused` is told when
-    /// the system did not say who is on a connection (that connection is dropped). Who is a person and who a bot: the OS user of the service.
+    /// Serve `repo` with the ports the composition root wired: who is a person, whom a connection acts for (a connection they do not
+    /// know gets nothing: 403), the permits of run profiles, the conditions. `refused` is told when the system did not say who is on a
+    /// connection (that connection is dropped).
     ///
     /// # Panics
-    /// Outside a `LocalSet`: `Guarded::new` starts the pump of the change feed as a local task. Build the service inside the program's `LocalSet`.
-    pub fn new(
-        repo: Arc<TaskRepo>,
-        person: impl PersonOfConnection + 'static,
-        refused: impl Fn(&CallerError) + 'static,
-    ) -> Self {
-        Self::with_ports(repo, Ports::new(OsUserIsPerson, person), refused)
-    }
-
-    /// Like [`new`](Self::new) with the ports the host wired itself: who is a person, the permits of run profiles, the conditions.
-    ///
-    /// # Panics
-    /// As [`new`](Self::new): outside a `LocalSet`.
+    /// Outside a `LocalSet`: `Guarded::new` starts the pump of the change feed as a local task. Build the service inside it.
     pub fn with_ports(
         repo: Arc<TaskRepo>,
         ports: Ports,
@@ -134,17 +122,25 @@ impl Planning {
     /// Like [`with_ports`](Self::with_ports) over a module the host built itself (`PlanningCore::with_rules`): both doors ask its rules.
     ///
     /// # Panics
-    /// As [`new`](Self::new): outside a `LocalSet`.
+    /// As [`with_ports`](Self::with_ports): outside a `LocalSet`.
     pub fn with_core(
         core: PlanningCore,
         ports: Ports,
         refused: impl Fn(&CallerError) + 'static,
     ) -> Self {
         Self {
+            backing: core.backing.clone(),
             guarded: Guarded::new(core, ports),
             refused: Rc::new(refused),
             keep: Vec::new(),
         }
+    }
+
+    /// Tell `refused` when the system did not say who is on a connection.
+    #[must_use]
+    pub fn reporting(mut self, refused: impl Fn(&CallerError) + 'static) -> Self {
+        self.refused = Rc::new(refused);
+        self
     }
 
     /// The ports of both doors (a host starts a run with them).
@@ -164,7 +160,7 @@ impl Planning {
         let seat = self.guarded.ports().seat(caller, run).map(Rc::new);
         let form = self.guarded.connect_seat(seat.clone());
         let door = Rc::new(Door {
-            core: self.guarded.core().clone(),
+            backing: self.backing.clone(),
             ports: self.guarded.ports().clone(),
             seat,
         });

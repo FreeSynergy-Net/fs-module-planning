@@ -12,7 +12,7 @@
 
 use fs_interfaces::Capabilities;
 use fs_objects::{Activity, Outcome};
-use fs_rpc::{Problem, run_to_end};
+use fs_rpc::{Problem, Underway};
 use fs_tasks_core::{BoardEntry, Boards, Error, TaskEntry, TaskItems, TaskRepo};
 
 use crate::args::{Pairs, check_uid, take, take_neighbour, text_args};
@@ -157,6 +157,7 @@ pub(crate) async fn task_of(repo: &TaskRepo, uid: &str) -> Result<TaskEntry, Fai
 
 /// `card.move`: the card `uid` into `column` of the board `board`, right after the card `after` and right before the card `before` (record ids; none = the end).
 pub(crate) async fn move_card(
+    underway: &Underway,
     repo: &TaskRepo,
     uid: String,
     args: &Pairs,
@@ -173,13 +174,14 @@ pub(crate) async fn move_card(
     let id = board_named(&boards, &board)?.id;
     task_of(repo, &uid).await?;
     let (repo, moved) = (repo.clone(), uid.clone());
-    let outcome = run_to_end(async move {
-        let near = (after.as_deref(), before.as_deref());
-        place(&repo, id, &moved, &column, near, expect).await
-    })
-    .await
-    .map_err(|e| boxed(INTERNAL, e.to_string(), 500))?
-    .map_err(to_problem)?;
+    let outcome = underway
+        .run_to_end(async move {
+            let near = (after.as_deref(), before.as_deref());
+            place(&repo, id, &moved, &column, near, expect).await
+        })
+        .await
+        .map_err(|e| boxed(INTERNAL, e.to_string(), 500))?
+        .map_err(to_problem)?;
     Ran::of(outcome, uid, "card-moved")
 }
 
@@ -187,6 +189,7 @@ pub(crate) async fn move_card(
 /// anything is written; if the placing still fails (a conflict, a column or board that vanished in between), the new task is deleted
 /// again (`create_placed`). A refused command leaves nothing behind, so a retry never makes the task twice.
 pub(crate) async fn create_task(
+    underway: &Underway,
     repo: &TaskRepo,
     record: &str,
     args: &Pairs,
@@ -247,18 +250,20 @@ pub(crate) async fn create_task(
         return Err(boxed(BAD_ARGS, why, 400));
     };
     let (id, repo) = (entry.id, repo.clone());
-    let (uid, outcome) = run_to_end(async move {
-        let near = (after.as_deref(), before.as_deref());
-        Box::pin(create_placed(&repo, id, title, &column, near)).await
-    })
-    .await
-    .map_err(|e| boxed(INTERNAL, e.to_string(), 500))?
-    .map_err(to_problem)?;
+    let (uid, outcome) = underway
+        .run_to_end(async move {
+            let near = (after.as_deref(), before.as_deref());
+            Box::pin(create_placed(&repo, id, title, &column, near)).await
+        })
+        .await
+        .map_err(|e| boxed(INTERNAL, e.to_string(), 500))?
+        .map_err(to_problem)?;
     Ran::of(outcome, uid, "task-created")
 }
 
 /// `task.delete`: the task `uid` and nothing else; it takes no argument.
 pub(crate) async fn delete_task(
+    underway: &Underway,
     repo: &TaskRepo,
     uid: &str,
     args: &Pairs,
@@ -267,7 +272,8 @@ pub(crate) async fn delete_task(
     text_args(args, &[])?;
     let id = task_of(repo, uid).await?.id;
     let repo = repo.clone();
-    let outcome = run_to_end(async move { repo.delete_checked(id, expect).await })
+    let outcome = underway
+        .run_to_end(async move { repo.delete_checked(id, expect).await })
         .await
         .map_err(|e| boxed(INTERNAL, e.to_string(), 500))?
         .map_err(to_problem)?;

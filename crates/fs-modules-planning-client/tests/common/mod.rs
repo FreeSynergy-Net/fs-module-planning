@@ -52,9 +52,12 @@ pub async fn start() -> Service {
     tokio::task::spawn_local(async move {
         let _ = fs_rpc::serve_callers(
             bound,
-            Planning::new(
+            Planning::with_ports(
                 repo,
-                fs_rpc::FixedPerson(fs_objects::testing::owner()),
+                fs_rpc::Ports::new(
+                    fs_rpc::OsUserIsPerson,
+                    fs_rpc::FixedPerson(fs_objects::testing::owner()),
+                ),
                 |_| {},
             ),
             async {

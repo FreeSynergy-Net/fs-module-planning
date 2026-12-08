@@ -15,11 +15,13 @@ name = "fs_modules_planning"
 [[bin]]
 name = "fs-modules-planning"
 path = "src/main.rs"
+required-features = ["service"]
 
 # The same program with a fixed owner (`FixedOwner`) for the tests that run it as a process; never part of a build without the feature.
 [[bin]]
 name = "fs-modules-planning-fixed-owner"
 path = "src/bin_fixed_owner.rs"
+test = false
 required-features = ["fake-owner"]
 
 [[test]]
@@ -27,6 +29,9 @@ name = "process"
 required-features = ["fake-owner"]
 
 [features]
+default = ["service"]
+# The service binary: it asks the module person for the owner. A program that links the module in turns this off.
+service = ["dep:fs-person-service"]
 fake-owner = ["fs-interfaces/fake"]
 
 [dependencies]
@@ -41,7 +46,9 @@ fs-rpc = { version = "0.5", registry = "freesynergy" }
 fs-interfaces = { version = "0.5.4", registry = "freesynergy" }
 fs-objects = { version = "0.1.1", registry = "freesynergy" }
 # The owner is the person "me" of the module person (ADR 0104 E9), asked from its service and never made up. One source per library: it pins the same fs-rpc, fs-interfaces, fs-objects and fs-types.
-fs-person-service = { version = "0.4", registry = "freesynergy", features = ["client"] }
+fs-person-service = { version = "0.4", registry = "freesynergy", features = ["client"], optional = true }
+# The reader of the embedded `data/commands.json` and the `Declaration` the wrapper asks (contract 0.6.0).
+fs-module = { version = "0.5.4", registry = "freesynergy" }
 capnp = "0.27"
 capnp-rpc = "0.27"
 serde_json = "1"
@@ -54,7 +61,5 @@ tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
 # Fixed and missing owners for the tests (`FixedOwner`, `NoOwner`) and a store owner (`testing::owner()`).
 fs-interfaces = { version = "0.5.4", registry = "freesynergy", features = ["fake"] }
 fs-objects = { version = "0.1.1", registry = "freesynergy", features = ["testing"] }
-# The conformance suite of the contract `module_v1` (fixture trait, rules), the same fs-interfaces source as above.
-fs-module = { version = "0.5.4", registry = "freesynergy" }
 tempfile = "3"
 tokio = { version = "1", features = ["rt", "net", "sync", "time", "macros"] }

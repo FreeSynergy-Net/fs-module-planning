@@ -6,7 +6,7 @@
 use std::rc::Rc;
 
 use fs_interfaces::tasks_capnp::items;
-use fs_rpc::{check_answer, run_to_end};
+use fs_rpc::check_answer;
 use fs_tasks_core::TaskItems;
 
 use crate::door::Door;
@@ -27,7 +27,11 @@ impl items::Server for ItemsImpl {
     ) -> Done {
         let items = self.door.pass(&["task.create"]).await?;
         let task = read_task(params.get()?.get_jscalendar()?)?;
-        let entry = run_to_end(async move { items.create(task).await })
+        let entry = self
+            .door
+            .backing
+            .underway
+            .run_to_end(async move { items.create(task).await })
             .await?
             .map_err(rpc_error)?;
         write_task(results.get().init_task(), &entry);
@@ -44,7 +48,11 @@ impl items::Server for ItemsImpl {
         let p = params.get()?;
         let id = read_id(p.get_id()?)?;
         let task = read_task(p.get_jscalendar()?)?;
-        let entry = run_to_end(async move { items.edit(id, task).await })
+        let entry = self
+            .door
+            .backing
+            .underway
+            .run_to_end(async move { items.edit(id, task).await })
             .await?
             .map_err(rpc_error)?;
         write_task(results.get().init_task(), &entry);
@@ -86,7 +94,10 @@ impl items::Server for ItemsImpl {
     ) -> Done {
         let items = self.door.pass(&["task.delete"]).await?;
         let id = read_id(params.get()?.get_id()?)?;
-        run_to_end(async move { items.delete(id).await })
+        self.door
+            .backing
+            .underway
+            .run_to_end(async move { items.delete(id).await })
             .await?
             .map_err(rpc_error)
     }

@@ -115,7 +115,13 @@ fn the_file_keeps_the_duties_of_the_host() {
     assert_eq!(doc["module"], module);
     assert_eq!(doc["contract"], doc["module"]);
     assert_eq!(doc["scope"], "own-contract");
-    // the number of `version` is checked in `catalog_version.rs`: it is the package version
+    // three parts (`semver`, version rule V): `version` is the package (the emitter writes it), `contract_version` the own contract
+    let version = semver::Version::parse(doc["version"].as_str().unwrap()).unwrap();
+    assert_eq!(
+        version,
+        semver::Version::parse(env!("CARGO_PKG_VERSION")).unwrap()
+    );
+    assert_eq!(doc["contract_version"], "0.1.1");
     let word = |s: &str| {
         !s.is_empty()
             && s.bytes()

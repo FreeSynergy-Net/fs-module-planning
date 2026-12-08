@@ -10,7 +10,7 @@ use std::rc::Rc;
 use super::fixture::{FORM, empty, world};
 use super::scope::{card, wait_for};
 use super::{cx, inv};
-use fs_interfaces::module::ModuleCore;
+use fs_interfaces::module::{ModuleCore, ModuleRead};
 use fs_modules_planning::PlanningCore;
 use fs_tasks_core::{Boards, TaskItems};
 use tokio::task::LocalSet;
@@ -31,7 +31,7 @@ async fn a_conflict_names_its_record() {
             w.repo.edit(entry.id, edited).await.unwrap();
             let mut stale = inv("card.move", uid, &[("board", "work"), ("column", "doing")]);
             stale.expect = Some(seen.to_string());
-            let refused = core.apply(&cx, stale).await.unwrap_err();
+            let refused = core.apply(&super::stamped(&cx, stale)).await.unwrap_err();
             let conflict = refused.conflict.expect("a conflict");
             assert!(!conflict.fields.is_empty(), "{conflict:?}");
             for field in &conflict.fields {

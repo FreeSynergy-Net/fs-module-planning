@@ -1,0 +1,6 @@
+{
+  "commands": [
+    { "capability": "column.create", "object": "Board", "activity": "Add" },
+    { "capability": "column.limit", "object": "Board", "activity": "Update" }
+  ]
+}

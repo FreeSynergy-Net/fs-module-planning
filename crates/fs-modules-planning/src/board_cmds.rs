@@ -5,7 +5,7 @@
 //! only: its tasks stay (`Boards::board_delete`), and the host asks first (`access` delete with a `question` in `catalog/commands.json`).
 //! Who may delete is `PlanningRules` (only the owner of the store), not decided here.
 
-use fs_rpc::run_to_end;
+use fs_rpc::Underway;
 use fs_tasks_core::model::Board;
 use fs_tasks_core::{Boards, TaskRepo};
 
@@ -33,6 +33,7 @@ fn done(record: String, text: &'static str) -> Ran {
 /// `board.create`: a board `name` with the standard columns, on the tasks that carry `label` (none: every task). Works on an empty store.
 /// `record` must be empty. The name cannot be empty (the core judges it, `rejected` 422).
 pub(crate) async fn create_board(
+    underway: &Underway,
     repo: &TaskRepo,
     record: &str,
     args: &Pairs,
@@ -48,7 +49,8 @@ pub(crate) async fn create_board(
     let name = take(&mut got, "name")?;
     let label = got.remove("label").filter(|l| !l.trim().is_empty());
     let repo = repo.clone();
-    let entry = run_to_end(async move { repo.board_create(&name, label.as_deref()).await })
+    let entry = underway
+        .run_to_end(async move { repo.board_create(&name, label.as_deref()).await })
         .await
         .map_err(|e| boxed(INTERNAL, e.to_string(), 500))?
         .map_err(to_problem)?;
@@ -58,6 +60,7 @@ pub(crate) async fn create_board(
 /// `board.rename`: the board `record` (id or name) gets the new `name`; columns, label and places stay. Written with the revision that
 /// was read: a change by someone else in between is a conflict (409), never a lost update.
 pub(crate) async fn rename_board(
+    underway: &Underway,
     repo: &TaskRepo,
     record: &str,
     args: &Pairs,
@@ -75,7 +78,8 @@ pub(crate) async fn rename_board(
         name,
         ..entry.board
     };
-    run_to_end(async move { repo.board_edit(id, read, board).await })
+    underway
+        .run_to_end(async move { repo.board_edit(id, read, board).await })
         .await
         .map_err(|e| boxed(INTERNAL, e.to_string(), 500))?
         .map_err(to_problem)?;
@@ -84,6 +88,7 @@ pub(crate) async fn rename_board(
 
 /// `board.delete`: the board `record` (id or name) and nothing else; it takes no argument, the tasks stay.
 pub(crate) async fn delete_board(
+    underway: &Underway,
     repo: &TaskRepo,
     record: &str,
     args: &Pairs,
@@ -93,7 +98,8 @@ pub(crate) async fn delete_board(
     let boards = repo.boards().await.map_err(to_problem)?;
     let id = board_named(&boards, record)?.id;
     let repo = repo.clone();
-    run_to_end(async move { repo.board_delete(id).await })
+    underway
+        .run_to_end(async move { repo.board_delete(id).await })
         .await
         .map_err(|e| boxed(INTERNAL, e.to_string(), 500))?
         .map_err(to_problem)?;

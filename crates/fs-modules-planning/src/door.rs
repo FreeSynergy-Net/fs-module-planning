@@ -10,27 +10,20 @@
 
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::{SystemTime, UNIX_EPOCH};
 
-use fs_interfaces::module::{Ask, ModuleCore, Refusal, Verdict};
-use fs_rpc::{Ports, Problem, Seat};
+use fs_interfaces::module::{Ask, Refusal, RightsRules, Verdict};
+use fs_rpc::{Ports, Problem, READ_COMMAND, Seat};
 use fs_tasks_core::TaskRepo;
-use fs_types::Utc;
 
-use crate::core::PlanningCore;
+use crate::backing::Backing;
 
 const FORBIDDEN: &str = "https://freesynergy.net/problems/forbidden";
 
-/// The seat of one connection, the ports that clear it and the module whose rules are asked.
+/// The seat of one connection, the ports that clear it and what the module stands on (its rules are asked).
 pub(crate) struct Door {
-    pub(crate) core: Rc<PlanningCore>,
+    pub(crate) backing: Rc<Backing>,
     pub(crate) ports: Rc<Ports>,
     pub(crate) seat: Option<Rc<Seat>>,
-}
-
-fn now() -> Utc {
-    let since = SystemTime::now().duration_since(UNIX_EPOCH);
-    Utc::from_millis(since.map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX)))
 }
 
 #[allow(clippy::needless_pass_by_value)] // used as `map_err(refused)`
@@ -51,12 +44,17 @@ impl Door {
             .ok_or_else(|| refused(Refusal::forbidden("no-person")))?;
         let who = seat.context();
         for command in commands {
-            let at = now();
-            self.ports
-                .clears(seat, command, at)
-                .await
-                .map_err(refused)?;
-            let verdict = self.core.rules().may(&Ask::new(&who, command, None, at));
+            let at = (self.ports.clock)();
+            // reading is a word of the wrapper; every other key is one the module declares
+            let cleared = if *command == READ_COMMAND {
+                self.ports.clears(seat, command, at).await
+            } else {
+                self.ports
+                    .clears_declared(seat, &self.backing.doors, command, at)
+                    .await
+            };
+            cleared.map_err(refused)?;
+            let verdict = self.backing.rules.may(&Ask::new(&who, command, None, at));
             if !verdict.is_allowed() {
                 let reason = match &verdict {
                     Verdict::Deny { reason } => reason,
@@ -65,7 +63,7 @@ impl Door {
                 return Err(refused(Refusal::forbidden(reason)));
             }
         }
-        self.core
+        self.backing
             .handle(&who, None, &[])
             .map(Arc::new)
             .map_err(refused)

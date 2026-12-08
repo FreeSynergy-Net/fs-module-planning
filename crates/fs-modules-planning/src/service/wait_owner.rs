@@ -8,15 +8,15 @@ use fs_interfaces::owner::{LocalOwner, OwnerProblem};
 use fs_objects::PersonRef;
 
 /// How long to wait between two questions to the module person.
-pub const OWNER_RETRY_EVERY: Duration = Duration::from_secs(1);
+pub(crate) const OWNER_RETRY_EVERY: Duration = Duration::from_secs(1);
 /// How long to ask at most before the service gives up.
-pub const OWNER_RETRY_FOR: Duration = Duration::from_secs(30);
+pub(crate) const OWNER_RETRY_FOR: Duration = Duration::from_secs(30);
 
 /// Ask `owner` every `every` until it answers or `within` has passed (it is asked at least once, and once more at the end).
 ///
 /// # Errors
 /// The last problem of the source, when the time is over.
-pub fn wait_for_owner(
+pub(crate) fn wait_for_owner(
     owner: &dyn LocalOwner,
     every: Duration,
     within: Duration,
@@ -33,7 +33,7 @@ pub fn wait_for_owner(
 
 /// The one sentence for the person (and for the host that shows the cause) when no "me" came.
 #[must_use]
-pub fn no_me_message(last: &OwnerProblem) -> String {
+pub(crate) fn no_me_message(last: &OwnerProblem) -> String {
     format!(
         "person service has no \"me\" yet: start the person module first, it creates the anchor at its first start ({last})"
     )
@@ -99,7 +99,7 @@ mod tests {
             fail: u32::MAX,
         };
         let mut err = Vec::new();
-        let code = crate::serve_waiting(
+        let code = crate::serve::serve_waiting(
             [
                 "serve".into(),
                 "--socket".into(),
@@ -108,6 +108,7 @@ mod tests {
             &source,
             &mut err,
             (TICK, Duration::from_millis(30)),
+            crate::serve::serving(),
         );
         let text = String::from_utf8(err).unwrap();
         assert_eq!(code, 1, "{text}");

@@ -20,12 +20,15 @@ async fn an_expect_on_task_edit_is_refused_with_501_and_writes_nothing() {
             let before = w.repo.get_by_uid(uid).await.unwrap().unwrap().task.title;
             let mut edit = inv("task.edit", uid, &[("title", "Changed")]);
             edit.expect = Some("1".into());
-            let refused = core.apply(&cx(), edit).await.unwrap_err();
+            let refused = core.apply(&super::stamped(&cx(), edit)).await.unwrap_err();
             assert_eq!(refused.status, 501, "{refused:?}");
             let after = w.repo.get_by_uid(uid).await.unwrap().unwrap().task.title;
             assert_eq!(before, after, "nothing was written");
             let ok = core
-                .apply(&cx(), inv("task.edit", uid, &[("title", "Changed")]))
+                .apply(&super::stamped(
+                    &cx(),
+                    inv("task.edit", uid, &[("title", "Changed")]),
+                ))
                 .await;
             assert!(ok.is_ok(), "{ok:?}");
         })
