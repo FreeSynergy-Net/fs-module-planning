@@ -1,22 +1,22 @@
-//! The program `fs-modules-planning`: the composition root of the planning module as a process of its own. Everything that is taken
-//! from the process (the words, the environment, the place of the program, the exit) and the question to the module `person` are
-//! here and in `service/`; the library takes a start value.
+//! The program `fs-modules-planning`: the composition root of the planning module as a process of its own. Everything of the start
+//! (the words, the wait for "me", the socket, the heartbeat, the exit) is the shell of every module service; the module states
+//! [`PlanningModule`](fs_modules_planning::PlanningModule).
 //!
-//! Pattern: Composition Root - one call, with the source of the local owner (`LocalOwner`, Strategy): the person "me" of the module
-//! `person`, asked from its service. Without that person the service does not start and says why on stderr; no owner is made up.
+//! Pattern: Facade - one call, with the source of the local owner: the person "me" of the module `person`, asked from its service.
+//! Without "me" the service stays up and answers `not-set-up-yet` until the person has made it; no owner is made up.
 
-#[path = "service/person_owner.rs"]
-mod person_owner;
-#[path = "service/serve.rs"]
-mod serve;
-#[cfg(test)]
-#[path = "service/serve_tests.rs"]
-mod serve_tests;
-#[path = "service/wait_owner.rs"]
-mod wait_owner;
+use std::process::ExitCode;
 
-fn main() {
+use fs_kernel_service_shell::{Words, serve_late};
+use fs_modules_planning::PlanningModule;
+use fs_person_service::installation_source;
+
+fn main() -> ExitCode {
     let running = std::env::current_exe().unwrap_or_default();
-    let owner = person_owner::person_owner(&running);
-    std::process::exit(serve::serve_command(std::env::args_os().skip(1), &*owner));
+    serve_late(
+        PlanningModule,
+        Words::from_env(),
+        installation_source(&running),
+        std::io::stderr(),
+    )
 }

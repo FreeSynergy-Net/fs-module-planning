@@ -7,7 +7,7 @@
 //!
 //! The library takes NOTHING from its process: the composition root (the binary of this crate, or a program that links the module
 //! in through [`maker()`], feature `maker`) hands it one start value, and [`build`] makes the module of it. Asking the module `person` for the
-//! owner is the work of the binary (`service/`, feature `service`).
+//! owner is the work of the binary (`main.rs`, feature `service`), started through the shell (`start.rs`: [`PlanningModule`]).
 //!
 //! Interface status: draft (ADR 0045). Windows: the transport is fs-rpc's named pipe; the tests are written to run there too.
 //!
@@ -60,6 +60,8 @@ mod sample_tests;
 mod scope;
 #[cfg(test)]
 mod scope_tests;
+#[cfg(feature = "service")]
+mod start;
 mod wire;
 mod write;
 #[cfg(test)]
@@ -78,6 +80,8 @@ pub use maker::{PlanningMaker, maker};
 pub use root::{CAPABILITIES, CONTRACT_VERSION, Planning, actor_of};
 pub use rules::PlanningRules;
 pub use sample::{READ_ONLY, SAMPLE_PROGRAM, sample_repo, socket_program};
+#[cfg(feature = "service")]
+pub use start::PlanningModule;
 pub use write::{CREATE_ARGS, MOVE_ARGS};
 pub use zone::computer_zone;
 

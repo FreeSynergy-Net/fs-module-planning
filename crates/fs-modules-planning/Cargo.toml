@@ -33,6 +33,10 @@ name = "packed_texts"
 required-features = ["maker"]
 
 [[test]]
+name = "waits_for_me"
+required-features = ["service"]
+
+[[test]]
 name = "process"
 required-features = ["fake-owner"]
 
@@ -41,8 +45,8 @@ default = ["service", "maker"]
 # `maker()` and `PlanningMaker`, for a program that links the module in (`default-features = false, features = ["maker"]`).
 maker = []
 # The service binary: it asks the module person for the owner. A program that links the module in leaves it off.
-service = ["dep:fs-person-service"]
-fake-owner = ["fs-interfaces/fake"]
+service = ["dep:fs-person-service", "dep:fs-kernel-service-shell"]
+fake-owner = ["fs-interfaces/fake", "service"]
 
 [dependencies]
 # The core is used without its `contract` feature: the service needs none of its filter conversion.
@@ -52,11 +56,13 @@ fs-tasks-sample = { path = "../fs-tasks-sample", version = "0.6.0", registry = "
 # The one place of the module name (socket, catalog, data folder): the client says it, the service uses it.
 fs-modules-planning-client = { path = "../fs-modules-planning-client", version = "0.6.0", registry = "freesynergy" }
 # One source per library: the same tags as the core and fs-rpc.
-fs-rpc = { version = "0.6.0", registry = "freesynergy" }
+fs-rpc = { version = "0.6.7", registry = "freesynergy" }
 fs-interfaces = { version = "0.6.0", registry = "freesynergy" }
 fs-objects = { version = "0.2", registry = "freesynergy" }
 # The owner is the person "me" of the module person (ADR 0104 E9), asked from its service and never made up. One source per library: it pins the same fs-rpc, fs-interfaces, fs-objects and fs-types.
-fs-person-service = { version = "0.5", registry = "freesynergy", features = ["client"], optional = true }
+fs-person-service = { version = "0.6.6", registry = "freesynergy", features = ["client"], optional = true }
+# How every module service starts, written once (`serve_late`: it stays up and says `not-set-up-yet` until "me" exists).
+fs-kernel-service-shell = { version = "0.6.7", registry = "freesynergy", optional = true }
 # Which object draws which form (`projection.rs`): the table every module service shares.
 fs-kernel-service-kit = { version = "0.6.0", registry = "freesynergy" }
 # The reader of the embedded `data/commands.json` and the `Declaration` the wrapper asks (contract 0.6.0).
@@ -74,6 +80,8 @@ fs-types = { version = "0.1", registry = "freesynergy" }
 tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
 
 [dev-dependencies]
+# tests/waits_for_me.rs: the rows of a module that waits for its owner (`kit::late_rows`).
+fs-kernel-service-shell = { version = "0.6.7", registry = "freesynergy", features = ["kit"] }
 # tests/packed_texts.rs: the packer of `fs-blueprint package module` and the loader a linked program reads the words with.
 fs-texts-pack = { git = "https://github.com/FreeSynergy-Net/fs-tool-release", rev = "d4eb70c626d126e06057d2fd66dd697a3b1e840e" }
 fs-components-mf2 = { version = "0.4", registry = "freesynergy", default-features = false }

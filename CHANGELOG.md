@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## 0.6.1 (not released)
+
+The service starts through the shell of every module service, `fs_kernel_service_shell::serve_late` (fs-kernel-service-shell 0.6.7, fs-rpc 0.6.7, fs-person-service 0.6.6 `installation_source`): it no longer exits after 30 s without the person "me" but stays up, answers pages empty with the notice `not-set-up-yet` and every other call `not-set-up-yet` 503 (`unavailable` 503 for any other owner problem), and opens its own doors when "me" comes, with no restart. The own start (`service/serve.rs`, `wait_owner.rs`, `person_owner.rs`) is deleted; the lib has `PlanningModule` (feature `service`). `tests/waits_for_me.rs` runs the rows NS1-NS11 of the shell kit. Breaking for the command line: `--sample` (the shell has no async sample door yet), `--instance` and `--actor` (the shell refuses them) are no longer taken; the library (`sample_repo`, `socket_program`, `build_over`) is unchanged. The version number is raised with the release commit, as for 0.6.0. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Der Dienst startet über die gemeinsame Start-Schale der Modul-Dienste (`serve_late`): Er beendet sich ohne die Person "me" nicht mehr nach 30 s, sondern bleibt oben, antwortet Seiten leer mit dem Hinweis `not-set-up-yet` und alle anderen Aufrufe mit `not-set-up-yet` 503, und öffnet seine eigenen Türen, sobald "me" da ist (ohne Neustart). Bruch für die Kommandozeile: `--sample`, `--instance` und `--actor` werden nicht mehr genommen. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.6.0
 
 Breaking against 0.4.0: contract 0.6 (fs-rpc, fs-interfaces, fs-kernel-service-kit 0.6 and fs-objects 0.2 from the registry `freesynergy`); needs the module person 0.5.0. Changes written before this version can no longer be taken back. Written with AI help (Claude Sonnet 5.5, worker).
