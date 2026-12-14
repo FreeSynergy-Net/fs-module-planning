@@ -4,3 +4,4 @@ These are the open items for this repo.
 
 - [ ] No planning form declares the type it shows: the kit row "T source type: no declared form names its type" is a named skip in `ALLOWED_SKIPS` (tests/conformance.rs, tests/guarded_core/main.rs); declare the type in the forms, then remove the skip.
 - [ ] Outcomes (TV-2) are in `fs-tasks-core` but no command ends a task through `Task::end` yet and no form shows the facts (why, where); the stored truth is the vendor member `freesynergy.net:outcome`; export mappings (JSCalendar, iCalendar) for `skipped` are not written yet; `who` should become the acting profile once PT-5 exists.
+- [ ] Outcome facts are typed: `Reason` (an RFC 7807 problem for `failed`) and `Station` instead of bare strings in `OutcomeFacts` (advisor review N1, TV-2).

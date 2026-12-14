@@ -61,13 +61,17 @@ impl TaskOutcomes {
         self.entries.iter().find(|o| o.word() == word)
     }
 
-    /// How `task` ended: its stored outcome name, else the first outcome of its progress word; `None` while it has not ended.
+    /// How `task` ended: its stored outcome, but only while the progress word still says what that outcome wrote (a task
+    /// reopened or changed by an import no longer counts as ended with its old outcome); else the first outcome of the
+    /// progress word. `None` while it has not ended.
     #[must_use]
     pub fn of(&self, task: &Task) -> Option<&TaskOutcome> {
-        let stored = task.outcome_name().and_then(|n| self.by_name(&n));
-        stored
-            .or_else(|| self.by_word(task.effective_progress()))
-            .filter(|o| o.ends())
+        let word = task.effective_progress();
+        let stored = task
+            .outcome_name()
+            .and_then(|n| self.by_name(&n))
+            .filter(|o| o.word() == word);
+        stored.or_else(|| self.by_word(word)).filter(|o| o.ends())
     }
 
     /// Every entry.

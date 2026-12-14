@@ -183,3 +183,20 @@ fn t10_who_comes_from_the_stamp_and_blocked_is_derived() {
     assert!(first.vendor("freesynergy.net:blocked").is_none());
     first.set_progress(None, "2026-12-15T00:00:00Z");
 }
+
+#[test]
+fn a_reopened_task_is_not_ended_with_its_old_outcome() {
+    let outcomes = TaskOutcomes::standard();
+    let mut t = Task::new("x");
+    end(&mut t, &outcomes, "failed", &facts()).expect("ends");
+    assert!(outcomes.of(&t).is_some());
+    t.set_progress(
+        Some(fs_tasks_core::model::Progress::parse("in-process").expect("word")),
+        "2026-12-15T00:00:00Z",
+    );
+    assert!(
+        outcomes.of(&t).is_none(),
+        "the stored name no longer matches the progress word"
+    );
+    assert_eq!(Completion::of(&[t], &outcomes).ended_percent(), 0);
+}

@@ -45,6 +45,8 @@ impl Task {
         if self.progress.as_deref() == word {
             return;
         }
+        // A new word means the old ending no longer holds (`Task::end` writes its member again after this call).
+        self.extra.remove(super::OUTCOME_KEY);
         self.progress = word.map(str::to_owned);
         self.progress_updated = word.map(|_| now.to_owned());
     }
