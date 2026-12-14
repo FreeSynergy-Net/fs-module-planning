@@ -60,7 +60,7 @@ fs-rpc = { version = "0.6.7", registry = "freesynergy" }
 fs-interfaces = { version = "0.7.0", registry = "freesynergy" }
 fs-objects = { version = "0.2", registry = "freesynergy" }
 # The owner is the person "me" of the module person (ADR 0104 E9), asked from its service and never made up. One source per library: it pins the same fs-rpc, fs-interfaces, fs-objects and fs-types.
-fs-person-service = { version = "0.6.6", registry = "freesynergy", features = ["client"], optional = true }
+fs-person-service = { version = "0.7.0", registry = "freesynergy", features = ["client"], optional = true }
 # How every module service starts, written once (`serve_late`: it stays up and says `not-set-up-yet` until "me" exists).
 fs-kernel-service-shell = { version = "0.6.7", registry = "freesynergy", optional = true }
 # Which object draws which form (`projection.rs`): the table every module service shares.

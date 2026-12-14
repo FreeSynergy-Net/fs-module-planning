@@ -4,6 +4,7 @@
 //! Pattern: Template Method (the rules are the suite's; the fixture is `common::suite::Planning`, the same one `guarded_core` uses).
 //! A rule the fixture cannot set up is skipped by the suite, never passed.
 #![cfg(unix)]
+#![allow(clippy::redundant_closure_for_method_calls)] // the rule name type of fs-fixture-kit is not nameable from this crate
 
 mod common;
 

@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+Dev patch also points `fs-person`/`fs-person-service` to fs-module-person `next/0.7.0` (1a34a2d0, 0.7.0; `service` feature now requires `fs-person-service` 0.7.0); `cargo check` and the CI clippy line are clean (C6, 14.12.2026, written with AI help, Claude Sonnet 5.5).
+
 The repo follows the 0.7.0 contract line (written with AI help, Claude Sonnet 5.5). Development patch only, NOT releasable until the registry has the 0.7.0 crates (the `[patch]` block at the end of the root `Cargo.toml` must go before any release). Requirements on `fs-interfaces`, `fs-module`, `fs-kernel-decision` and `fs-person-directory` are 0.7.0; `PlanningRules` is a `Decide<Ask>` (`Allowed`/`Denied`), refusals are built with `Refusal::from_wire`. Public command keys are typed: `TaskRepo::for_command` and `Planning::can_command` take a `CommandKey`. Still open: the feature `service` cannot be checked until `fs-person-service` is on the 0.7.0 line.
 
 ## 0.7.0
