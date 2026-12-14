@@ -11,7 +11,8 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use fs_interfaces::module::{Ask, Refusal, RightsRules, Verdict};
+use fs_interfaces::module::{Ask, Refusal};
+use fs_kernel_decision::{Decide as _, Ruling};
 use fs_rpc::{Ports, Problem, READ_COMMAND, Seat};
 use fs_tasks_core::TaskRepo;
 
@@ -28,7 +29,7 @@ pub(crate) struct Door {
 
 #[allow(clippy::needless_pass_by_value)] // used as `map_err(refused)`
 fn refused(why: Refusal) -> capnp::Error {
-    Problem::new(FORBIDDEN, "Forbidden", why.detail.clone(), why.status).into_error()
+    Problem::new(FORBIDDEN, "Forbidden", why.detail().to_owned(), why.status().code()).into_error()
 }
 
 impl Door {
@@ -54,13 +55,11 @@ impl Door {
                     .await
             };
             cleared.map_err(refused)?;
-            let verdict = self.backing.rules.may(&Ask::new(&who, command, None, at));
-            if !verdict.is_allowed() {
-                let reason = match &verdict {
-                    Verdict::Deny { reason } => reason,
-                    _ => "denied",
-                };
-                return Err(refused(Refusal::forbidden(reason)));
+            match self.backing.rules.decide(&Ask::new(&who, command, None, at)) {
+                Ruling::Yes(_) => {}
+                Ruling::No(denied) => return Err(refused(Refusal::of(&denied))),
+                Ruling::NotYet(pending) => return Err(refused(Refusal::not_yet(&pending))),
+                Ruling::Nothing => return Err(refused(Refusal::forbidden("denied"))),
             }
         }
         let repo = self.backing.handle(&who, None, &[]).map_err(refused)?;
