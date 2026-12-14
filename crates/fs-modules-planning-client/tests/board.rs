@@ -3,6 +3,8 @@
 mod common;
 
 use fs_modules_planning_client::{Kind, Operation, Planning};
+use fs_types::CheckedName as _;
+use fs_types::contract_name::CommandKey;
 use tokio::task::LocalSet;
 
 fn ids(columns: &[fs_modules_planning_client::Column]) -> Vec<&str> {
@@ -39,11 +41,15 @@ async fn the_service_reports_what_the_host_may_unlock() {
             }
             // every command of the catalog is one the service reports, by its key of the contract
             for key in ["card.move", "task.create", "task.edit", "task.delete"] {
-                assert!(planning.can_command(key), "{key}");
+                assert!(
+                    planning.can_command(&CommandKey::parse(key).expect("a command key")),
+                    "{key}"
+                );
             }
             for key in ["planning.card.move", "task.claim", "claim", "column.create"] {
+                // a text that is no command key (`claim`) is not offered either
                 assert!(
-                    !planning.can_command(key),
+                    CommandKey::parse(key).map_or(true, |k| !planning.can_command(&k)),
                     "{key}: the catalog does not list it"
                 );
             }

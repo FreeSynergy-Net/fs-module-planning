@@ -15,6 +15,8 @@ use fs_interfaces::module::{Ask, Refusal};
 use fs_kernel_decision::{Decide as _, Ruling};
 use fs_rpc::{Ports, Problem, READ_COMMAND, Seat};
 use fs_tasks_core::TaskRepo;
+use fs_types::CheckedName as _;
+use fs_types::contract_name::CommandKey;
 
 use crate::backing::Backing;
 
@@ -75,7 +77,9 @@ impl Door {
         let repo = self.backing.handle(&who, None, &[]).map_err(refused)?;
         // a call of several keys has no ONE command to name: what it writes cannot be taken back at the form door
         Ok(Arc::new(match commands {
-            [one] if *one != READ_COMMAND => repo.for_command(one),
+            [one] if *one != READ_COMMAND => repo.for_command(
+                &CommandKey::parse(one).map_err(|_| refused(Refusal::forbidden("no-command")))?,
+            ),
             _ => repo,
         }))
     }

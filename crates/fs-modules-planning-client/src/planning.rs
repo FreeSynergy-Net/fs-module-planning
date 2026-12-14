@@ -10,6 +10,8 @@ use std::path::Path;
 
 use fs_interfaces::tasks_capnp::{boards, items, tasks};
 use fs_rpc::Connection;
+use fs_types::CheckedName as _;
+use fs_types::contract_name::CommandKey;
 
 use crate::catalog::Catalog;
 use crate::columns::{column, unused_id};
@@ -76,8 +78,8 @@ impl Planning {
 
     /// Whether the command of the catalog can run: the catalog has it and the service reported its capability (the key is both).
     #[must_use]
-    pub fn can_command(&self, key: &str) -> bool {
-        self.catalog.command(key).is_some() && self.caps.contains(key)
+    pub fn can_command(&self, key: &CommandKey) -> bool {
+        self.catalog.command(key.as_str()).is_some() && self.caps.contains(key.as_str())
     }
 
     /// The catalog this client runs commands from.

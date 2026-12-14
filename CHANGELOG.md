@@ -4,7 +4,7 @@ Version = tag.
 
 ## Unreleased
 
-The repo follows the 0.7.0 contract line (written with AI help, Claude Sonnet 5.5). Development patch only, NOT releasable until the registry has the 0.7.0 crates (the `[patch]` block at the end of the root `Cargo.toml` must go before any release). Requirements on `fs-interfaces`, `fs-module`, `fs-kernel-decision` and `fs-person-directory` are 0.7.0; `PlanningRules` is a `Decide<Ask>` (`Allowed`/`Denied`), refusals are built with `Refusal::from_wire`. Still open: the feature `service` cannot be checked until `fs-person-service` is on the 0.7.0 line.
+The repo follows the 0.7.0 contract line (written with AI help, Claude Sonnet 5.5). Development patch only, NOT releasable until the registry has the 0.7.0 crates (the `[patch]` block at the end of the root `Cargo.toml` must go before any release). Requirements on `fs-interfaces`, `fs-module`, `fs-kernel-decision` and `fs-person-directory` are 0.7.0; `PlanningRules` is a `Decide<Ask>` (`Allowed`/`Denied`), refusals are built with `Refusal::from_wire`. Public command keys are typed: `TaskRepo::for_command` and `Planning::can_command` take a `CommandKey`. Still open: the feature `service` cannot be checked until `fs-person-service` is on the 0.7.0 line.
 
 ## 0.7.0
 

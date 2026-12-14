@@ -5,6 +5,8 @@
 //! before this version, or the program ended between the two) leaves the command unknown, and an unknown command is never taken back.
 
 use fs_objects::{Activity, ActivityFilter, ActivityKind};
+use fs_types::CheckedName as _;
+use fs_types::contract_name::CommandKey;
 use serde_json::json;
 
 use super::handle::TaskRepo;
@@ -16,9 +18,9 @@ const CHANGE: &str = "fs:change";
 impl TaskRepo {
     /// The same tasks, written by the command `command` (the key of the contract): every unit this handle writes is noted with it.
     #[must_use]
-    pub fn for_command(&self, command: &str) -> Self {
+    pub fn for_command(&self, command: &CommandKey) -> Self {
         Self {
-            command: Some(command.into()),
+            command: Some(command.as_str().into()),
             ..self.clone()
         }
     }

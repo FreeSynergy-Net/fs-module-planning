@@ -5,9 +5,12 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_interfaces::module::{Applied, ClearedRevert, Context, ModuleCore, Refusal, StepRef, Value};
+use fs_interfaces::module::{
+    Applied, ClearedRevert, Context, ModuleCore, Refusal, StepRef, Value, kinds,
+};
 use fs_interfaces::object::Stamped;
-use fs_types::Utc;
+use fs_types::contract_name::CommandKey;
+use fs_types::{CheckedName as _, Utc};
 
 use crate::args::{Pairs, parse_expect, parse_step};
 use crate::changes::{Reverted, UNKNOWN_CHANGE, command_made, revert_of, seen, seen_of_head};
@@ -32,10 +35,12 @@ impl ModuleCore for PlanningCore {
             None => None,
         };
         known(&c.command).map_err(plain)?;
+        let command = CommandKey::parse(&c.command)
+            .map_err(|_| Refusal::saying(&kinds::BAD_ARGUMENTS, "not a command key"))?;
         let repo = self
             .backing
             .handle(cx, step.as_ref(), &c.canonical())?
-            .for_command(&c.command);
+            .for_command(&command);
         let args = pairs(&c.args);
         let args: &Pairs = &args;
         let record = c.record.unwrap_or_default();
