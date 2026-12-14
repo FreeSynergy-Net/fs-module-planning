@@ -9,5 +9,5 @@ mod readiness;
 mod schedule;
 
 pub use graph::{Edge, EdgeKind, cycles, edges_of, path_closing_cycle};
-pub use readiness::{Readiness, readiness_of};
+pub use readiness::{Readiness, readiness_of, readiness_with};
 pub use schedule::{Item, Planned, ScheduleError, schedule};

@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+TV-2 (tasks outcome registry): `fs-tasks-core` gets `TaskOutcomes` (done, failed, cancelled, skipped as data in `data/outcomes.toml`), `OutcomeFacts` (reason, where; who and when come from the stamped command), `Task::end`, `Completion` (complete % and ended % over all steps) and `readiness_with`; `readiness_of` keeps its answers and now asks the entries, so `skipped` frees the next task. Additive; not yet served as a command (seam with the door is a card). Written with AI help (Claude Sonnet 5.5).
+
 M2 (advisor 3d, 14.12.2026): the dev `[patch]` uses git rev pins (fs-kernel-interfaces b324e63f, fs-kernel-rpc b9e7587e, fs-module-person 1a34a2d0), no local paths, so CI can build the branch. Written with AI help (Claude Sonnet 5.5).
 
 Dev patch also points `fs-person`/`fs-person-service` to fs-module-person `next/0.7.0` (1a34a2d0, 0.7.0; `service` feature now requires `fs-person-service` 0.7.0); `cargo check` and the CI clippy line are clean (C6, 14.12.2026, written with AI help, Claude Sonnet 5.5).

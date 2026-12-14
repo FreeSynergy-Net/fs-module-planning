@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 use super::graph::{Edge, cycles, edges_of};
-use crate::model::Task;
+use crate::model::{Task, TaskOutcomes};
 
 /// The state of a task as far as its dependencies say.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -35,17 +35,28 @@ enum Stage {
     Stopped,
 }
 
-fn stage(task: &Task) -> Stage {
-    match Some(task.effective_progress()) {
-        Some("completed") => Stage::Completed,
-        Some("cancelled" | "failed") => Stage::Stopped,
-        Some("in-process") => Stage::Started,
+/// The stage of a task: an ended one asks its outcome entry whether it frees the tasks that wait for it.
+fn stage(task: &Task, outcomes: &TaskOutcomes) -> Stage {
+    if let Some(outcome) = outcomes.of(task) {
+        return if outcome.frees_dependents() {
+            Stage::Completed
+        } else {
+            Stage::Stopped
+        };
+    }
+    match task.effective_progress() {
+        "in-process" => Stage::Started,
         _ => Stage::NotStarted,
     }
 }
 
 /// Readiness of every task of `tasks` (by `uid`), judged against the same set.
 pub fn readiness_of(tasks: &[Task]) -> BTreeMap<String, Readiness> {
+    readiness_with(tasks, &TaskOutcomes::standard())
+}
+
+/// Readiness of every task of `tasks`, with `outcomes` saying which endings finish a task and which free the next one.
+pub fn readiness_with(tasks: &[Task], outcomes: &TaskOutcomes) -> BTreeMap<String, Readiness> {
     let edges = edges_of(tasks);
     let by_uid: BTreeMap<&str, &Task> = tasks.iter().map(|t| (t.uid.as_str(), t)).collect();
     // The edges that block a start, by their successor: each task looks only at its own.
@@ -67,7 +78,7 @@ pub fn readiness_of(tasks: &[Task]) -> BTreeMap<String, Readiness> {
         .iter()
         .map(|t| {
             let own = incoming.get(t.uid.as_str()).map_or(&[][..], Vec::as_slice);
-            let state = judge(t, own, &by_uid, &in_cycle);
+            let state = judge(t, own, &by_uid, &in_cycle, outcomes);
             (t.uid.clone(), state)
         })
         .collect()
@@ -78,8 +89,9 @@ fn judge(
     edges: &[&Edge],
     by_uid: &BTreeMap<&str, &Task>,
     in_cycle: &BTreeMap<String, Vec<String>>,
+    outcomes: &TaskOutcomes,
 ) -> Readiness {
-    let own = stage(task);
+    let own = stage(task, outcomes);
     if matches!(own, Stage::Completed | Stage::Stopped) {
         return Readiness::Done;
     }
@@ -92,9 +104,12 @@ fn judge(
             missing.push(edge.from.clone());
             continue;
         };
-        if stage(pred) == Stage::Stopped {
+        let pred_stage = stage(pred, outcomes);
+        if pred_stage == Stage::Stopped {
             stopped.push(edge.from.clone());
-        } else if !edge.kind.satisfied_by(pred.effective_progress()) {
+        } else if !(pred_stage == Stage::Completed
+            || edge.kind.satisfied_by(pred.effective_progress()))
+        {
             waiting.push(edge.from.clone());
         }
     }
