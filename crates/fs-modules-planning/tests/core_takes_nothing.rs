@@ -96,9 +96,8 @@ fn the_check_sees_what_a_composition_root_does() {
     let read = |name: &str| found(&std::fs::read_to_string(src.join(name)).unwrap());
     assert!(read("main.rs").contains(&"process"));
     assert!(read("main.rs").contains(&"env"));
-    assert!(read("service/serve.rs").contains(&"OsUserIsPerson"));
-    assert!(read("service/serve.rs").contains(&"default_data_dir"));
-    assert!(read("service/person_owner.rs").contains(&"fs_person_service"));
+    // the start is the shell's now (`serve_late`); the root still names the person service it asks for "me"
+    assert!(read("main.rs").contains(&"fs_person_service"));
     for planted in [
         "static X: u8 = 0;",
         "let h = std::env::var(\"HOME\");",
