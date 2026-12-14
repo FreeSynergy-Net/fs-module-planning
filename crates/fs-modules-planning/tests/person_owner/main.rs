@@ -15,10 +15,12 @@ use fs_person_service::COMMAND_CREATE;
 
 use home::{Home, local};
 
-/// P-owner 1/2 (since person 0.0.3): the person service births "me" itself at its first start, so the shipped program starts and
-/// serves at once, with no `me.create` from anybody; `me.create` afterwards finds the same person (`me-exists`). (Without "me" the
-/// program still ends with `owner-no-me`: that is shown with an owner that has none, not with the real person service, which
-/// does not run without "me" any more.)
+/// P-owner 1/2: the shipped program starts and serves at once (`serve_late`), whether or not the person service of this computer
+/// has made "me" at its start: the service of the registry (0.6.x) never births "me" itself (the person's first act does, `me.create`),
+/// an older installed one (`modules/person/service`, looked for BEFORE the binary next to the program) still does, so the test must not
+/// depend on which of them is found. `me.create` then yields the one person (`me-created` or, if the service made it, `me-exists`), and a
+/// second `me.create` finds the same person (`me-exists`, no second write). (Without "me" the program still ends with `owner-no-me`:
+/// that is shown with an owner that has none, not with the real person service.)
 #[test]
 fn the_program_starts_and_serves_with_the_me_the_person_service_made_at_its_start() {
     let home = Home::new();
@@ -47,15 +49,37 @@ fn the_program_starts_and_serves_with_the_me_the_person_service_made_at_its_star
         }
     });
     assert!(child.try_wait().unwrap().is_none(), "it keeps serving");
-    let again = local(async {
-        let c = fs_rpc::connect::<form_source::Client>(&home.person_socket())
-            .await
-            .unwrap();
-        common::invoke(&c.client, COMMAND_CREATE, "", &[]).await
-    });
+    let create = |home: &Home| {
+        local(async {
+            // the program serves late, so the person service is waited for like the program itself
+            let until = Instant::now() + Duration::from_secs(30);
+            let c = loop {
+                match fs_rpc::connect::<form_source::Client>(&home.person_socket()).await {
+                    Ok(c) => break c,
+                    Err(e) => {
+                        assert!(
+                            Instant::now() < until,
+                            "the person service is not there: {e}"
+                        );
+                        tokio::time::sleep(Duration::from_millis(100)).await;
+                    }
+                }
+            };
+            common::invoke(&c.client, COMMAND_CREATE, "", &[]).await
+        })
+    };
+    let first = create(&home);
+    assert!(!first.failed, "{}", first.detail);
+    assert!(
+        ["me-created", "me-exists"].contains(&first.text.as_str()),
+        "{}",
+        first.text
+    );
+    assert!(first.record.starts_with("urn:uuid:"), "{}", first.record);
+    let again = create(&home);
     assert!(!again.failed, "{}", again.detail);
     assert_eq!(again.text, "me-exists");
-    assert!(again.record.starts_with("urn:uuid:"), "{}", again.record);
+    assert_eq!(again.record, first.record, "the same person");
     let _ = child.kill();
     let _ = child.wait();
 }
