@@ -10,6 +10,7 @@ use fs_module::{Access, CommandKind, ParamKind, read_commands};
 use fs_modules_planning::{
     BOARD_CREATE_ARGS, BOARD_RENAME_ARGS, CREATE_ARGS, EDIT_ARGS, MOVE_ARGS,
 };
+use fs_types::CheckedName as _;
 
 const EN: &str = include_str!("../../../texts/en.mf2");
 const DE: &str = include_str!("../../../texts/de.mf2");
@@ -62,7 +63,7 @@ fn the_parameters_are_the_arguments_the_service_takes() {
     let read = read_commands(FILE, kind_of).unwrap();
     let names = |key: &str| -> Vec<&str> {
         read.iter()
-            .find(|c| c.key == key)
+            .find(|c| c.key.as_str() == key)
             .unwrap()
             .params
             .iter()
@@ -105,7 +106,7 @@ fn the_parameters_are_the_arguments_the_service_takes() {
 #[test]
 fn types_and_limits_are_the_ones_the_service_checks() {
     let read = read_commands(FILE, kind_of).unwrap();
-    let edit = read.iter().find(|c| c.key == "task.edit").unwrap();
+    let edit = read.iter().find(|c| c.key.as_str() == "task.edit").unwrap();
     let param = |n: &str| edit.params.iter().find(|p| p.name == n).unwrap();
     // `priority` is a whole number 0 to 9: the service refuses 10 and -1 (tests/edit.rs), so the dialog may say so
     assert_eq!(param("priority").kind, Some(ParamKind::from_word("number")));

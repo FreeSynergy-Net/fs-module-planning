@@ -6,6 +6,7 @@
 use super::fixture::empty;
 use super::{cx, inv};
 use fs_interfaces::module::{Invocation, ModuleCore, StepRef};
+use fs_interfaces::object::Keyed as _;
 use fs_modules_planning::PlanningCore;
 use fs_tasks_core::{Boards, TaskItems};
 use tokio::task::LocalSet;
@@ -30,7 +31,7 @@ async fn board_create_twice_with_one_key_and_another_name_is_step_reused() {
                 .await
                 .unwrap_err();
             assert_eq!(
-                (refused.kind.as_str(), refused.status),
+                (refused.kind().key(), refused.status().code()),
                 ("step-reused", 422),
                 "{refused:?}"
             );
@@ -62,7 +63,7 @@ async fn task_create_with_the_key_of_a_board_create_is_step_reused_and_leaves_no
             );
             let refused = core.apply(&super::stamped(&cx(), card)).await.unwrap_err();
             assert_eq!(
-                (refused.kind.as_str(), refused.status),
+                (refused.kind().key(), refused.status().code()),
                 ("step-reused", 422),
                 "{refused:?}"
             );

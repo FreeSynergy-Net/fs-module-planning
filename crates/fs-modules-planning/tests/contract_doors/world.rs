@@ -14,7 +14,8 @@ use fs_modules_planning::{Planning, PlanningCore, PlanningRules};
 use fs_objects::{Store, TursoStore};
 use fs_rpc::{Caller, PerConnection as _, Ports};
 use fs_tasks_core::{Boards as _, Task, TaskItems as _, TaskRepo};
-use fs_types::Utc;
+use fs_types::contract_name::CommandKey;
+use fs_types::{CheckedName as _, Utc};
 
 use crate::calls::DOORS;
 
@@ -83,7 +84,9 @@ pub fn service_without(world: &World, cannot: &str) -> Planning {
 fn ports(world: &World, permits: &[&str]) -> Ports {
     let owner = world.repo.owner().clone();
     let allowed = Permit::of(
-        permits.iter().copied(),
+        permits
+            .iter()
+            .map(|p| CommandKey::parse(p).expect("a command key")),
         Vec::new(),
         Budget::of([(STEPS, 100)]),
     )

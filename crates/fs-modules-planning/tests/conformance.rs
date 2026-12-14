@@ -34,11 +34,15 @@ async fn the_suite_of_module_v1_passes_on_the_planning_service() {
                 uids,
             };
             let report = run_conformance(&fixture).await;
-            assert!(report.failures.is_empty(), "{:#?}", report.failures);
+            assert!(report.failures().is_empty(), "{:#?}", report.failures());
             // rule 9 asks the FIRST form only: the commands of a board are offered at the board list (their arguments are held strict by `strict.rs`)
             // only the rules about a locked record (no rights per person, see `write.rs`), a blacked-out change and an image field (there is none) are skipped
             assert!(
-                report.skipped.iter().all(|s| s.starts_with("11 forbidden")
+                report
+                    .skipped()
+                    .iter()
+                    .map(|s| s.as_str())
+                    .all(|s| s.starts_with("11 forbidden")
                     || s.starts_with("L2-9 gone")
                     || s.starts_with("20 blob")
                     || s.starts_with("9 board.")
@@ -51,9 +55,9 @@ async fn the_suite_of_module_v1_passes_on_the_planning_service() {
                     // no command of planning is human only, so the kit has no fixture for the people-only rows
                     || s.starts_with("HR")),
                 "{:#?}",
-                report.skipped
+                report.skipped()
             );
-            assert!(report.checked > 30, "{}", report.checked);
+            assert!(report.checked() > 30, "{}", report.checked());
         })
         .await;
 }

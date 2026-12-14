@@ -11,6 +11,7 @@ use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::tasks_capnp::tasks;
 use fs_module::{CommandKind, read_commands};
 use fs_tasks_core::Boards;
+use fs_types::CheckedName as _;
 use tokio::task::LocalSet;
 
 const FILE: &str = include_str!("../../../catalog/commands.json");
@@ -27,7 +28,7 @@ fn kind_of(key: &str) -> CommandKind {
 fn column_of_task_create_and_card_move_has_the_source_of_the_columns_of_the_board() {
     let read = read_commands(FILE, kind_of).unwrap();
     for key in ["task.create", "card.move"] {
-        let c = read.iter().find(|c| c.key == key).unwrap();
+        let c = read.iter().find(|c| c.key.as_str() == key).unwrap();
         let p = c.params.iter().find(|p| p.name == "column").unwrap();
         let s = p
             .source
@@ -69,7 +70,7 @@ async fn the_expanded_scope_lists_exactly_the_columns_of_the_chosen_board() {
     let read = read_commands(FILE, kind_of).unwrap();
     let source = read
         .iter()
-        .find(|c| c.key == "card.move")
+        .find(|c| c.key.as_str() == "card.move")
         .and_then(|c| c.params.iter().find(|p| p.name == "column"))
         .and_then(|p| p.source.clone())
         .unwrap();

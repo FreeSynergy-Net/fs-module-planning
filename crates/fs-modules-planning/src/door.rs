@@ -29,7 +29,13 @@ pub(crate) struct Door {
 
 #[allow(clippy::needless_pass_by_value)] // used as `map_err(refused)`
 fn refused(why: Refusal) -> capnp::Error {
-    Problem::new(FORBIDDEN, "Forbidden", why.detail().to_owned(), why.status().code()).into_error()
+    Problem::new(
+        FORBIDDEN,
+        "Forbidden",
+        why.detail().to_owned(),
+        why.status().code(),
+    )
+    .into_error()
 }
 
 impl Door {
@@ -55,7 +61,11 @@ impl Door {
                     .await
             };
             cleared.map_err(refused)?;
-            match self.backing.rules.decide(&Ask::new(&who, command, None, at)) {
+            match self
+                .backing
+                .rules
+                .decide(&Ask::new(&who, command, None, at))
+            {
                 Ruling::Yes(_) => {}
                 Ruling::No(denied) => return Err(refused(Refusal::of(&denied))),
                 Ruling::NotYet(pending) => return Err(refused(Refusal::not_yet(&pending))),

@@ -5,7 +5,7 @@
 
 use super::fixture::world;
 use super::{cx, inv};
-use fs_interfaces::module::ModuleCore;
+use fs_interfaces::module::{ModuleCore, RevisionToken};
 use fs_modules_planning::PlanningCore;
 use fs_tasks_core::TaskItems;
 use tokio::task::LocalSet;
@@ -19,9 +19,9 @@ async fn an_expect_on_task_edit_is_refused_with_501_and_writes_nothing() {
             let uid = &w.uids[0];
             let before = w.repo.get_by_uid(uid).await.unwrap().unwrap().task.title;
             let mut edit = inv("task.edit", uid, &[("title", "Changed")]);
-            edit.expect = Some("1".into());
+            edit.expect = RevisionToken::from_wire_text("1");
             let refused = core.apply(&super::stamped(&cx(), edit)).await.unwrap_err();
-            assert_eq!(refused.status, 501, "{refused:?}");
+            assert_eq!(refused.status().code(), 501, "{refused:?}");
             let after = w.repo.get_by_uid(uid).await.unwrap().unwrap().task.title;
             assert_eq!(before, after, "nothing was written");
             let ok = core

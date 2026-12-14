@@ -26,16 +26,19 @@ use fixture::{FORM, World, world};
 use fs_interfaces::Capabilities;
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::{
-    Actor, Applied, Ask, Blob, Caller, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert,
-    Context, Declaration, FeedBreak, Follow, HiddenReason, Invocation, ModuleCore, ModuleRead,
-    Page, PageQuery, Refusal, RightsRules, StepRef, Verdict,
+    Actor, Allowed, Applied, Ask, Blob, Caller, ChangeFeed, ChangePage, ChangesQuery,
+    ClearedRevert, Context, Declaration, Denied, FeedBreak, Follow, HiddenReason, Invocation,
+    ModuleCore, ModuleRead, Page, PageQuery, Refusal, RightsRules, StepRef,
 };
 use fs_interfaces::object::{Command, Stamped};
 pub(crate) use fs_interfaces::owner::fake::person;
+use fs_kernel_decision::{Decide, Ruling};
 use fs_module::conformance::run_conformance;
 use fs_modules_planning::{PlanningCore, PlanningRules};
 use fs_rpc::{Caller as Peer, Guarded, PerConnection, Ports};
+use fs_types::CheckedName as _;
 use fs_types::Utc;
+use fs_types::contract_name::{CommandKey, KindName};
 use tokio::task::LocalSet;
 
 pub(crate) const OWNER: &str = "urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01";
@@ -68,10 +71,16 @@ fn open<M: ModuleCore>(g: &mut Guarded<M>) -> form_source::Client {
 /// Pattern: Strategy (the wrong variant of `RightsRules`) - says yes to everything.
 struct AllowAll;
 
-impl RightsRules for AllowAll {
-    fn may(&self, _: &Ask<'_>) -> Verdict {
-        Verdict::Allow
+impl Decide<Ask<'_>> for AllowAll {
+    type Yes = Allowed;
+    type No = Denied;
+
+    fn decide(&self, _: &Ask<'_>) -> Ruling<Allowed, Denied> {
+        Ruling::Yes(Allowed::new())
     }
+}
+
+impl RightsRules for AllowAll {
     fn hidden(&self, _: &Context, _: &str, _: &str) -> Option<HiddenReason> {
         None
     }
@@ -167,17 +176,17 @@ async fn the_suite_of_module_v1_passes_over_guarded_planning_core() {
                 uids: w.uids.clone(),
             };
             let report = run_conformance(&fx).await;
-            assert!(report.failures.is_empty(), "{:#?}", report.failures);
+            assert!(report.failures().is_empty(), "{:#?}", report.failures());
             assert!(
                 report
-                    .skipped
+                    .skipped()
                     .iter()
-                    .all(|s| ALLOWED_SKIPS.iter().any(|a| s.starts_with(a))),
+                    .all(|s| ALLOWED_SKIPS.iter().any(|a| s.as_str().starts_with(a))),
                 "{:#?}",
-                report.skipped
+                report.skipped()
             );
-            assert!(report.checked > 30, "{}", report.checked);
-            eprintln!("skipped: {:#?}", report.skipped);
+            assert!(report.checked() > 30, "{}", report.checked());
+            eprintln!("skipped: {:#?}", report.skipped());
         })
         .await;
 }
@@ -258,7 +267,11 @@ fn inv(command: &str, record: &str, args: &[(&str, &str)]) -> Invocation {
 
 /// What the wrapper would hand the module for `what`, sent by `who`.
 fn stamped(who: &Context, what: Invocation) -> Stamped {
-    let mut command = Command::new("Task", "Update", &what.command);
+    let mut command = Command::new(
+        KindName::parse("Task").expect("a kind name"),
+        "Update",
+        &CommandKey::parse(&what.command).expect("a command key"),
+    );
     command.what = what;
     command.stamped_by_connection(who.clone(), Utc::from_millis(0))
 }

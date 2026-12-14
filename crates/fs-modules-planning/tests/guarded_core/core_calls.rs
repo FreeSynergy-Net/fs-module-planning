@@ -10,7 +10,9 @@ use std::rc::Rc;
 use super::fixture::{FORM, empty, world};
 use super::scope::{card, wait_for};
 use super::{cx, inv};
+use fs_interfaces::module::RevisionToken;
 use fs_interfaces::module::{ModuleCore, ModuleRead};
+use fs_interfaces::object::Keyed as _;
 use fs_modules_planning::PlanningCore;
 use fs_tasks_core::{Boards, TaskItems};
 use tokio::task::LocalSet;
@@ -30,9 +32,9 @@ async fn a_conflict_names_its_record() {
             edited.title = Some("changed meanwhile".into());
             w.repo.edit(entry.id, edited).await.unwrap();
             let mut stale = inv("card.move", uid, &[("board", "work"), ("column", "doing")]);
-            stale.expect = Some(seen.to_string());
+            stale.expect = RevisionToken::from_wire_text(&seen.to_string());
             let refused = core.apply(&super::stamped(&cx, stale)).await.unwrap_err();
-            let conflict = refused.conflict.expect("a conflict");
+            let conflict = refused.clash().expect("a conflict").clone();
             assert!(!conflict.fields.is_empty(), "{conflict:?}");
             for field in &conflict.fields {
                 assert_eq!(&field.record, uid, "{field:?}");
@@ -56,10 +58,13 @@ async fn follows_admits_the_changes_of_the_resolved_board_only() {
             core.feed(Box::new(move |c| sink.borrow_mut().push(c.clone())));
             let cx = cx();
             let bad = core.follows(&cx, "rows@1.0.0", "").unwrap_err();
-            assert_eq!((bad.kind.as_str(), bad.status), ("unknown-form", 404));
+            assert_eq!(
+                (bad.kind().key(), bad.status().code()),
+                ("unknown-form", 404)
+            );
             let nowhere = core.resolve_scope(&cx, FORM, "nowhere").await.unwrap_err();
             assert_eq!(
-                (nowhere.kind.as_str(), nowhere.status),
+                (nowhere.kind().key(), nowhere.status().code()),
                 ("unknown-scope", 404)
             );
             let work_id = core.resolve_scope(&cx, FORM, "work").await.unwrap();
