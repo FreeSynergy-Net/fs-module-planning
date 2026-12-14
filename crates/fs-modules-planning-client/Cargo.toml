@@ -14,7 +14,7 @@ name = "fs_modules_planning_client"
 
 [dependencies]
 fs-rpc = { version = "0.6.0", registry = "freesynergy" }
-fs-interfaces = { version = "0.6.0", registry = "freesynergy" }
+fs-interfaces = { version = "0.7.0", registry = "freesynergy" }
 fs-jscalendar = { version = "0.1", registry = "freesynergy" }
 capnp = "0.27"
 capnp-rpc = "0.27"
