@@ -12,7 +12,8 @@
 //! owner is what `PlanningCore::new` takes from the repo (`TaskRepo::owner`), the person of the connection is `Ask::who.person`.
 
 use fs_interfaces::Capabilities;
-use fs_interfaces::module::{Ask, HiddenReason, RightsRules, Verdict};
+use fs_interfaces::module::{Allowed, Ask, Denied, HiddenReason, RightsRules};
+use fs_kernel_decision::{Decide, Ruling};
 use fs_rpc::{READ_COMMAND, REVERT_COMMAND, WATCH_COMMAND};
 use fs_types::PersonRef;
 
@@ -39,21 +40,26 @@ impl PlanningRules {
     }
 }
 
-impl RightsRules for PlanningRules {
-    fn may(&self, ask: &Ask<'_>) -> Verdict {
+impl Decide<Ask<'_>> for PlanningRules {
+    type Yes = Allowed;
+    type No = Denied;
+
+    fn decide(&self, ask: &Ask<'_>) -> Ruling<Allowed, Denied> {
         let command = ask.command;
         if command == REVERT_COMMAND || command == WATCH_COMMAND || command == READ_COMMAND {
-            return Verdict::Allow;
+            return Ruling::Yes(Allowed::new());
         }
         if is_known(command) && !self.caps.is_supported(command) {
-            return Verdict::deny("not-possible");
+            return Ruling::No(Denied::fixed("not-possible"));
         }
         if command == "board.delete" && self.owner.as_ref().is_some_and(|o| o != ask.who.person()) {
-            return Verdict::deny("not-owner");
+            return Ruling::No(Denied::fixed("not-owner"));
         }
-        Verdict::Allow
+        Ruling::Yes(Allowed::new())
     }
+}
 
+impl RightsRules for PlanningRules {
     fn hidden(
         &self,
         _who: &fs_interfaces::module::Context,

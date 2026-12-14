@@ -67,6 +67,7 @@ fs-kernel-service-shell = { version = "0.6.7", registry = "freesynergy", optiona
 fs-kernel-service-kit = { version = "0.6.0", registry = "freesynergy" }
 # The reader of the embedded `data/commands.json` and the `Declaration` the wrapper asks (contract 0.6.0).
 fs-module = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-decision = { version = "0.7.0", registry = "freesynergy" }
 capnp = "0.27"
 # The forms are objects behind one async trait (`projection.rs`).
 async-trait = "0.1"
