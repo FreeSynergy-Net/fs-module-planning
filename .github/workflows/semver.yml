@@ -20,24 +20,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@2a63db92f5f04c45a3e512978aa65ad78ad143f0
+      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
       - name: semver fs-tasks-core
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d4eb70c626d126e06057d2fd66dd697a3b1e840e
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
         with:
           package: fs-tasks-core
           version: "0.7.0"
       - name: semver fs-tasks-sample
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d4eb70c626d126e06057d2fd66dd697a3b1e840e
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
         with:
           package: fs-tasks-sample
           version: "0.7.0"
       - name: semver fs-modules-planning
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d4eb70c626d126e06057d2fd66dd697a3b1e840e
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
         with:
           package: fs-modules-planning
           version: "0.7.0"
       - name: semver fs-modules-planning-client
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d4eb70c626d126e06057d2fd66dd697a3b1e840e
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
         with:
           package: fs-modules-planning-client
           version: "0.7.0"

@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.7.1
+
+Fix (patch, no code change; AI-assisted by Claude Sonnet 5.5): the registry crates 0.7.0 were built on the 0.6 line (`fs-interfaces` ^0.6, `fs-module` ^0.6, `fs-rpc` ^0.6.7, `fs-person-service` ^0.6.6), so a consumer on the 0.7 line got two copies of each. All four crates (`fs-tasks-core`, `fs-tasks-sample`, `fs-modules-planning-client`, `fs-modules-planning`) are now pinned on the registry 0.7 line only: `fs-interfaces`/`fs-module` 0.7.0, `fs-rpc` 0.7.0, `fs-kernel-service-shell` and `-service-kit` 0.7.0, `fs-person-service` 0.7.0 (resolves 0.7.2). The dev-only `[patch]` block is gone (no git source for the library crates). `rust-version` 1.95 (MSRV floor), repository URL of the new org; every fs-tool-release pin (check, windows, semver, release) moved to d2a5b2da (the release workflow of 0.7.0 ran an old tool). Known leftover, not ours: `fs-person-service` 0.7.x asks `fs-trusted-path` ^0.6.0, so one `fs-trusted-path` 0.6.7 stays in the graph beside 0.7.0 (card at the person module).
+
 ## Unreleased
 
 G1/G2 (Gantt data): `plan::critical_path` (tasks with no slack and the ties that fix their successor) and `plan::plan_of(tasks, viewer)` with `item_of` (a task as scheduler item: `estimatedDuration`, own `start` in its zone; no duration = zero length, nothing guessed) returning `TaskPlan { planned, critical, unplaced, doubts }`; `doubts` names what was zeroed or dropped (no or unreadable duration, unreadable zone or start, floating start with no viewer zone), so nothing is silent. Pure, additive. Written with AI help (Claude Sonnet 5.5).
