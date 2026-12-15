@@ -15,12 +15,11 @@ use fs_person_service::COMMAND_CREATE;
 
 use home::{Home, local};
 
-/// P-owner 1/2: the shipped program starts and serves at once (`serve_late`), whether or not the person service of this computer
-/// has made "me" at its start: the service of the registry (0.6.x) never births "me" itself (the person's first act does, `me.create`),
-/// an older installed one (`modules/person/service`, looked for BEFORE the binary next to the program) still does, so the test must not
-/// depend on which of them is found. `me.create` then yields the one person (`me-created` or, if the service made it, `me-exists`), and a
-/// second `me.create` finds the same person (`me-exists`, no second write). (Without "me" the program still ends with `owner-no-me`:
-/// that is shown with an owner that has none, not with the real person service.)
+/// P-owner 1/2: the shipped program starts and serves at once (`serve_late`) with the person service of the lock (0.7.x: it never births
+/// "me" itself, the person's first act does, `me.create` with the name of its owner). `me.create` yields the one person (`me-created`),
+/// and a second `me.create` finds the same person (`me-exists`, no second write). (Without "me" the program still ends with
+/// `owner-no-me`: that is shown with an owner that has none, not with the real person service.) Card: the test must never meet a
+/// service installed on the machine (CHECKLIST).
 #[test]
 fn the_program_starts_and_serves_with_the_me_the_person_service_made_at_its_start() {
     let home = Home::new();
@@ -65,14 +64,8 @@ fn the_program_starts_and_serves_with_the_me_the_person_service_made_at_its_star
                     }
                 }
             };
-            // the service found decides: an older installed one takes no argument, since person 0.7.1 `me.create` asks the name of the first
-            // person ("your name is needed"), so the name is only given when it is asked for
-            let plain = common::invoke(&c.client, COMMAND_CREATE, "", &[]).await;
-            if plain.failed && plain.detail.contains("your name is needed") {
-                common::invoke(&c.client, COMMAND_CREATE, "", &[("name", "Test Owner")]).await
-            } else {
-                plain
-            }
+            // the declaration of `me.create` says `name` is required (person 0.7.1 and newer): the first person needs the name of its owner
+            common::invoke(&c.client, COMMAND_CREATE, "", &[("name", "Test Owner")]).await
         })
     };
     let first = create(&home);
