@@ -28,6 +28,7 @@ pub mod contract;
 mod day;
 mod due;
 mod error;
+pub mod gantt;
 pub mod ical;
 mod interface;
 pub mod lists;

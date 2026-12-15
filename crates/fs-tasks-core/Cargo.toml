@@ -32,7 +32,7 @@ fs-interfaces = { version = "0.7.0", registry = "freesynergy" }
 fs-types = { version = "0.1", registry = "freesynergy" }
 
 [dev-dependencies]
-fs-interfaces = { version = "0.7.0", registry = "freesynergy", features = ["fake"] }
+fs-interfaces = { version = "0.7.0", registry = "freesynergy", features = ["fake", "conformance"] }
 tokio = { version = "1", features = ["full"] }
 tempfile = "3"
 # a store owner for the tests (`testing::owner()`, `testing::options()`)
