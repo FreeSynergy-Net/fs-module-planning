@@ -37,6 +37,14 @@ pub enum OutcomeProblem {
         /// The missing fact.
         fact: String,
     },
+    /// A fact is longer than the data allows.
+    #[error("the fact {fact} is longer than {max_chars} characters")]
+    TooLong {
+        /// The fact (`reason`, `where`).
+        fact: String,
+        /// The bound of the data.
+        max_chars: usize,
+    },
     /// No such outcome in the registry.
     #[error("unknown outcome {0}")]
     Unknown(String),

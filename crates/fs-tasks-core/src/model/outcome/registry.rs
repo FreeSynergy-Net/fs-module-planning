@@ -5,6 +5,7 @@
 use serde::Deserialize;
 
 use super::entry::TaskOutcome;
+use super::limits::FactLimits;
 use crate::model::Task;
 
 const STANDARD: &str = include_str!("../../../data/outcomes.toml");
@@ -13,12 +14,14 @@ const STANDARD: &str = include_str!("../../../data/outcomes.toml");
 struct File {
     #[serde(default)]
     outcome: Vec<TaskOutcome>,
+    facts: FactLimits,
 }
 
 /// All outcomes a task can end with, in the order of the data.
 #[derive(Clone, Debug)]
 pub struct TaskOutcomes {
     entries: Vec<TaskOutcome>,
+    facts: FactLimits,
 }
 
 impl TaskOutcomes {
@@ -39,6 +42,7 @@ impl TaskOutcomes {
         }
         Ok(Self {
             entries: file.outcome,
+            facts: file.facts,
         })
     }
 
@@ -72,6 +76,12 @@ impl TaskOutcomes {
             .and_then(|n| self.by_name(&n))
             .filter(|o| o.word() == word);
         stored.or_else(|| self.by_word(word)).filter(|o| o.ends())
+    }
+
+    /// The bounds of the facts a person gives (the section `[facts]` of the data).
+    #[must_use]
+    pub fn fact_limits(&self) -> FactLimits {
+        self.facts
     }
 
     /// Every entry.

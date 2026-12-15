@@ -157,10 +157,11 @@ fn t9_a_new_entry_in_data_counts_without_a_code_change() {
 
 #[test]
 fn damaged_or_doubled_data_is_refused() {
-    assert!(TaskOutcomes::from_toml("[[outcome]]\nname = \"Bad Name\"\nword = \"completed\"\nends = true\ncompletes = true\nfrees_dependents = true\n").is_err());
-    assert!(TaskOutcomes::from_toml("[[outcome]]\nname = \"x\"\nword = \"nonsense\"\nends = true\ncompletes = true\nfrees_dependents = true\n").is_err());
+    assert!(TaskOutcomes::from_toml("[facts]\nmax_chars = 10\n[[outcome]]\nname = \"Bad Name\"\nword = \"completed\"\nends = true\ncompletes = true\nfrees_dependents = true\n").is_err());
+    assert!(TaskOutcomes::from_toml("[facts]\nmax_chars = 10\n[[outcome]]\nname = \"x\"\nword = \"nonsense\"\nends = true\ncompletes = true\nfrees_dependents = true\n").is_err());
+    let head = "[facts]\nmax_chars = 10\n";
     let one = "[[outcome]]\nname = \"x\"\nword = \"completed\"\nends = true\ncompletes = true\nfrees_dependents = true\n";
-    assert!(TaskOutcomes::from_toml(&format!("{one}{one}")).is_err());
+    assert!(TaskOutcomes::from_toml(&format!("{head}{one}{one}")).is_err());
 }
 
 #[test]
@@ -210,4 +211,36 @@ fn a_blank_reason_or_station_is_no_value_and_a_given_one_is_trimmed() {
         Station::parse("review").expect("a station").as_str(),
         "review"
     );
+}
+
+#[test]
+fn the_facts_are_bounded_by_the_data_and_a_missing_bound_is_refused() {
+    let limits = TaskOutcomes::standard().fact_limits();
+    assert_eq!(limits.max_chars, 1000, "the shipped bound is data");
+    let ok = "r".repeat(limits.max_chars);
+    let facts = limits.facts(&ok, " review ").expect("within the bound");
+    assert_eq!(facts.get("where"), Some("review"));
+    assert_eq!(
+        limits
+            .facts("  ", "")
+            .expect("blank is no fact")
+            .get("reason"),
+        None
+    );
+    let long = "r".repeat(limits.max_chars + 1);
+    for (reason, place, fact) in [
+        (long.as_str(), "x", "reason"),
+        ("x", long.as_str(), "where"),
+    ] {
+        match limits.facts(reason, place) {
+            Err(OutcomeProblem::TooLong {
+                fact: named,
+                max_chars,
+            }) => {
+                assert_eq!((named.as_str(), max_chars), (fact, limits.max_chars));
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+    assert!(TaskOutcomes::from_toml("[[outcome]]\nname = \"x\"\nword = \"completed\"\nends = true\ncompletes = true\nfrees_dependents = true\n").is_err());
 }

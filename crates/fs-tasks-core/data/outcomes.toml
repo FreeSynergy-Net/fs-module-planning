@@ -2,6 +2,10 @@
 # `word` is the RFC 8984 progress word written for it; the FIRST entry of a word is the one an old task (word only) reads as.
 # `needs` lists the facts a person must give; who and when come from the stamped command, never from the facts.
 
+# How long the facts a person gives may be (7a.10: data, not code).
+[facts]
+max_chars = 1000
+
 [[outcome]]
 name = "done"
 word = "completed"
