@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.7.2
+
+Working version, only lightly tested, may change. Packaging fix (patch, no code change; AI-assisted by Claude Sonnet 5.5): the tag run of 0.7.1 did not start (`startup_failure`, 0 jobs) because the release caller granted no `actions: read`, which the reusable release workflow of fs-tool-release needs; the caller grants it now, so the RPM and the Windows package of the module are built from this tag. The crates and the code are those of 0.7.1. 0.7.0 stays in the index; `^0.7` resolves to the newest 0.7.x (card of the 0.7.1 section: it said "0.7.0 is to be yanked", which is not needed).
+
 ## 0.7.1
 
 Working version, only lightly tested, may change.
