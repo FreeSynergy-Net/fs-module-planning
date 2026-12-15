@@ -2,7 +2,9 @@
 
 Version = tag.
 
-## Unreleased
+## 0.8.0
+
+Working version, only lightly tested, may change. This release carries: the first module MSI for Windows (W-2), the tasks outcome registry (TV-2) and the move to the 0.7.0 contract line (typed command keys, `PlanningRules` as a `Decide<Ask>`). Breaking minor: moves to the interfaces/rpc 0.7.0 contract line. Written with AI help (Claude Sonnet 5.5).
 
 W-2 (first module MSI): the release caller now builds the Windows target (`windows-targets: "x86_64"`) and pins fs-tool-release `98138c0e`: the next tag also ships ONE machine-wide MSI `fs-module-planning-<version>-windows-x86_64.msi` (service at `C:\Program Files\FreeSynergy\modules\planning\service.exe`, rights inherited from Program Files; ADR 0051 Windows addendum, accepted 2026-12-15). Unsigned until SignPath runs (SmartScreen warning). Not proven for this module yet: an install of this MSI on a Windows runner (only the fixture probe `windows-msi-probe` and the data MSI of fs-tasks are), the service start on Windows. Working version, may change. Written with AI help (Claude Sonnet 5.5, controller C2).
 
