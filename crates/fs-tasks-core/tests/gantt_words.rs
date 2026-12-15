@@ -2,6 +2,7 @@
 //!
 //! Pattern: Example-based tests over a Strategy (the renderer of key `gantt`).
 
+use fs_interfaces::decision::Decide;
 use fs_interfaces::module::{Actor, Caller, Context, Value};
 use fs_interfaces::object::renderer_contract::{GanttKind, GanttPath, GanttRelation};
 use fs_interfaces::object::{Command, Node, Renderer, Stamped};
@@ -52,7 +53,7 @@ fn every_tie_and_every_doubt_is_a_word_of_the_contract() {
         Doubt::UnreadableStart,
         Doubt::FloatingStart,
     ] {
-        assert!(what.rule().allows(d.word()), "{}", d.word());
+        assert!(matches!(what.rule().decide(&fs_interfaces::object::renderer_contract::ValueWord::new(d.word())), fs_interfaces::decision::Ruling::Yes(_)), "{}", d.word());
     }
 }
 

@@ -3,7 +3,8 @@
 
 use fs_interfaces::module::Value;
 use fs_interfaces::object::Node;
-use fs_interfaces::object::renderer_contract::{ContractProblem, GanttKind, GanttPath};
+use fs_interfaces::object::renderer_contract::{ContractProblem, GanttKind, GanttPath, ValueWord};
+use fs_interfaces::decision::{Decide, Ruling};
 
 /// The kinds of the vocabulary this renderer emits (parsed from the contract's names, which are the only spelling here).
 pub(super) struct Vocabulary {
@@ -42,10 +43,10 @@ impl Vocabulary {
         values: &[(&str, String)],
     ) -> Result<Node, ContractProblem> {
         let mut node = Node::new(kind.as_str(), id);
-        kind.rule().role().clone_into(&mut node.role);
+        node.role = kind.rule().role().to_string();
         for (path, text) in values {
             let declared = GanttPath::of(kind, path)?;
-            if !declared.rule().allows(text) {
+            if matches!(declared.rule().decide(&ValueWord::new(text)), Ruling::No(_)) {
                 return Err(ContractProblem::Undeclared(format!("{declared} = {text}")));
             }
             node.values.push(Value::new(declared.as_str(), text));

@@ -16,6 +16,7 @@ use crate::time::Zone;
 pub struct GanttRenderer {
     viewer: Option<Zone>,
     outcomes: TaskOutcomes,
+    key: String,
 }
 
 impl GanttRenderer {
@@ -25,13 +26,14 @@ impl GanttRenderer {
         Self {
             viewer,
             outcomes: TaskOutcomes::standard(),
+            key: gantt().renderer().to_string(),
         }
     }
 }
 
 impl Keyed for GanttRenderer {
     fn key(&self) -> &str {
-        gantt().renderer()
+        &self.key
     }
 }
 

@@ -4,7 +4,7 @@
 
 use fs_interfaces::module::{Refusal, Value, kinds};
 use fs_interfaces::object::renderer_contract::{gantt, run_renderer_contract};
-use fs_interfaces::object::{Keyed, Node, Renderer};
+use fs_interfaces::object::{Node, Renderer};
 use fs_tasks_core::gantt::GanttRenderer;
 use fs_tasks_core::{TASK_TYPE, Zone};
 
@@ -213,7 +213,7 @@ fn a_cycle_is_refused_as_invalid() {
 #[test]
 fn the_kit_row_finds_nothing_undeclared_and_renders_real_trees() {
     let renderer = GanttRenderer::new(None);
-    assert_eq!(renderer.key(), gantt().renderer());
+    assert!(gantt().renderer().is_key_of(&renderer));
     let inputs = [
         chain(),
         tasks(vec![
