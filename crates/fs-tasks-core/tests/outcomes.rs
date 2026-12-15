@@ -4,7 +4,7 @@ use fs_interfaces::module::{Actor, Caller, Context};
 use fs_interfaces::object::{Command, Stamped};
 use fs_interfaces::owner::fake::person;
 use fs_tasks_core::model::{
-    Completion, OutcomeFacts, OutcomeProblem, Relation, Task, TaskOutcomes,
+    Completion, OutcomeFacts, OutcomeProblem, Reason, Relation, Station, Task, TaskOutcomes,
 };
 use fs_tasks_core::plan::{Readiness, readiness_with};
 use fs_types::CheckedName as _;
@@ -31,8 +31,8 @@ fn stamp() -> Stamped {
 
 fn facts() -> OutcomeFacts {
     OutcomeFacts {
-        reason: Some("not needed".into()),
-        place: Some("review".into()),
+        reason: Reason::parse("not needed"),
+        place: Station::parse("review"),
     }
 }
 
@@ -65,11 +65,11 @@ fn t2_failing_without_reason_or_place_is_refused_and_leaves_the_task() {
         let mut t = Task::new("x");
         let before = t.progress.clone();
         let no_reason = OutcomeFacts {
-            reason: Some("  ".into()),
-            place: Some("here".into()),
+            reason: Reason::parse("  "),
+            place: Station::parse("here"),
         };
         let no_place = OutcomeFacts {
-            reason: Some("why".into()),
+            reason: Reason::parse("why"),
             place: None,
         };
         for bad in [OutcomeFacts::default(), no_reason, no_place] {
@@ -147,7 +147,7 @@ fn t9_a_new_entry_in_data_counts_without_a_code_change() {
     let outcomes = TaskOutcomes::from_toml(&data).expect("sound data");
     let mut t = Task::new("later");
     let only_reason = OutcomeFacts {
-        reason: Some("next sprint".into()),
+        reason: Reason::parse("next sprint"),
         place: None,
     };
     end(&mut t, &outcomes, "postponed", &only_reason).expect("ends");
@@ -199,4 +199,15 @@ fn a_reopened_task_is_not_ended_with_its_old_outcome() {
         "the stored name no longer matches the progress word"
     );
     assert_eq!(Completion::of(&[t], &outcomes).ended_percent(), 0);
+}
+
+#[test]
+fn a_blank_reason_or_station_is_no_value_and_a_given_one_is_trimmed() {
+    assert!(Reason::parse("").is_none());
+    assert!(Station::parse(" \t ").is_none());
+    assert_eq!(Reason::parse("  why  ").expect("a reason").as_str(), "why");
+    assert_eq!(
+        Station::parse("review").expect("a station").as_str(),
+        "review"
+    );
 }

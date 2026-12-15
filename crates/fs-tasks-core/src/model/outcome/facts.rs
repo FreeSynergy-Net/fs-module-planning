@@ -3,25 +3,26 @@
 //! Pattern: Value Object – the reason and the station; WHO and WHEN are never here, the stamped command holds them
 //! (a name in a payload is forgeable).
 
+use super::words::{Reason, Station};
+
 /// The facts a person gives when a task ends.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct OutcomeFacts {
     /// Why (for `failed`: an RFC 7807 problem text).
-    pub reason: Option<String>,
+    pub reason: Option<Reason>,
     /// Where it ended: the station (step, place) the task stopped at.
-    pub place: Option<String>,
+    pub place: Option<Station>,
 }
 
 impl OutcomeFacts {
-    /// The fact called `name` (`reason`, `where`), if given and not blank.
+    /// The fact called `name` (`reason`, `where`), if given.
     #[must_use]
     pub fn get(&self, name: &str) -> Option<&str> {
-        let text = match name {
-            "reason" => self.reason.as_deref(),
-            "where" => self.place.as_deref(),
+        match name {
+            "reason" => self.reason.as_ref().map(Reason::as_str),
+            "where" => self.place.as_ref().map(Station::as_str),
             _ => None,
-        };
-        text.map(str::trim).filter(|t| !t.is_empty())
+        }
     }
 }
 

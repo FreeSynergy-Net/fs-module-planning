@@ -9,6 +9,7 @@ mod entry;
 mod facts;
 mod name;
 mod registry;
+mod words;
 
 pub use completion::Completion;
 pub use end::{Ended, OUTCOME_KEY};
@@ -16,3 +17,4 @@ pub use entry::TaskOutcome;
 pub use facts::{OutcomeFacts, OutcomeProblem};
 pub use name::TaskOutcomeName;
 pub use registry::TaskOutcomes;
+pub use words::{Reason, Station};

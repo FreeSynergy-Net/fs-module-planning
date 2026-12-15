@@ -34,8 +34,8 @@ pub use fs_jscalendar::model::{
 pub use gap::{GAP_KEY, MAX_GAP_DAYS, parse_gap};
 pub use ops::TASK_STATUS_KEY;
 pub use outcome::{
-    Completion, Ended, OUTCOME_KEY, OutcomeFacts, OutcomeProblem, TaskOutcome, TaskOutcomeName,
-    TaskOutcomes,
+    Completion, Ended, OUTCOME_KEY, OutcomeFacts, OutcomeProblem, Reason, Station, TaskOutcome,
+    TaskOutcomeName, TaskOutcomes,
 };
 pub use place::Place;
 pub use progress::Progress;
