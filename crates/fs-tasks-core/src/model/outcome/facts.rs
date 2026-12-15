@@ -28,6 +28,7 @@ impl OutcomeFacts {
 
 /// Why an outcome was refused.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum OutcomeProblem {
     /// A fact the outcome needs is missing (`reason`, `where`).
     #[error("outcome {outcome} needs the fact {fact}")]

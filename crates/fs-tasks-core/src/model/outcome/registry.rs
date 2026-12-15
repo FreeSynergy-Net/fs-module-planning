@@ -28,9 +28,12 @@ impl TaskOutcomes {
     /// The outcomes `toml` lists.
     ///
     /// # Errors
-    /// The text is not the outcome data, an entry is damaged (name, progress word), or a name is twice in it.
+    /// The text is not the outcome data, an entry is damaged (name, progress word), a name is twice in it, or the fact bound is zero.
     pub fn from_toml(toml: &str) -> Result<Self, String> {
         let file: File = toml::from_str(toml).map_err(|e| e.to_string())?;
+        if file.facts.max_chars == 0 {
+            return Err("[facts] max_chars must be at least 1".to_owned());
+        }
         let mut seen = std::collections::BTreeSet::new();
         for entry in &file.outcome {
             if !entry.is_sound() {

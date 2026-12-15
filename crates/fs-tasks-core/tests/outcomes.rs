@@ -244,3 +244,9 @@ fn the_facts_are_bounded_by_the_data_and_a_missing_bound_is_refused() {
     }
     assert!(TaskOutcomes::from_toml("[[outcome]]\nname = \"x\"\nword = \"completed\"\nends = true\ncompletes = true\nfrees_dependents = true\n").is_err());
 }
+
+#[test]
+fn a_fact_bound_of_zero_is_refused_at_load() {
+    let zero = "[facts]\nmax_chars = 0\n[[outcome]]\nname = \"x\"\nword = \"completed\"\nends = true\ncompletes = true\nfrees_dependents = true\n";
+    assert!(TaskOutcomes::from_toml(zero).is_err());
+}
