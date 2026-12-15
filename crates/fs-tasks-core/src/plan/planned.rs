@@ -43,6 +43,14 @@ pub enum Doubt {
     FloatingStart,
 }
 
+/// The zone a start counts in: the task's own, or the viewer's for a floating time.
+fn zone_of(task: &Task, viewer: Option<&Zone>) -> Result<Zone, Doubt> {
+    match task.time_zone.as_deref() {
+        Some(name) => Zone::parse(name).map_err(|_| Doubt::UnreadableZone),
+        None => viewer.cloned().ok_or(Doubt::FloatingStart),
+    }
+}
+
 /// The scheduler's view of one task: its `estimatedDuration` (zero when it has none or an unreadable one) and its own
 /// `start`, placed in its `timeZone`, or in `viewer` when the time floats. What had to be given up is in the doubts.
 #[must_use]
@@ -59,27 +67,10 @@ pub fn item_of(task: &Task, viewer: Option<&Zone>) -> (Item, Vec<Doubt>) {
         }),
     };
     let fixed_start = task.start.as_deref().and_then(|text| {
-        let Ok(local) = parse_local(text) else {
-            doubts.push(Doubt::UnreadableStart);
-            return None;
-        };
-        let zone = match task.time_zone.as_deref() {
-            Some(name) => match Zone::parse(name) {
-                Ok(zone) => zone,
-                Err(_) => {
-                    doubts.push(Doubt::UnreadableZone);
-                    return None;
-                }
-            },
-            None => match viewer {
-                Some(zone) => zone.clone(),
-                None => {
-                    doubts.push(Doubt::FloatingStart);
-                    return None;
-                }
-            },
-        };
-        Some(zone.to_utc(local))
+        let placed = parse_local(text)
+            .map_err(|_| Doubt::UnreadableStart)
+            .and_then(|local| zone_of(task, viewer).map(|zone| zone.to_utc(local)));
+        placed.map_err(|d| doubts.push(d)).ok()
     });
     let item = Item {
         uid: task.uid.clone(),
