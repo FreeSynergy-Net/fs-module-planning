@@ -27,12 +27,13 @@ async-trait = "0.1"
 tokio = { version = "1", features = ["sync"] }
 capnp = { version = "0.27", optional = true }
 # The contract and the provider rule (ADR 0045). The generated code is re-exported with feature `contract`.
-fs-interfaces = { version = "0.7.0", registry = "freesynergy" }
+fs-interfaces = { version = "0.7.2", registry = "freesynergy" }
 # The checked names of the contract (`CommandKey`): a command is named by an object, never by a bare text.
 fs-types = { version = "0.1", registry = "freesynergy" }
+fs-kernel-decision = { version = "0.7.2", registry = "freesynergy" }
 
 [dev-dependencies]
-fs-interfaces = { version = "0.7.0", registry = "freesynergy", features = ["fake"] }
+fs-interfaces = { version = "0.7.2", registry = "freesynergy", features = ["fake", "conformance"] }
 tokio = { version = "1", features = ["full"] }
 tempfile = "3"
 # a store owner for the tests (`testing::owner()`, `testing::options()`)

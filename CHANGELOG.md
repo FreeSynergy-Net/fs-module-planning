@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- **fs-tasks-core: the Gantt renderer `GanttRenderer` (G3, additive).** The task tree (root `Tasks`, children `Task` as JSCalendar values, a tie = a child `Relation` with `relation` and optional `gap`) becomes the nodes of the `gantt` vocabulary of the interfaces contract (served in 0.7.2): `plan_of` runs inside the renderer, a row holds ONE child (bar, milestone, unplaced or doubt), edges carry the RFC 9253 relation words, progress asks the outcome registry (`TaskOutcomes`), no lane (G7). The kinds, paths and words are the typed objects of the contract (`RendererKey`, `GanttKind`, `GanttPath`, `ValueWord`); a word the contract does not list cannot be emitted. Kit row `run_renderer_contract`. The fs-interfaces and fs-kernel-decision pins move to 0.7.2. Written with the help of Claude Sonnet 5.5 (Anthropic).
+
 ## 0.7.2
 
 Working version, only lightly tested, may change. Packaging fix (patch, no code change; AI-assisted by Claude Sonnet 5.5): the tag run of 0.7.1 did not start (`startup_failure`, 0 jobs) because the release caller granted no `actions: read`, which the reusable release workflow of fs-tool-release needs; the caller grants it now, so the RPM and the Windows package of the module are built from this tag. The crates and the code are those of 0.7.1. 0.7.0 stays in the index; `^0.7` resolves to the newest 0.7.x (card of the 0.7.1 section: it said "0.7.0 is to be yanked", which is not needed).

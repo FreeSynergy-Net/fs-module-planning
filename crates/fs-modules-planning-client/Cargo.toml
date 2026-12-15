@@ -14,7 +14,7 @@ name = "fs_modules_planning_client"
 
 [dependencies]
 fs-rpc = { version = "0.7.0", registry = "freesynergy" }
-fs-interfaces = { version = "0.7.0", registry = "freesynergy" }
+fs-interfaces = { version = "0.7.2", registry = "freesynergy" }
 fs-jscalendar = { version = "0.1", registry = "freesynergy" }
 # The checked names of the contract (`CommandKey`).
 fs-types = { version = "0.1", registry = "freesynergy" }

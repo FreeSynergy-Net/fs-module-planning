@@ -26,6 +26,16 @@ pub enum EdgeKind {
 }
 
 impl EdgeKind {
+    /// The RFC 9253 relation this tie is (held by the predecessor).
+    pub const fn relation(self) -> Relation {
+        match self {
+            Self::FinishToStart => Relation::FinishToStart,
+            Self::FinishToFinish => Relation::FinishToFinish,
+            Self::StartToStart => Relation::StartToStart,
+            Self::StartToFinish => Relation::StartToFinish,
+        }
+    }
+
     /// Does the edge keep the successor from STARTING (and so make it "blocked")?
     pub const fn blocks_start(self) -> bool {
         matches!(self, Self::FinishToStart | Self::StartToStart)
