@@ -6,21 +6,26 @@ use fs_interfaces::object::{Keyed, Node, Renderer};
 
 use super::chart::ChartBuilder;
 use super::reading::TasksReading;
+use crate::model::TaskOutcomes;
 use crate::plan::{ScheduleError, plan_of};
 use crate::time::Zone;
 
 /// Renders a tree of tasks (see the module doc for its shape) as a Gantt chart: rows with bars, milestones, unplaced marks or
 /// doubts, and the ties between them. `plan_of` runs inside; the same tree always gives the same chart.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct GanttRenderer {
     viewer: Option<Zone>,
+    outcomes: TaskOutcomes,
 }
 
 impl GanttRenderer {
     /// A renderer for a viewer in `viewer` (the zone a floating start counts in); `None` = no zone, a floating start is a doubt.
     #[must_use]
     pub fn new(viewer: Option<Zone>) -> Self {
-        Self { viewer }
+        Self {
+            viewer,
+            outcomes: TaskOutcomes::standard(),
+        }
     }
 }
 
@@ -43,6 +48,7 @@ impl Renderer for GanttRenderer {
             tasks: &tasks,
             plan: &plan,
             viewer: self.viewer.as_ref(),
+            outcomes: &self.outcomes,
         }
         .build()
         .map_err(|_| Refusal::saying(&kinds::INTERNAL, ""))

@@ -43,6 +43,20 @@ pub enum Doubt {
     FloatingStart,
 }
 
+impl Doubt {
+    /// The word of the doubt, as a view names it.
+    #[must_use]
+    pub const fn word(self) -> &'static str {
+        match self {
+            Self::NoDuration => "no-duration",
+            Self::UnreadableDuration => "unreadable-duration",
+            Self::UnreadableZone => "unreadable-zone",
+            Self::UnreadableStart => "unreadable-start",
+            Self::FloatingStart => "floating-start",
+        }
+    }
+}
+
 /// The zone a start counts in: the task's own, or the viewer's for a floating time.
 fn zone_of(task: &Task, viewer: Option<&Zone>) -> Result<Zone, Doubt> {
     match task.time_zone.as_deref() {

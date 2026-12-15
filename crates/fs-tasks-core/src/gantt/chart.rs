@@ -9,8 +9,8 @@ use fs_interfaces::object::renderer_contract::{ContractProblem, GanttRelation};
 
 use super::iso::Spelling;
 use super::vocabulary::Vocabulary;
-use super::words::Words;
 use crate::Task;
+use crate::model::{TaskOutcome, TaskOutcomes};
 use crate::plan::{Doubt, Planned, TaskPlan, edges_of};
 use crate::time::Zone;
 
@@ -19,6 +19,7 @@ pub(super) struct ChartBuilder<'a> {
     pub(super) tasks: &'a [Task],
     pub(super) plan: &'a TaskPlan,
     pub(super) viewer: Option<&'a Zone>,
+    pub(super) outcomes: &'a TaskOutcomes,
 }
 
 impl ChartBuilder<'_> {
@@ -70,7 +71,7 @@ impl ChartBuilder<'_> {
         let uid = task.uid.as_str();
         let critical = Spelling::flag(self.plan.critical.has_task(uid));
         if let Some(doubt) = doubts.get(uid) {
-            return Vocabulary::node(&vocabulary.doubt, "", &[("what", Words::doubt(*doubt))]);
+            return Vocabulary::node(&vocabulary.doubt, "", &[("what", doubt.word().to_owned())]);
         }
         let placed = self.plan.planned.iter().find(|p| p.uid == uid);
         match placed {
@@ -81,23 +82,24 @@ impl ChartBuilder<'_> {
                 "",
                 &[("at", Spelling::instant(p.start)), ("critical", critical)],
             ),
-            Some(p) => Self::bar(vocabulary, task, p, critical),
+            Some(p) => self.bar(vocabulary, task, p, critical),
         }
     }
 
     fn bar(
+        &self,
         vocabulary: &Vocabulary,
         task: &Task,
         planned: &Planned,
         critical: String,
     ) -> Result<Node, ContractProblem> {
-        let percent =
-            task.percent_complete
-                .unwrap_or(if task.effective_progress() == "completed" {
-                    100
-                } else {
-                    0
-                });
+        let percent = task.percent_complete.unwrap_or_else(|| {
+            if self.outcomes.of(task).is_some_and(TaskOutcome::completes) {
+                100
+            } else {
+                0
+            }
+        });
         Vocabulary::node(
             &vocabulary.bar,
             "",
@@ -117,7 +119,8 @@ impl ChartBuilder<'_> {
             .iter()
             .filter(|e| known.contains(e.from.as_str()) && known.contains(e.to.as_str()))
             .map(|e| {
-                let relation = GanttRelation::parse(&Words::relation(e.kind))?;
+                let relation =
+                    GanttRelation::parse(&e.kind.relation().as_str().to_ascii_uppercase())?;
                 Vocabulary::node(
                     &vocabulary.edge,
                     "",

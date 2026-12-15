@@ -8,7 +8,7 @@
 //! 1. The root is a grouping node of kind `Tasks`; its children are the tasks, in the order they are drawn.
 //! 2. A task is a node of kind `Task` (the JSCalendar type), `id` = its `uid`.
 //! 3. Its values carry the JSCalendar names `title`, `start` (local date-time), `timeZone`, `estimatedDuration` (ISO 8601),
-//!    `percentComplete` (0..100) and `progress`; a value that is not given is missing.
+//!    `percentComplete` (0..100), `progress` and, if known, `outcome` (the name of how it ended); a value that is not given is missing.
 //! 4. A tie is a child of the task, of kind `Relation`, `id` = the other task's `uid`, with the value `relation` (the key of
 //!    [`Relation`](crate::Relation), held by the predecessor as in RFC 9253) and, for a temporal tie, an optional `gap` (ISO 8601,
 //!    may be negative).
@@ -22,6 +22,5 @@ mod iso;
 mod reading;
 mod renderer;
 mod vocabulary;
-mod words;
 
 pub use renderer::GanttRenderer;

@@ -4,7 +4,7 @@
 use fs_interfaces::module::{Refusal, kinds};
 use fs_interfaces::object::Node;
 
-use crate::model::Relation;
+use crate::model::{OUTCOME_KEY, Relation};
 use crate::{TASK_TYPE, Task};
 
 /// The kind of the grouping root.
@@ -58,6 +58,9 @@ impl TasksReading {
             progress: text("progress"),
             ..Task::default()
         };
+        if let Some(name) = value(node, "outcome") {
+            task.set_vendor(OUTCOME_KEY, serde_json::json!({ "name": name }));
+        }
         for tie in &node.children {
             Self::tie(&mut task, tie)?;
         }

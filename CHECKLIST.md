@@ -9,3 +9,5 @@ These are the open items for this repo.
 - [x] (2026-12-15) N2 and N3 of the bound (3d): `OutcomeProblem` is `#[non_exhaustive]`; `max_chars = 0` is refused at load.
 - [x] (2026-12-15) Length bound for `Reason` and `Station` as data at the edge (3d N1, TV-2): `[facts] max_chars` in `data/outcomes.toml`, `TaskOutcomes::fact_limits().facts(reason, place)`; a command that takes the facts must go through it.
 - [ ] Plan: the task ids in `TaskPlan` (`unplaced`, `doubts`) are bare strings (old module stock); give them a typed task reference when the task type moves to it (advisor nit, G2).
+- [ ] Gantt renderer (G3, 3d): switch to the contract's named constants once interfaces exports them (kind and path strings are passed to `GanttKind::parse` once in `vocabulary.rs`).
+- [ ] Gantt renderer (G3, 3d): if the contract allows values on `gantt.doubt`, also carry the placed start and end.
