@@ -4,7 +4,7 @@ Version = tag.
 
 ## Unreleased
 
-G1/G2 (Gantt data): `plan::critical_path` (tasks with no slack and the ties that fix their successor) and `plan::plan_of(tasks, viewer)` with `item_of` (a task as scheduler item: `estimatedDuration`, own `start` in its zone; no duration = zero length, nothing guessed) returning `TaskPlan { planned, critical, unplaced }`. Pure, additive. Written with AI help (Claude Sonnet 5.5).
+G1/G2 (Gantt data): `plan::critical_path` (tasks with no slack and the ties that fix their successor) and `plan::plan_of(tasks, viewer)` with `item_of` (a task as scheduler item: `estimatedDuration`, own `start` in its zone; no duration = zero length, nothing guessed) returning `TaskPlan { planned, critical, unplaced, doubts }`; `doubts` names what was zeroed or dropped (no or unreadable duration, unreadable zone or start, floating start with no viewer zone), so nothing is silent. Pure, additive. Written with AI help (Claude Sonnet 5.5).
 
 W-2 (first module MSI): the release caller now builds the Windows target (`windows-targets: "x86_64"`) and pins fs-tool-release `98138c0e`: the next tag also ships ONE machine-wide MSI `fs-module-planning-<version>-windows-x86_64.msi` (service at `C:\Program Files\FreeSynergy\modules\planning\service.exe`, rights inherited from Program Files; ADR 0051 Windows addendum, accepted 2026-12-15). Unsigned until SignPath runs (SmartScreen warning). Not proven for this module yet: an install of this MSI on a Windows runner (only the fixture probe `windows-msi-probe` and the data MSI of fs-tasks are), the service start on Windows. Working version, may change. Written with AI help (Claude Sonnet 5.5, controller C2).
 

@@ -1,7 +1,7 @@
 //! From tasks to a plan: starts, durations, ties, the critical path and what cannot be placed.
 
 use chrono::{Duration, TimeZone, Utc};
-use fs_tasks_core::plan::plan_of;
+use fs_tasks_core::plan::{Doubt, plan_of};
 use fs_tasks_core::{Relation, Task};
 
 fn task(uid: &str, start: Option<&str>, duration: Option<&str>) -> Task {
@@ -47,4 +47,40 @@ fn a_task_with_no_duration_is_a_milestone_and_a_cycle_is_refused() {
     a.relate("b", Relation::FinishToStart);
     b.relate("a", Relation::FinishToStart);
     assert!(plan_of(&[a, b], None).is_err());
+}
+
+#[test]
+fn nothing_is_zeroed_or_dropped_silently() {
+    let no_duration = task("n", Some("2026-01-05T00:00:00"), None);
+    let bad_duration = task("d", Some("2026-01-05T00:00:00"), Some("two days"));
+    let mut bad_zone = task("z", Some("2026-01-05T00:00:00"), Some("P1D"));
+    bad_zone.time_zone = Some("Nowhere/Land".into());
+    let bad_start = task("s", Some("yesterday"), Some("P1D"));
+    let mut floating = task("f", Some("2026-01-05T00:00:00"), Some("P1D"));
+    floating.time_zone = None;
+    let fine = task("ok", Some("2026-01-05T00:00:00"), Some("P1D"));
+    let plan = plan_of(
+        &[
+            no_duration,
+            bad_duration,
+            bad_zone,
+            bad_start,
+            floating,
+            fine,
+        ],
+        None,
+    )
+    .expect("plan");
+    assert_eq!(
+        plan.doubts,
+        [
+            ("n".into(), Doubt::NoDuration),
+            ("d".into(), Doubt::UnreadableDuration),
+            ("z".into(), Doubt::UnreadableZone),
+            ("s".into(), Doubt::UnreadableStart),
+            ("f".into(), Doubt::FloatingStart),
+        ]
+    );
+    // the doubtful starts are not placed, and they are named as unplaced too
+    assert_eq!(plan.unplaced, ["f", "s", "z"]);
 }

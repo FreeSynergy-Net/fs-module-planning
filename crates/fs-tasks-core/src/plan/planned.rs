@@ -1,8 +1,8 @@
 //! The plan of a set of tasks: what a Gantt view draws, from the tasks themselves.
 //!
 //! Pattern: Adapter (a [`Task`] to the [`Item`] of the scheduler) + Facade (`plan_of`: edges, schedule, critical path in
-//! one call). Pure; nothing is stored. Nothing is guessed: a task with no `estimatedDuration` has length zero, and a task
-//! with no start that no placed task leads to is listed as unplaced.
+//! one call). Pure; nothing is stored. Nothing is guessed and nothing is dropped silently: a task with no or an unreadable `estimatedDuration` has length zero and a
+//! doubt, a start that cannot be placed is a doubt, and a task with no start that no placed task leads to is unplaced.
 
 use std::collections::BTreeSet;
 
@@ -23,32 +23,70 @@ pub struct TaskPlan {
     pub critical: CriticalPath,
     /// The tasks (`uid`s, sorted) with no start and no placed predecessor: shown as such, never guessed.
     pub unplaced: Vec<String>,
+    /// What was zeroed or dropped on the way, per task (`uid`), so nothing is silent: a view draws "length unknown" or names
+    /// the broken data. In the order of `tasks`; a task with nothing to doubt is not listed.
+    pub doubts: Vec<(String, Doubt)>,
+}
+
+/// What is wrong or missing in the data of one task, so a view can say it instead of drawing a guess.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Doubt {
+    /// The task has no `estimatedDuration`: its length is unknown (it is planned with length zero).
+    NoDuration,
+    /// Its `estimatedDuration` cannot be read (planned with length zero).
+    UnreadableDuration,
+    /// Its `timeZone` is not a known zone (its start is not placed).
+    UnreadableZone,
+    /// Its `start` is not a local date-time (not placed).
+    UnreadableStart,
+    /// Its start floats (no `timeZone`) and no viewer zone was given (not placed).
+    FloatingStart,
 }
 
 /// The scheduler's view of one task: its `estimatedDuration` (zero when it has none or an unreadable one) and its own
-/// `start`, placed in its `timeZone`, or in `viewer` when the time floats.
+/// `start`, placed in its `timeZone`, or in `viewer` when the time floats. What had to be given up is in the doubts.
 #[must_use]
-pub fn item_of(task: &Task, viewer: Option<&Zone>) -> Item {
-    let duration = task
-        .estimated_duration
-        .as_deref()
-        .and_then(|d| parse_gap(d).ok())
-        .unwrap_or_else(Duration::zero);
-    let zone = match task.time_zone.as_deref() {
-        Some(name) => Zone::parse(name).ok(),
-        None => viewer.cloned(),
+pub fn item_of(task: &Task, viewer: Option<&Zone>) -> (Item, Vec<Doubt>) {
+    let mut doubts = Vec::new();
+    let duration = match task.estimated_duration.as_deref() {
+        None => {
+            doubts.push(Doubt::NoDuration);
+            Duration::zero()
+        }
+        Some(text) => parse_gap(text).unwrap_or_else(|_| {
+            doubts.push(Doubt::UnreadableDuration);
+            Duration::zero()
+        }),
     };
-    let fixed_start = task
-        .start
-        .as_deref()
-        .and_then(|s| parse_local(s).ok())
-        .zip(zone)
-        .map(|(local, zone)| zone.to_utc(local));
-    Item {
+    let fixed_start = task.start.as_deref().and_then(|text| {
+        let Ok(local) = parse_local(text) else {
+            doubts.push(Doubt::UnreadableStart);
+            return None;
+        };
+        let zone = match task.time_zone.as_deref() {
+            Some(name) => match Zone::parse(name) {
+                Ok(zone) => zone,
+                Err(_) => {
+                    doubts.push(Doubt::UnreadableZone);
+                    return None;
+                }
+            },
+            None => match viewer {
+                Some(zone) => zone.clone(),
+                None => {
+                    doubts.push(Doubt::FloatingStart);
+                    return None;
+                }
+            },
+        };
+        Some(zone.to_utc(local))
+    });
+    let item = Item {
         uid: task.uid.clone(),
         duration,
         fixed_start,
-    }
+    };
+    (item, doubts)
 }
 
 /// Plan `tasks`: their dependency ties, the schedule and the critical path.
@@ -56,7 +94,13 @@ pub fn item_of(task: &Task, viewer: Option<&Zone>) -> Item {
 /// # Errors
 /// The [`ScheduleError`] of the scheduler (a dependency cycle, or dates out of range).
 pub fn plan_of(tasks: &[Task], viewer: Option<&Zone>) -> Result<TaskPlan, ScheduleError> {
-    let items: Vec<Item> = tasks.iter().map(|t| item_of(t, viewer)).collect();
+    let mut items = Vec::with_capacity(tasks.len());
+    let mut doubts = Vec::new();
+    for task in tasks {
+        let (item, found) = item_of(task, viewer);
+        items.push(item);
+        doubts.extend(found.into_iter().map(|d| (task.uid.clone(), d)));
+    }
     let edges = edges_of(tasks);
     let planned = schedule(&items, &edges)?;
     let critical = critical_path(&planned, &edges);
@@ -71,5 +115,6 @@ pub fn plan_of(tasks: &[Task], viewer: Option<&Zone>) -> Result<TaskPlan, Schedu
         planned,
         critical,
         unplaced,
+        doubts,
     })
 }

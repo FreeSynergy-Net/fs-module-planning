@@ -12,6 +12,6 @@ mod schedule;
 
 pub use critical::{CriticalPath, critical_path};
 pub use graph::{Edge, EdgeKind, cycles, edges_of, path_closing_cycle};
-pub use planned::{TaskPlan, item_of, plan_of};
+pub use planned::{Doubt, TaskPlan, item_of, plan_of};
 pub use readiness::{Readiness, readiness_of, readiness_with};
 pub use schedule::{Item, Planned, ScheduleError, schedule};
