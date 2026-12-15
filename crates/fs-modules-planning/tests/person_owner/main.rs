@@ -65,7 +65,14 @@ fn the_program_starts_and_serves_with_the_me_the_person_service_made_at_its_star
                     }
                 }
             };
-            common::invoke(&c.client, COMMAND_CREATE, "", &[]).await
+            // the service found decides: an older installed one takes no argument, since person 0.7.1 `me.create` asks the name of the first
+            // person ("your name is needed"), so the name is only given when it is asked for
+            let plain = common::invoke(&c.client, COMMAND_CREATE, "", &[]).await;
+            if plain.failed && plain.detail.contains("your name is needed") {
+                common::invoke(&c.client, COMMAND_CREATE, "", &[("name", "Test Owner")]).await
+            } else {
+                plain
+            }
         })
     };
     let first = create(&home);
