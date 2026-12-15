@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+W-2 (first module MSI): the release caller now builds the Windows target (`windows-targets: "x86_64"`) and pins fs-tool-release `98138c0e`: the next tag also ships ONE machine-wide MSI `fs-module-planning-<version>-windows-x86_64.msi` (service at `C:\Program Files\FreeSynergy\modules\planning\service.exe`, rights inherited from Program Files; ADR 0051 Windows addendum, accepted 2026-12-15). Unsigned until SignPath runs (SmartScreen warning). Not proven for this module yet: an install of this MSI on a Windows runner (only the fixture probe `windows-msi-probe` and the data MSI of fs-tasks are), the service start on Windows. Working version, may change. Written with AI help (Claude Sonnet 5.5, controller C2).
+
 TV-2 (tasks outcome registry): `fs-tasks-core` gets `TaskOutcomes` (done, failed, cancelled, skipped as data in `data/outcomes.toml`), `OutcomeFacts` (reason, where; who and when come from the stamped command), `Task::end`, `Completion` (complete % and ended % over all steps) and `readiness_with`; `readiness_of` keeps its answers and now asks the entries, so `skipped` frees the next task. Additive; not yet served as a command (seam with the door is a card). Written with AI help (Claude Sonnet 5.5).
 
 M2 (advisor 3d, 14.12.2026): the dev `[patch]` uses git rev pins (fs-kernel-interfaces b324e63f, fs-kernel-rpc b9e7587e, fs-module-person 1a34a2d0), no local paths, so CI can build the branch. Written with AI help (Claude Sonnet 5.5).

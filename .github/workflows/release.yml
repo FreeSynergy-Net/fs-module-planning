@@ -1,4 +1,4 @@
-# Release of the module `planning` on a version tag (fs-release caller, pinned): ONE arch RPM `fs-module-planning` (kind module).
+# Release of the module `planning` on a version tag (fs-release caller, pinned): ONE arch RPM `fs-module-planning` (kind module) and, with windows-targets x86_64, ONE machine-wide Windows MSI (ADR 0051 addendum, accepted 2026-12-15).
 name: release
 on:
   push: { tags: ["v*"] }
@@ -9,7 +9,7 @@ permissions:
   packages: write
 jobs:
   release:
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@2a63db92f5f04c45a3e512978aa65ad78ad143f0
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@98138c0e00be265976ed89aaace9387932d7ea2a
     with:
       kind: module
       # `name` is the HOST module name (RPM = fs-module-planning), not the repo name; `binaries` is exactly the one service.
@@ -19,7 +19,7 @@ jobs:
       # The test variant with a fixed owner (feature fake-owner) is never shipped.
       ignore-binaries: fs-modules-planning-fixed-owner
       macos: false
-      windows-targets: ""
+      windows-targets: "x86_64"
     secrets:
       GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
       GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
