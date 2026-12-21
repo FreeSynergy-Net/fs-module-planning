@@ -12,3 +12,130 @@ These are the open items for this repo.
 - [ ] 15.12. `tests/person_owner` must start the person service of the LOCK, never one installed on the machine (`modules/person/service` is looked for before the binary next to the program, so on a machine with an older package the test ran the old service and was green where CI was red). Needs a way to tell the person client where its program is (card at fs-person-service client: an explicit program path or a no-system-folder switch), then the test uses it.
 - [ ] Gantt renderer (G3, 3d): if the contract allows values on `gantt.doubt`, also carry the placed start and end.
 - [ ] Gantt renderer (G8, C4's G4/G5 first): `TimelineSource` from this tree in fs-components-timeline.
+- [ ] 21.12. Access tags as typed objects in the door · a typed access tag owned by a group, enforced once in the door, default deny; public export refused visibly; a security module needing a full review
+- [ ] 21.12. Assignee is any actor, not only a person · the assignee becomes a profile reference of any actor kind; the door decides who may assign whom; an AI assignee is always marked
+- [ ] 21.12. Board create fails with 400 on planning default board · Creating a board returns 400: the planning default board works only with exactly one board, and the kanban component sends the lane of the column; rule for now: one board means that one, else 400 with a reason; the form may need a field for the lane per column.
+- [ ] 21.12. Catalog-contract commit (a7a81333) must not land alone; rebase needed after lib-rank 2288714d · open
+- [ ] 21.12. Changed due date sent as UTC instant · A changed Due keeps the UTC instant, but the edit command wants a local date-time, so the edit is refused or shows UTC instead of local time; planning must accept or convert the instant
+- [ ] 21.12. Command-note code duplicated in planning and board; move it to fs-objects (needs a command field there) · open
+- [ ] 21.12. Computed schedule shown as a calendar scope · The critical path from plan::schedule shown as bars-in-time scope "schedule"
+- [ ] 21.12. Consumer adaptation for the calendar library version 0.1 in the planning module: match arms on RelativeTo and AlertAction need real cases instead of a catch-all; error conversion; alert literals to the constructor; participant fields in the facts file · Needed before the 0.1 switch of the shared calendar library.
+- [ ] 21.12. Copied service helpers between board and planning (cleanup) · argument, core-conversion, facts, board model, repo backend, rank and CSS-name copies remain; planned removal in the shared kit
+- [ ] 21.12. Day-off warning reads only official holidays · planning warns about a day off only for public holidays of the place, never for celebrated days
+- [ ] 21.12. Due-date form rejected on review (B-M1): routing must go through the FormTable kit; fix and new head needed · bug · open
+- [ ] 21.12. Edge kinds use standard relation words · Finish-to-start and similar edge kinds use the words of the RFC 9253 relation types or the calendar relation words, not own abbreviations
+- [ ] 21.12. Enum match candidates to objects · 8 kind-A, 1 kind-B, 1 kind-C, 8 duplicate blocks shared with board and tasks; dependency edge kinds, readiness states
+- [ ] 21.12. Export reads as its audience · an export reads through the door as the audience (everyone or a group), never as the owner
+- [ ] 21.12. Fact limits: facts as the only public way · the limits object must make its facts function the only public way and its character limit private, card in the planning checklist
+- [ ] 21.12. First module MSI on Windows · the planning module builds an MSI with Windows target set, then the other modules follow
+- [ ] 21.12. Flaky planning test with two-second heartbeat limit · The planning test for the person owner has a hard two-second heartbeat limit and builds the binary during the run; raise the limit or build first; observed once in CI on 25.11., watch it
+- [ ] 21.12. Gantt doubt carries placed start and end · If the contract allows values on the gantt doubt, carry the placed start and end too
+- [ ] 21.12. Git dev pin for texts pack · The planning crate depends on fs-texts-pack through a git dev pin (d4eb70c6) to replace at the next pin round
+- [ ] 21.12. Heartbeat of planning version 0.0.3 comes from commands.json line 3 · Heartbeat version wrong
+- [ ] 21.12. Import, export and query of tasks in the catalog · task.import and task.export (VTODO) and task.query; core already present
+- [ ] 21.12. Items.edit bypasses the planning rules · Planning edit skips the permission rules the create and delete calls use, so a bot under the same OS user can write; must be fixed before version 1
+- [ ] 21.12. KASKADE-05-K2: dead PENDING array in test every_command_key_is_on_the_capability_list · Simplify to "every key is known" next time the file is touched; CHANGELOG 0.1.2 names Param under fs-interfaces instead of fs-module.
+- [ ] 21.12. KASKADE-05-K4: args.rs doc for take_neighbour and Cargo.toml comment · Doc says neighbour card, but it now reads board and column too; remove the old "v0.1.3 has fs-interfaces v0.1.0" comment.
+- [ ] 21.12. Lane key as reference to person · The lane key of the planning module is declared as a reference to person (card RN-3b)
+- [ ] 21.12. Lane membership kinds and exact decimal work factor · Membership by field and by condition (reusing ConditionSpec), and the work factor as an exact decimal, never a float
+- [ ] 21.12. Lane objects LN-2 to LN-4 · lane settings profile (colour, working factor, default), lane reference step, time bars read the factor; the board side gets add-lane and lane settings
+- [ ] 21.12. Live watch for planning rows · Planning cannot be observed through rows@1.0.0 (the host reports watch unavailable); lane and lanes:assignee are not live; boards without a label contain every card and the watch does not split scope (service side); solve in the next planning wave with stage 4 steps B1 and B4
+- [ ] 21.12. M13: execution fields exception belongs to planning exec.rs · Document it in fs-tasks-core/src/model/exec.rs.
+- [ ] 21.12. M9: sample data from fs-tasks-app as planning test data, marked as sample data · First check what -testdata already covers.
+- [ ] 21.12. Newest event and calendars releases not checked against person 0.3.1 · The publish run took along the newest event and calendars releases; their fit with person 0.3.1 is not checked
+- [ ] 21.12. No command writes the task assignee; add it through task.edit with an assignee parameter (card F5) · open
+- [ ] 21.12. Old dependencies on the old organisation · The planning module still depends on old-organisation sources at tags and revisions, including a person revision
+- [ ] 21.12. One Gantt row per task · Each task gets one Gantt row with its bar, milestone or doubt as its one child, so unplaced tasks keep their row
+- [ ] 21.12. Other person passes every contract door · planning has no rights per person; not invented in this change (decision needed)
+- [ ] 21.12. Other system-given default names as text references · The default board of planning, group defaults and similar system names should become text references, one change per module when touched
+- [ ] 21.12. Outcomes end tasks and show facts · No command ends a task with the outcome yet and no form shows the facts (why, where); export mappings for skipped tasks are not written; the acting person should come from the profile once it exists
+- [ ] 21.12. Outline through the parent relation · Outline by relation parent, WBS derived, task.create with parent; after B4
+- [ ] 21.12. PARAM-SOURCE P2 and P5: lanes:column axis and source on task.create and card.move · Columns live only in layout.columns, no source returns them; then source on column for task.create and card.move.
+- [ ] 21.12. PARAM-SOURCE-K2: lanes.rs resolves the board twice, dead arm · column branch before chosen; header of lanes_column.rs says Projection, should say Contract test; order test only with default columns.
+- [ ] 21.12. Pin in the planning module to an old people commit must be cut before the rename · Test data is excluded, so nothing breaks today.
+- [ ] 21.12. PLAN-COLUMN part 1: task.create column optional, default first column · Column becomes optional on task.create (first column of the chosen board, default todo); card.move stays required (planning 0.1.3).
+- [ ] 21.12. PLAN-K2: stale texts in planning 0.1.0 · CHANGELOG first paragraph "Lock aus git", README version lines (DE line 44, EN line 16), semver.yml comment "both packages" (there are five).
+- [ ] 21.12. PLAN-K3: unclear whether a host with fs-interfaces 0.4.0 or 0.4.1 accepts the catalog with pending keys · Pending board.rename and board.delete keys; check before a host uses it; stable only with the capnp method Boards.rename/delete. (decision needed)
+- [ ] 21.12. PLAN-K4: default board_delete in fs-tasks-core reports "board.create" · interface/boards.rs:74 default message is wrong.
+- [ ] 21.12. PLAN-R2: check-sources flags 7 old findings in excluded crates · Decision needed: delete the crates (replaced by fs-modules-planning) or lift to the registry; the source gate is not loosened, red until then. (decision needed)
+- [ ] 21.12. PLAN-R4: commands.json exists twice (repo root and client data folder) · Wanted: one source, once a published crate can read it.
+- [ ] 21.12. PLAN-R5: conformance rules of the removed fs-tasks-testdata not covered · Checklist, trash and purge, subtasks, alerts, leak, series and read-only rights are not covered; add as module tests where needed.
+- [ ] 21.12. Planning 0.3.0 has no package; schema upgrade untested with real data · no real run with an old data file or with a running old service
+- [ ] 21.12. Planning 0.3.1 release: drop the temporary git-patch commit, update person service to 0.3.1 from registry, land, tag · branch prepared (planning-0-3-1-r2) but unreleased (started)
+- [ ] 21.12. Planning and person version pairing · the pairing planning and person can only be a minimum version; the tasks package cannot pin an exact pair; release notes state it honestly
+- [ ] 21.12. Planning and task-core crates on 0.7.0 are still built on the 0.6 contract · they need a release on the 0.7 interfaces before the starter can use them
+- [ ] 21.12. Planning apply checks order wrong · apply checks expect and step before known (core.rs:158-163), so an unknown command with a broken expect gives 400 instead of 404; cosmetic
+- [ ] 21.12. Planning B3 scope resolved on subscribe · Resolve the scope to an ID when subscribing; unknown gives 404; the name comparison in ScopeMemo loses silently after a rename (with B2b)
+- [ ] 21.12. Planning B4 update pump is too slow · The pump costs boards times reads per change (scope.rs:50-57); determine board membership once per change; later
+- [ ] 21.12. Planning brute-force fix: 400-run log missing · At the next tag REV_RUNS=400 must be run; the log of 400 runs with durations is missing
+- [ ] 21.12. Planning brute-force fix: CHANGELOG time is local only · "under 8 s" holds locally; CI takes 19 to 24 s
+- [ ] 21.12. Planning brute-force fix: cycles over ghost nodes not guaranteed · The header says every kind of graph, but cycles through ghost nodes are not guaranteed
+- [ ] 21.12. Planning brute-force fix: REV_RUNS below 8 fails · With REV_RUNS under 8 the asserts fail
+- [ ] 21.12. Planning card leaves a board through edit · A card leaves its board when edited (from task.edit); changes(scope) costs heads times tasks
+- [ ] 21.12. Planning CHANGELOG cleanup · The planning changelog holds 85 German lines to clean up
+- [ ] 21.12. Planning CHANGELOG line about 07bf0946 · The line "not on main yet" must be corrected before the tag
+- [ ] 21.12. Planning CHANGELOG names fs-person-service as dev-dependency · planning and event CHANGELOG entries name fs-person-service as dev-dependency (it sits under dependencies); one sentence of the R2 line is outdated
+- [ ] 21.12. Planning CHANGELOG pin line under the wrong version · The pin line is under 0.0.5 but not in tag v0.0.5; move it to 0.0.6 at the next version step; comment "v0.1.3 has fs-interfaces v0.1.0" in crates/fs-modules-planning/Cargo.toml is outdated
+- [ ] 21.12. Planning CHANGELOG windows-sys contradiction · Entry for fs-tasks-sample says 0.61.2 to 0.52.0, later back to 0.61.2; name fs-lib-jscontact in the new entry
+- [ ] 21.12. Planning checklist open items · command and forms, export mappings, the owner profile, typed reason and station, cards for no-contract tasks
+- [ ] 21.12. Planning client cannot find the packaged person service · the client looks next to itself or in usr/bin, but the package installs it under libexec; if person is not running, planning cannot start it
+- [ ] 21.12. Planning command keys and built-in lists grow by string chains · any new command or list needs edits in several files; drift risk
+- [ ] 21.12. Planning contract doors: CI red until pins exist; local patch and uncommitted lock · raise minimum versions to released versions at landing
+- [ ] 21.12. Planning contract version 0.1.4 round · Planning carries the single word list in Progress and a contract version 0.1.4
+- [ ] 21.12. Planning dialog shows raw field names (labels from the parameter) and the delete question does not name the card · Real remaining gap after the proof was corrected; the contract fields must carry the card title.
+- [ ] 21.12. Planning forms declare their type · No planning form declares the type it shows; a named skip in the conformance allow-list stays until the forms declare it
+- [ ] 21.12. Planning has no deny.toml · The licence gate is missing for planning
+- [ ] 21.12. Planning is not owner-only and lacks a second lock · planning checks capabilities and the board delete right only, with no "not a person" second lock; left open for the run-seat rules
+- [ ] 21.12. Planning kinds Baseline, Risk and Collection · Baseline as a memento, Risk, and Collection (portfolio); after K3
+- [ ] 21.12. Planning loader runs cost kind kit · The planning loader must call the cost kind kit run; kit runs are not done by anyone yet
+- [ ] 21.12. Planning module builds from a start value with the owner ready · the owner lookup with retry moves to the service binary, planning needs no link to person in stage 1
+- [ ] 21.12. Planning module carries old parameter words · Planning 0.3.1 has parameter words number and time in its command file, which the new host must refuse as too old, not half-read (condition of the first-version step)
+- [ ] 21.12. Planning picture-review fixes S1 and S2 · A damaged task (zone, due, start or estimated duration broken) fails the whole page; omit the due date per card; UTC outside years 0000 to 9999 is not RFC 3339 (not caught for due_instant)
+- [ ] 21.12. Planning picture-review fixes S3 and S4 · Contract comment: time at facts in RFC 3339, progress scale 0 to 100; forms.json field progress (text) and channel progress-to-percent are confusing, rename or comment
+- [ ] 21.12. Planning picture-review fixes S5 and pre-V1 test · CHANGELOG (German) says board is optional in commands.json; before V1 test the time-change gap and the double hour
+- [ ] 21.12. Planning release plan without a fake owner · The release plan still uses a fake owner (binary does not start until S3-7b); needs PersonServiceOwner
+- [ ] 21.12. Planning release with bars-in-time for due tasks · raise the contract version (now 0.1.2) so a version requirement can tell the release apart
+- [ ] 21.12. Planning rule: group "Evening" in day.toml
+- [ ] 21.12. Planning rules do not refuse column create and column limit · these commands are missing from the known list; no effect today because the provider supports both
+- [ ] 21.12. Planning service does not start in a container (host-notice-data-no-socket)
+- [ ] 21.12. Planning small docs and drop items from fix beat race
+- [ ] 21.12. Planning store open reports busy · Opening the store reports busy so that a hung store does not count as alive (fix beat race K-A, commit 4a84a8d7)
+- [ ] 21.12. Planning test file split exists only locally · the split commit is not pushed; the pushed single file has 328 lines and breaks the length rule
+- [ ] 21.12. Planning test name "serves" checks no real call
+- [ ] 21.12. Progress per project
+- [ ] 21.12. Project calculators: work breakdown numbering, critical path, buffers, earned value, budget status, overload · Calculators are small libraries over module data, store nothing
+- [ ] 21.12. Project file formats: task list format and CSV; read-only for the Microsoft Project XML
+- [ ] 21.12. Rank library moves to its own repo · the rank crate is in two repos (planning and board) and both move to the rank library repo, no rename
+- [ ] 21.12. Read commands missing in planning and person · planning and person offer no get, list or search commands, so AI and scripts cannot read tasks
+- [ ] 21.12. Read doors not screened per record; no rules test for reads · reads are always allowed; per-person rights need the screening step
+- [ ] 21.12. Readiness asks the outcome, not a fixed word list · "finished" and "frees the next task" come from the outcome entry; blocked stays derived, never stored
+- [ ] 21.12. Real rights per person for the "may" list: today only the owner is allowed through the socket, and "may" lists provider capabilities; comes with multi-user, groups and Kanidm
+- [ ] 21.12. Reason as a full problem object · Reason as a full RFC 7807 problem (type, title, detail) when a command takes it
+- [ ] 21.12. Recurrence rule column is empty · the recurrenceRule column waits for the JSCalendar conversion, which is missing
+- [ ] 21.12. Relation commands in the catalog · relation.create and relation.delete per RFC 9253 plus the gap; after B4
+- [ ] 21.12. Reminder check point · Not checked yet
+- [ ] 21.12. Rename fs-modules-planning to fs-module-planning · Module rename with its client and sample crates
+- [ ] 21.12. Rename task edit to task update · the base function word is update (three of four record modules use it)
+- [ ] 21.12. Repin of planning test data to fs-tasks testdata after the person directory move (P-2)
+- [ ] 21.12. Research: working time, baseline and cost · Working time (RFC 7953), baseline, cost (MSPDI, ISO 4217, earned value); check the cpm-planner-core crate
+- [ ] 21.12. Review b2 items: SOLL 4 (page loads all cards before skip and limit) is fixed for the layout but still reads all tasks; SOLL 6 (description without content type) open (started)
+- [ ] 21.12. Review planning-no-anchor follow-ups · Five items: test that undo and revert are refused in sample mode (a mutant survives); owner tests use a short deadline (each takes about 30 seconds); owner-unreachable message says has no me yet instead of person service not reachable; README paragraph for --sample only in English; process test of --sample over the socket
+- [ ] 21.12. Sample data for planning via --sample · A documented --sample command for planning, like the person service has, with no seed file
+- [ ] 21.12. Seller is a group profile · a shop is a group; proposals are attributed to its group profile; waits for the profile reference step
+- [ ] 21.12. Silent database schema upgrade with no question and no backup · planning 0.3.x and the object library migrate the database file on first write; older versions refuse the file; the downgrade is possible only with a copy made beforehand; a guard step (ask, copy first) is designed but not built (decision needed)
+- [ ] 21.12. Skipped frees the next task, failed and cancelled do not · decision: the flags are data per outcome, so the person can change them later without code (decision needed)
+- [ ] 21.12. Sprints · Not verified; Jira help page gave 404
+- [ ] 21.12. STEP-KONFLIKT-K3: task.edit reports a repeat twice · Part done 03.12 (planning 0.3.0, test step_reuse.rs:134). Open: old lines without fingerprint stay silent repeats, task.delete repeat gives 404, task.edit with expect gives 409, two STEP_REUSED constants with different meanings. (started)
+- [ ] 21.12. SW-6 review MUST items: place() pins every card, so progress and label stop following (fix in fs-tasks-core, prefix of the target column only); forms.json 1.1 and order, create and remove are missing (SW-8 blocked); task.create leaves a task without uid after a placement error (double create)
+- [ ] 21.12. task.create: "board" is optional (single board); otherwise planning refuses the create gesture from the component (fs-components v0.0.35 sends no lane); strict test "required parameter means ! channel" from forms.txt (REVIEW-sw6-r1 SOLL 1, before SW-8)
+- [ ] 21.12. task.edit lacks the time zone · the planning command for editing a task does not know timeZone
+- [ ] 21.12. TaskFilter.linkedTo for questions about a decision · Adds a filter so tasks can show which decision they implement
+- [ ] 21.12. Tests for the tasks cut · ten cases: completion percents, refusal without reason or place, readiness after skipped and failed, export mapping, Markdown round trip, hand-edit proposal, git commit grouping, untagged task not exported, new outcome without code, readiness never stores blocked
+- [ ] 21.12. Two completion percents · complete percent and ended percent over all steps, computed and never stored
+- [ ] 21.12. Typed task references in plans · The task ids in the plan (unplaced, doubts) are bare strings; give them a typed task reference when the task type moves
+- [ ] 21.12. Version bump with the next planning release · The removal of the rank member needs no version bump now; the semver workflow step is removed and comes back with the next planning release
+- [ ] 21.12. Versions shown by check-system differ from installed packages · The check-system output shows person 0.0.3 and planning 0.1.1 while the installed packages are 0.3.1 and 0.3.2; not yet checked whether intended
+- [ ] 21.12. Views for soon, anytime and someday · Add the date scope rule for the three views (soon, anytime, someday) to the planning form source; the agenda view of the calendar exists already.
+- [ ] 21.12. Weather conditions on tasks and events · The task or event carries a condition spec as an extension property; planning evaluates it; a weather test answers yes, no or open (open when a place, time or forecast is missing)
+- [ ] 21.12. Windows: the planning service binds only the Unix socket and the heartbeat is a null object on Windows, so no calendar window without a real heartbeat · Windows support for the planning service.
+- [ ] 21.12. Idea: distribute tasks to foreign AIs and merge issues from several sources (planning plus import adapters); foreign tools by MCP behind our own interface with a description of abilities · Later (user, 29.11)
