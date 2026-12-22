@@ -5,8 +5,8 @@
 
 use std::collections::BTreeSet;
 
+use fs_module_planning_tasks_core::{Boards, TaskItems, TaskRepo};
 use fs_objects::{Activity, ObjectId};
-use fs_tasks_core::{Boards, TaskItems, TaskRepo};
 
 /// The scope of one board.
 #[derive(Clone, Copy)]
@@ -34,7 +34,7 @@ impl Scope {
         let Some(before) = a.change_set().ok().and_then(|c| c.before) else {
             return false;
         };
-        let Ok(task) = fs_tasks_core::Task::from_value(before.content) else {
+        let Ok(task) = fs_module_planning_tasks_core::Task::from_value(before.content) else {
             return false;
         };
         let b = &board.board;

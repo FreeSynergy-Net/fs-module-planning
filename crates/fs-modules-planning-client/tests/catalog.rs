@@ -1,7 +1,7 @@
 //! The command catalog file of the module: commands by capability key of the contract, with their arguments, and the duties of the host
 //! towards the file.
 
-use fs_modules_planning_client::Catalog;
+use fs_module_planning_client::Catalog;
 
 /// The command keys that are not on the capability list of fs-interfaces 0.4.0 yet (a change of THAT repo, 0.4.1); the test below is red as soon
 /// one is known, so this list is cut then, never widened.
@@ -113,7 +113,7 @@ fn a_broken_catalog_is_refused_with_the_reason() {
 fn the_file_keeps_the_duties_of_the_host() {
     let text = include_str!("../../../catalog/commands.json");
     let doc: serde_json::Value = serde_json::from_str(text).unwrap();
-    let module = fs_modules_planning_client::SOCKET_PROGRAM;
+    let module = fs_module_planning_client::SOCKET_PROGRAM;
     assert_eq!(doc["module"], module);
     assert_eq!(doc["contract"], doc["module"]);
     assert_eq!(doc["scope"], "own-contract");
@@ -161,11 +161,11 @@ fn the_file_and_the_service_use_the_same_keys() {
     let catalog = Catalog::bundled();
     for key in catalog.keys() {
         assert!(
-            fs_modules_planning::CAPABILITIES.contains(&key),
+            fs_module_planning::CAPABILITIES.contains(&key),
             "{key}: the service does not report it"
         );
     }
-    for id in fs_modules_planning::CAPABILITIES {
+    for id in fs_module_planning::CAPABILITIES {
         assert!(
             !id.starts_with("planning."),
             "{id}: the service reports contract ids"

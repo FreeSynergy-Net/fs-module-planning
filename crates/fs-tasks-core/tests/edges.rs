@@ -3,7 +3,7 @@
 mod common;
 
 use common::{repo, setup, t};
-use fs_tasks_core::{Error, MAX_TASK_BYTES, Task, TaskItems, TaskQuery};
+use fs_module_planning_tasks_core::{Error, MAX_TASK_BYTES, Task, TaskItems, TaskQuery};
 use serde_json::json;
 
 fn due(uid: &str, due: &str, zone: &str) -> Task {
@@ -21,7 +21,7 @@ fn range(from: Option<&str>, to: Option<&str>) -> TaskQuery {
     }
 }
 
-fn uids(found: &[fs_tasks_core::TaskEntry]) -> Vec<&str> {
+fn uids(found: &[fs_module_planning_tasks_core::TaskEntry]) -> Vec<&str> {
     found.iter().map(|e| e.task.uid.as_str()).collect()
 }
 

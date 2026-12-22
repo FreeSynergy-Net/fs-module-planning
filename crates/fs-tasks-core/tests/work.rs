@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use fs_objects::{Store, TursoStore};
-use fs_tasks_core::model::{
+use fs_module_planning_tasks_core::model::{
     CHECK_KEY, CHECKED_KEY, NOTE_KEY, ORIGIN_IMPORTED, ORIGIN_KEY, ORIGIN_LOCAL,
 };
-use fs_tasks_core::{Task, TaskItems, TaskRepo};
+use fs_module_planning_tasks_core::{Task, TaskItems, TaskRepo};
+use fs_objects::{Store, TursoStore};
 use serde_json::json;
 
 async fn repo() -> TaskRepo {

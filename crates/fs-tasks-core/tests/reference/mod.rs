@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
-use fs_tasks_core::Task;
-use fs_tasks_core::plan::{Edge, EdgeKind, cycles, edges_of};
+use fs_module_planning_tasks_core::Task;
+use fs_module_planning_tasks_core::plan::{Edge, EdgeKind, cycles, edges_of};
 
 /// The state of a task as far as its dependencies say.
 #[derive(Clone, Debug, PartialEq, Eq)]

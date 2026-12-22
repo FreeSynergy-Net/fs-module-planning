@@ -1,7 +1,7 @@
 //! Task model: lossless round trip, validation, 1.0 -> 2.0 upgrade.
 
-use fs_tasks_core::validate::{issues, validate};
-use fs_tasks_core::{Task, upgrade};
+use fs_module_planning_tasks_core::validate::{issues, validate};
+use fs_module_planning_tasks_core::{Task, upgrade};
 use serde_json::json;
 
 #[test]
@@ -24,7 +24,7 @@ fn unknown_and_vendor_properties_survive() {
 #[test]
 fn validation_rules() {
     let ok = Task::new("T");
-    assert_eq!(issues(&ok), [] as [fs_tasks_core::Issue; 0]);
+    assert_eq!(issues(&ok), [] as [fs_module_planning_tasks_core::Issue; 0]);
     let mut bad = ok.clone();
     bad.version = Some("1.0".into());
     bad.percent_complete = Some(101);
@@ -68,7 +68,7 @@ fn validation_rules() {
 
 #[test]
 fn commands_edit_the_value() {
-    use fs_tasks_core::Relation;
+    use fs_module_planning_tasks_core::Relation;
     let mut t = Task::new("T");
     let k = t.assign("Ben", "Ben@Example.org");
     assert_eq!(

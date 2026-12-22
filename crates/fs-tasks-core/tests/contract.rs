@@ -1,9 +1,11 @@
 //! The committed Cap'n Proto code matches the Rust interface types (feature `contract`).
 #![cfg(feature = "contract")]
 
-use fs_tasks_core::contract::{read_filter, relation_from_wire, relation_to_wire, write_filter};
-use fs_tasks_core::tasks_capnp::task_filter;
-use fs_tasks_core::{Relation, TaskQuery, utc};
+use fs_module_planning_tasks_core::contract::{
+    read_filter, relation_from_wire, relation_to_wire, write_filter,
+};
+use fs_module_planning_tasks_core::tasks_capnp::task_filter;
+use fs_module_planning_tasks_core::{Relation, TaskQuery, utc};
 
 #[test]
 fn filter_roundtrips_through_the_wire() {

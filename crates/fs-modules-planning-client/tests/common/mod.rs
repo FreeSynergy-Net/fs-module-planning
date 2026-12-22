@@ -4,9 +4,9 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use fs_modules_planning::Planning;
+use fs_module_planning::Planning;
+use fs_module_planning_tasks_core::TaskRepo;
 use fs_objects::{Store, TursoStore};
-use fs_tasks_core::TaskRepo;
 use tokio::sync::oneshot;
 
 /// The actor the store itself is opened with; a connection must never write as this one.

@@ -3,10 +3,10 @@
 use fs_interfaces::module::{Actor, Caller, Context};
 use fs_interfaces::object::{Command, Stamped};
 use fs_interfaces::owner::fake::person;
-use fs_tasks_core::model::{
+use fs_module_planning_tasks_core::model::{
     Completion, OutcomeFacts, OutcomeProblem, Reason, Relation, Station, Task, TaskOutcomes,
 };
-use fs_tasks_core::plan::{Readiness, readiness_with};
+use fs_module_planning_tasks_core::plan::{Readiness, readiness_with};
 use fs_types::CheckedName as _;
 use fs_types::Utc;
 use fs_types::contract_name::{CommandKey, KindName};
@@ -123,7 +123,7 @@ fn skipped_is_written_as_progress_cancelled_with_the_outcome_member() {
     assert_eq!(
         outcomes
             .of(&t)
-            .map(fs_tasks_core::model::TaskOutcome::frees_dependents),
+            .map(fs_module_planning_tasks_core::model::TaskOutcome::frees_dependents),
         Some(true)
     );
     // an old task with only the word reads as the first outcome of that word
@@ -192,7 +192,7 @@ fn a_reopened_task_is_not_ended_with_its_old_outcome() {
     end(&mut t, &outcomes, "failed", &facts()).expect("ends");
     assert!(outcomes.of(&t).is_some());
     t.set_progress(
-        Some(fs_tasks_core::model::Progress::parse("in-process").expect("word")),
+        Some(fs_module_planning_tasks_core::model::Progress::parse("in-process").expect("word")),
         "2026-12-15T00:00:00Z",
     );
     assert!(

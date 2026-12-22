@@ -10,8 +10,8 @@ use std::fmt::Write;
 use std::time::Instant;
 
 use common::repo;
-use fs_tasks_core::plan::Readiness;
-use fs_tasks_core::{Relation, Task, TaskItems, TaskQuery};
+use fs_module_planning_tasks_core::plan::Readiness;
+use fs_module_planning_tasks_core::{Relation, Task, TaskItems, TaskQuery};
 
 #[tokio::test]
 async fn a_chain_is_judged_as_a_whole_in_batches() {
@@ -98,7 +98,9 @@ async fn a_chain_is_judged_as_a_whole_in_batches() {
     let started = Instant::now();
     let err = r.relate(tail.id, "t0", Relation::FinishToStart).await;
     eprintln!("relate closing a cycle of {n}: {:?}", started.elapsed());
-    assert!(matches!(err, Err(fs_tasks_core::Error::Cycle(path)) if path.len() == n));
+    assert!(
+        matches!(err, Err(fs_module_planning_tasks_core::Error::Cycle(path)) if path.len() == n)
+    );
 
     // The thresholds of the milestone (release build, 5000 tasks): a `ready` page under 1 s, `relate` in front of a chain
     // under 100 ms, the whole set under 2 s. A debug build is several times slower and gets ten times the room. Before:

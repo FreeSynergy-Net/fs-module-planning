@@ -3,8 +3,8 @@
 mod common;
 
 use common::repo;
-use fs_tasks_core::model::{Board, BoardTask, Column, Place};
-use fs_tasks_core::{Boards, Error, Task, TaskItems, TaskRepo};
+use fs_module_planning_tasks_core::model::{Board, BoardTask, Column, Place};
+use fs_module_planning_tasks_core::{Boards, Error, Task, TaskItems, TaskRepo};
 use std::collections::BTreeMap;
 
 async fn make(
@@ -12,7 +12,7 @@ async fn make(
     uid: &str,
     progress: &str,
     label: Option<&str>,
-) -> fs_tasks_core::TaskEntry {
+) -> fs_module_planning_tasks_core::TaskEntry {
     let mut t = Task::new(uid);
     t.uid = uid.into();
     t.progress = Some(progress.into());
@@ -22,7 +22,7 @@ async fn make(
     r.create(t).await.unwrap()
 }
 
-fn cards(layout: &fs_tasks_core::model::Layout, column: &str) -> Vec<String> {
+fn cards(layout: &fs_module_planning_tasks_core::model::Layout, column: &str) -> Vec<String> {
     layout
         .columns
         .iter()

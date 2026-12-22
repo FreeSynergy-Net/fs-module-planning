@@ -9,7 +9,9 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use common::repo;
-use fs_tasks_core::{Relation, Task, TaskChange, TaskFeed, TaskItems, TaskListener};
+use fs_module_planning_tasks_core::{
+    Relation, Task, TaskChange, TaskFeed, TaskItems, TaskListener,
+};
 
 struct Log(Mutex<Vec<TaskChange>>);
 impl TaskListener for Log {

@@ -6,8 +6,8 @@
 use std::sync::Arc;
 
 use fs_interfaces::module::{ChangeFeed, FeedLoss};
+use fs_module_planning_tasks_core::TaskRepo;
 use fs_objects::Activity;
-use fs_tasks_core::TaskRepo;
 use tokio::sync::broadcast::{Receiver, error::RecvError};
 use tokio::task::JoinHandle;
 

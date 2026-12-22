@@ -4,8 +4,8 @@
 //! changed since it was read, nothing was written), `rejected:` (the board or the task is not valid), an RFC 9457 problem for the
 //! rest. The text of a store failure is cut, never the cause hidden.
 
+use fs_module_planning_tasks_core::Error;
 use fs_rpc::{Problem, failed};
-use fs_tasks_core::Error;
 
 const NOT_FOUND: &str = "https://freesynergy.net/problems/tasks/not-found";
 const STEP_REUSED: &str = "https://freesynergy.net/problems/tasks/step-reused";

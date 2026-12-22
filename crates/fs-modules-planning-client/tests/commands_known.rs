@@ -6,7 +6,7 @@
 //! and stays so: every key must be known.
 
 use fs_interfaces::capabilities::{is_known, is_well_formed};
-use fs_modules_planning_client::Catalog;
+use fs_module_planning_client::Catalog;
 
 const PENDING: [&str; 0] = [];
 

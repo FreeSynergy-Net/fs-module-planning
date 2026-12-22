@@ -8,7 +8,7 @@ use fs_interfaces::tasks_capnp::task;
 use fs_objects::ObjectId;
 use fs_rpc::{check_intake, read_uuid, write_envelope};
 
-use fs_tasks_core::{Revision, Task, TaskEntry};
+use fs_module_planning_tasks_core::{Revision, Task, TaskEntry};
 
 use crate::errors::rejected;
 

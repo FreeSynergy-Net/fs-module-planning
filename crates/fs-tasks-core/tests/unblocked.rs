@@ -5,7 +5,7 @@ mod common;
 use std::sync::{Arc, Mutex};
 
 use common::repo;
-use fs_tasks_core::{
+use fs_module_planning_tasks_core::{
     Relation, Task, TaskChange, TaskEntry, TaskFeed, TaskItems, TaskListener, TaskRepo,
 };
 

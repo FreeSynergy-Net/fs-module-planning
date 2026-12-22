@@ -10,7 +10,7 @@ use std::collections::BTreeSet;
 
 use fs_interfaces::object::Keyed;
 use fs_interfaces::tasks_capnp::tasks;
-use fs_modules_planning::{PROVIDER, PlanningMaker, build};
+use fs_module_planning::{PROVIDER, PlanningMaker, build};
 use fs_rpc::{AllBots, Maker, OsUserIsPerson, PerConnection as _, Start, Underway};
 use tokio::task::LocalSet;
 

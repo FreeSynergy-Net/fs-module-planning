@@ -6,7 +6,7 @@ use std::process::ExitCode;
 
 use fs_interfaces::owner::fake::{FixedOwner, sample};
 use fs_kernel_service_shell::{Words, serve_late};
-use fs_modules_planning::PlanningModule;
+use fs_module_planning::PlanningModule;
 
 fn main() -> ExitCode {
     serve_late(

@@ -2,7 +2,7 @@
 //!
 //! Pattern: scenario tests over the core (`TaskRepo`), no socket.
 
-use fs_tasks_core::{Boards, Task, TaskItems};
+use fs_module_planning_tasks_core::{Boards, Task, TaskItems};
 
 use crate::sample::{READ_ONLY, sample_repo};
 

@@ -3,7 +3,7 @@
 //! Pattern: Object Mother (fixed data, one builder chain per task). Slugs and fields as the table says; the table names
 //! no assignee, so none is invented here.
 
-use fs_tasks_core::model::{Board, Column, Task};
+use fs_module_planning_tasks_core::model::{Board, Column, Task};
 
 use crate::build::task;
 

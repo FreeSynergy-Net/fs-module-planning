@@ -5,8 +5,8 @@
 
 use std::collections::BTreeMap;
 
-use fs_tasks_core::plan::readiness_of;
-use fs_tasks_core::{Relation, Task, TaskEntry, TaskItems, TaskQuery, TaskRepo};
+use fs_module_planning_tasks_core::plan::readiness_of;
+use fs_module_planning_tasks_core::{Relation, Task, TaskEntry, TaskItems, TaskQuery, TaskRepo};
 
 /// Number of random runs of a comparison test: `REV_RUNS` if set (by hand), else the full range, 400, in the nextest
 /// profile `release` (nextest sets `NEXTEST_PROFILE`; the CI release stage), else `quick` (the standard run: fixed seeds,

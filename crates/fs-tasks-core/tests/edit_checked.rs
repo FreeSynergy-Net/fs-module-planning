@@ -6,7 +6,7 @@ mod common;
 
 use common::yielding::{join_all, yielding_repo};
 use common::{repo, setup};
-use fs_tasks_core::{Error, Revision, Task, TaskItems};
+use fs_module_planning_tasks_core::{Error, Revision, Task, TaskItems};
 
 fn titled(of: &Task, title: &str) -> Task {
     let mut task = of.clone();

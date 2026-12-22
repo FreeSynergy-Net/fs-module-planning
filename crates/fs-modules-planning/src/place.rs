@@ -7,9 +7,9 @@
 //! The task and the board are written by ONE `write_by` (`TaskRepo::write_card`): a failed command leaves nothing behind, and one
 //! undo takes both back.
 
+use fs_module_planning_tasks_core::lists::{View, defaults_for};
+use fs_module_planning_tasks_core::{Boards, CardOp, Day, Error, Task, TaskItems, TaskRepo};
 use fs_objects::{ObjectId, Outcome};
-use fs_tasks_core::lists::{View, defaults_for};
-use fs_tasks_core::{Boards, CardOp, Day, Error, Task, TaskItems, TaskRepo};
 
 /// Put the card `uid` into `column` between `after` and `before` (record ids of the neighbour cards; `None` = no card on that side; if
 /// they are no longer neighbours `after` is the anchor, see `Board::place_card`). A board changed by someone else in between is a
@@ -21,7 +21,7 @@ pub(crate) async fn place(
     column: &str,
     (after, before): (Option<&str>, Option<&str>),
     expect: Option<u64>,
-) -> fs_tasks_core::Result<Outcome> {
+) -> fs_module_planning_tasks_core::Result<Outcome> {
     let (board, revision) = placed(repo, id, uid, column, after, before).await?;
     let op = CardOp::Move {
         uid: uid.to_owned(),
@@ -39,7 +39,7 @@ pub(crate) async fn create_placed(
     title: String,
     column: &str,
     (after, before): (Option<&str>, Option<&str>),
-) -> fs_tasks_core::Result<(String, Outcome)> {
+) -> fs_module_planning_tasks_core::Result<(String, Outcome)> {
     let mut task = Task::new(title);
     let uid = task.uid.clone();
     let (board, revision) = placed(repo, id, &uid, column, after, before).await?;
@@ -72,7 +72,10 @@ async fn placed(
     column: &str,
     after: Option<&str>,
     before: Option<&str>,
-) -> fs_tasks_core::Result<(fs_tasks_core::model::Board, fs_tasks_core::Revision)> {
+) -> fs_module_planning_tasks_core::Result<(
+    fs_module_planning_tasks_core::model::Board,
+    fs_module_planning_tasks_core::Revision,
+)> {
     let entry = repo.board_get(id).await?.ok_or(Error::NotFound(id))?;
     let layout = repo.board_layout(id).await?;
     let mut board = entry.board.clone();

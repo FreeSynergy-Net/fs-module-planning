@@ -4,7 +4,7 @@ mod common;
 
 use common::yielding::{join_all, yielding_repo};
 use common::{repo, t};
-use fs_tasks_core::{Error, Task, TaskItems, TaskQuery};
+use fs_module_planning_tasks_core::{Error, Task, TaskItems, TaskQuery};
 
 fn task(uid: &str, json_due: Option<&str>) -> Task {
     let mut v = serde_json::json!({"@type": "Task", "version": "2.0", "uid": uid, "title": uid});

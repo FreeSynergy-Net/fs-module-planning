@@ -12,8 +12,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use common::random::{Rng, random_task, store, walk_pages, whole_readiness};
 use common::repo;
-use fs_tasks_core::plan::readiness_of;
-use fs_tasks_core::{Task, TaskItems, TaskQuery};
+use fs_module_planning_tasks_core::plan::readiness_of;
+use fs_module_planning_tasks_core::{Task, TaskItems, TaskQuery};
 
 async fn equiv_runs(seed: u64, runs: usize) -> (usize, usize, Vec<String>) {
     let mut rng = Rng(seed);

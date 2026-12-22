@@ -4,7 +4,7 @@
 //! `boards` belongs to the module (`FormSource.page`), so `rows@1.0.0` stays as it is. The record id is the id of the board: it is the
 //! `record` of `board.rename` and `board.delete`, and a name or an id is what `task.create` takes as `board`.
 
-use fs_tasks_core::Boards;
+use fs_module_planning_tasks_core::Boards;
 
 use crate::errors::rpc_error;
 use crate::forms::Reading;

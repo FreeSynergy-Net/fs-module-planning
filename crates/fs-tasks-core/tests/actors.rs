@@ -4,8 +4,10 @@ mod common;
 
 use chrono::{Duration, Utc};
 use common::repo;
-use fs_tasks_core::model::{ActorType, LoopPass, actor_type_of, exec_issues, is_non_human};
-use fs_tasks_core::{Error, Task, TaskItems, TaskQuery, ical};
+use fs_module_planning_tasks_core::model::{
+    ActorType, LoopPass, actor_type_of, exec_issues, is_non_human,
+};
+use fs_module_planning_tasks_core::{Error, Task, TaskItems, TaskQuery, ical};
 use serde_json::json;
 
 const RUNNER: &str = "https://local.invalid/actors/runner";
@@ -105,7 +107,7 @@ fn the_execution_fields_are_checked_for_their_form_only() {
     );
     bad.set_result(json!("x".repeat(70_000)));
     assert_eq!(exec_issues(&bad).len(), 6, "{:?}", exec_issues(&bad));
-    assert!(fs_tasks_core::validate::validate(&bad).is_err());
+    assert!(fs_module_planning_tasks_core::validate::validate(&bad).is_err());
 }
 
 #[tokio::test]

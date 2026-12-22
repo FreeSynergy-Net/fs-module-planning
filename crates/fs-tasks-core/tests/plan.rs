@@ -1,10 +1,10 @@
 //! Dependency graph, readiness and cycles (pure functions, RFC 9253 direction). The schedule is in `schedule.rs`.
 
 use chrono::Duration;
-use fs_tasks_core::plan::{
+use fs_module_planning_tasks_core::plan::{
     Edge, EdgeKind, Readiness, cycles, edges_of, path_closing_cycle, readiness_of,
 };
-use fs_tasks_core::{Relation, Task};
+use fs_module_planning_tasks_core::{Relation, Task};
 
 fn task(uid: &str, progress: &str) -> Task {
     let mut t = Task::new(uid);

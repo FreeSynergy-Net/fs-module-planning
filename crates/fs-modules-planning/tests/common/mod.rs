@@ -9,9 +9,9 @@ use fs_interfaces::common_capnp::cursor;
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::owner::LocalOwner as _;
 use fs_interfaces::owner::fake::FixedOwner;
-use fs_modules_planning::Planning;
+use fs_module_planning::Planning;
+use fs_module_planning_tasks_core::TaskRepo;
 use fs_objects::{Store, TursoStore};
-use fs_tasks_core::TaskRepo;
 use tokio::sync::oneshot;
 
 pub async fn serve(dir: &std::path::Path) -> (std::path::PathBuf, oneshot::Sender<()>) {
@@ -202,7 +202,7 @@ pub async fn board_with(
     titles: &[&str],
 ) -> Vec<String> {
     use fs_interfaces::tasks_capnp::tasks;
-    use fs_tasks_core::Task;
+    use fs_module_planning_tasks_core::Task;
     let tasks = fs_rpc::connect::<tasks::Client>(socket).await.unwrap();
     let boards = tasks.client.boards_request().send().pipeline.get_boards();
     let mut create = boards.create_request();
@@ -231,7 +231,7 @@ pub async fn titles(source: &form_source::Client) -> Vec<String> {
 /// `full` with `priority` 1, `color` `#ff8800`, `estimated` `PT1H30M`, a `description`, the zone `Europe/Berlin` and two people in charge.
 pub async fn seed_channels(socket: &std::path::Path) {
     use fs_interfaces::tasks_capnp::tasks;
-    use fs_tasks_core::Task;
+    use fs_module_planning_tasks_core::Task;
     let tasks = fs_rpc::connect::<tasks::Client>(socket).await.unwrap();
     let boards = tasks.client.boards_request().send().pipeline.get_boards();
     let list = boards.list_request().send().promise.await.unwrap();
@@ -269,12 +269,12 @@ pub async fn seed_channels(socket: &std::path::Path) {
     full.due = Some("2026-12-03T09:00:00".into());
     full.assign_actor(
         "freesynergy.net:person:ada",
-        fs_tasks_core::model::ActorType::Person,
+        fs_module_planning_tasks_core::model::ActorType::Person,
         "Ada",
     );
     full.assign_actor(
         "freesynergy.net:person:bob",
-        fs_tasks_core::model::ActorType::Person,
+        fs_module_planning_tasks_core::model::ActorType::Person,
         "Bob",
     );
     let items = tasks.client.items_request().send().pipeline.get_items();

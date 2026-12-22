@@ -8,8 +8,8 @@ mod common;
 
 use common::{board_with, call, field, page, serve_repo};
 use fs_interfaces::formsource_capnp::form_source;
-use fs_modules_planning::{FORM_CARDS, FORM_ROWS};
-use fs_tasks_core::{Revision, Task, TaskItems, TaskRepo};
+use fs_module_planning::{FORM_CARDS, FORM_ROWS};
+use fs_module_planning_tasks_core::{Revision, Task, TaskItems, TaskRepo};
 use tokio::task::LocalSet;
 
 const DUE: &str = "2026-11-26T12:00:00";

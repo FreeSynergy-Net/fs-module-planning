@@ -6,8 +6,8 @@ mod common;
 use std::sync::Arc;
 
 use common::ME;
+use fs_module_planning_tasks_core::{Task, TaskItems, TaskQuery, TaskRepo};
 use fs_objects::{Query, Store, TursoStore};
-use fs_tasks_core::{Task, TaskItems, TaskQuery, TaskRepo};
 
 /// A store of `tied + others` tasks of which the first `tied` share one `published` instant; what the `ready` page, the
 /// `ready` list and the plain list find with a scan chunk of `chunk`.
@@ -113,7 +113,7 @@ async fn ties_without_an_id_key_are_an_error_with_the_hint_not_a_short_scan() {
         .await
         .unwrap_err();
     assert!(
-        matches!(&err, fs_tasks_core::Error::Stored(m) if m.contains("upgrade_index")),
+        matches!(&err, fs_module_planning_tasks_core::Error::Stored(m) if m.contains("upgrade_index")),
         "{err}"
     );
 }

@@ -1,5 +1,5 @@
 [package]
-name = "fs-modules-planning-client"
+name = "fs-module-planning-client"
 description = "Client of the planning module: the board of tasks as the host needs it (columns, add card, move card, add column, what can be done), over the contract tasks.capnp"
 version.workspace = true
 edition.workspace = true
@@ -10,7 +10,7 @@ rust-version.workspace = true
 publish = ["freesynergy"]
 
 [lib]
-name = "fs_modules_planning_client"
+name = "fs_module_planning_client"
 
 [dependencies]
 fs-rpc = { version = "0.7.0", registry = "freesynergy" }
@@ -25,8 +25,8 @@ tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
 
 [dev-dependencies]
 # Path only (no version): cargo drops it when packaging. fs-modules-planning needs this crate, so a versioned line would be a cycle the registry cannot resolve.
-fs-modules-planning = { path = "../fs-modules-planning" }
-fs-tasks-core = { path = "../fs-tasks-core", version = "0.7.2", registry = "freesynergy" }
+fs-module-planning = { path = "../fs-modules-planning" }
+fs-module-planning-tasks-core = { path = "../fs-tasks-core", version = "0.7.2", registry = "freesynergy" }
 fs-objects = { version = "0.2", registry = "freesynergy", features = ["testing"] }
 tempfile = "3"
 semver = "1"

@@ -7,7 +7,7 @@
 use fs_interfaces::Capabilities;
 use fs_interfaces::module::Actor;
 use fs_interfaces::owner::fake::person;
-use fs_modules_planning::{PlanningCore, PlanningRules};
+use fs_module_planning::{PlanningCore, PlanningRules};
 use fs_rpc::{Caller as Peer, Guarded, Ports};
 use tokio::task::LocalSet;
 

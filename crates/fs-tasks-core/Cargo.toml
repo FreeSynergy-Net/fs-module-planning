@@ -1,5 +1,5 @@
 [package]
-name = "fs-tasks-core"
+name = "fs-module-planning-tasks-core"
 description = "Program core of FreeSynergy tasks: JSCalendar 2.0 Task over fs-objects behind the TaskItems interface, RFC 9253 relations, iCalendar VTODO"
 version.workspace = true
 edition.workspace = true

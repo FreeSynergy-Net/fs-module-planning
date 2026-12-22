@@ -5,9 +5,9 @@
 //! Pattern: Object Mother (fixed sample data, the same on every run). The contract has no call for the lanes stored at a board
 //! (`Board::lanes`, `editColumns` carries columns and places only), so the stored empty lane of a person is not seeded here.
 use fs_interfaces::tasks_capnp::tasks;
-use fs_modules_planning_client::Planning;
-use fs_tasks_core::Task;
-use fs_tasks_core::model::ActorType;
+use fs_module_planning_client::Planning;
+use fs_module_planning_tasks_core::Task;
+use fs_module_planning_tasks_core::model::ActorType;
 
 /// The two people in charge (`chair`).
 pub const ADA: &str = "freesynergy.net:person:ada";

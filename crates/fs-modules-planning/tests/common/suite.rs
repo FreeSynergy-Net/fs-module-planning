@@ -25,7 +25,7 @@ impl FormSourceFixture for Planning {
     }
 
     fn level(&self) -> u32 {
-        fs_modules_planning::LEVEL
+        fs_module_planning::LEVEL
     }
 
     fn second(&self) -> Option<form_source::Client> {

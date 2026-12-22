@@ -1,8 +1,8 @@
 //! From tasks to a plan: starts, durations, ties, the critical path and what cannot be placed.
 
 use chrono::{Duration, TimeZone, Utc};
-use fs_tasks_core::plan::{Doubt, plan_of};
-use fs_tasks_core::{Relation, Task};
+use fs_module_planning_tasks_core::plan::{Doubt, plan_of};
+use fs_module_planning_tasks_core::{Relation, Task};
 
 fn task(uid: &str, start: Option<&str>, duration: Option<&str>) -> Task {
     let mut t = Task::new(uid);

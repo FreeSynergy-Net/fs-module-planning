@@ -18,9 +18,9 @@ use fs_interfaces::module::{
     Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Declaration, FeedBreak, FeedLoss, Follow,
     ModuleRead, Page, PageQuery, RecordView, Refusal, RightsRules, Value,
 };
+use fs_module_planning_tasks_core::{TaskItems, TaskRepo, Zone};
 use fs_objects::{ActivityId, Origin};
 use fs_rpc::Underway;
-use fs_tasks_core::{TaskItems, TaskRepo, Zone};
 use tokio::task::JoinHandle;
 
 use crate::backing::Backing;

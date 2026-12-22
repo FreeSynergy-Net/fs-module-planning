@@ -5,8 +5,8 @@
 mod common;
 
 use common::repo;
-use fs_tasks_core::plan::Readiness;
-use fs_tasks_core::{Relation, Task, TaskItems, TaskQuery};
+use fs_module_planning_tasks_core::plan::Readiness;
+use fs_module_planning_tasks_core::{Relation, Task, TaskItems, TaskQuery};
 
 #[tokio::test]
 async fn a_cycle_through_a_task_the_store_does_not_hold_is_a_conflict_every_way() {

@@ -8,7 +8,7 @@ mod common;
 use common::{field, may_of, page, serve};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::tasks_capnp::tasks;
-use fs_tasks_core::Task;
+use fs_module_planning_tasks_core::Task;
 use tokio::task::LocalSet;
 
 const BARS: &str = "bars-in-time@1.1.0";

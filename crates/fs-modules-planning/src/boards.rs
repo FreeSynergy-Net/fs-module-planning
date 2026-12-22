@@ -10,8 +10,8 @@ use std::rc::Rc;
 use fs_interfaces::tasks_capnp::{board, board_column, board_layout, boards, placement};
 use fs_rpc::write_envelope;
 
-use fs_tasks_core::model::{Board, Column, Layout};
-use fs_tasks_core::{BoardEntry, Boards, Revision};
+use fs_module_planning_tasks_core::model::{Board, Column, Layout};
+use fs_module_planning_tasks_core::{BoardEntry, Boards, Revision};
 
 use crate::door::Door;
 use crate::errors::{rejected, rpc_error};
@@ -175,7 +175,9 @@ impl boards::Server for BoardsImpl {
             .run_to_end(async move {
                 // The name and the label stay as stored; only columns and places are replaced here.
                 let Some(current) = repo.board_get(id).await? else {
-                    return Err(fs_tasks_core::Error::Rejected("no such board".into()));
+                    return Err(fs_module_planning_tasks_core::Error::Rejected(
+                        "no such board".into(),
+                    ));
                 };
                 let mut board = Board {
                     columns,
@@ -183,7 +185,7 @@ impl boards::Server for BoardsImpl {
                 };
                 board
                     .set_order(&order)
-                    .map_err(fs_tasks_core::Error::Rejected)?;
+                    .map_err(fs_module_planning_tasks_core::Error::Rejected)?;
                 repo.board_edit(id, revision, board).await
             })
             .await?

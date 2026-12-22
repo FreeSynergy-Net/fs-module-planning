@@ -1,7 +1,7 @@
 //! Schedule: earliest and latest start, slack, gaps, and no panic on dates out of range.
 
 use chrono::{DateTime, Duration, TimeZone, Utc};
-use fs_tasks_core::plan::{Edge, EdgeKind, Item, ScheduleError, schedule};
+use fs_module_planning_tasks_core::plan::{Edge, EdgeKind, Item, ScheduleError, schedule};
 
 fn e(from: &str, to: &str, kind: EdgeKind) -> Edge {
     Edge {

@@ -6,7 +6,7 @@ mod common;
 
 use common::{ONCE, board_with, call, page, serve, titles};
 use fs_interfaces::formsource_capnp::form_source;
-use fs_modules_planning::FORM_CARDS;
+use fs_module_planning::FORM_CARDS;
 use tokio::task::LocalSet;
 
 #[test]
@@ -76,7 +76,7 @@ fn the_form_names_at_most_four_facts_and_the_capabilities_are_the_contract_ids()
             );
         }
     }
-    for id in fs_modules_planning::CAPABILITIES {
+    for id in fs_module_planning::CAPABILITIES {
         assert!(!id.starts_with("planning."), "{id}");
     }
     // the basic type words the host reader knows (fs-starter `sources/declared.rs` basic(), words of fs-forms-bind); a stand-in for

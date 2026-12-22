@@ -1,6 +1,6 @@
 //! The program `fs-modules-planning`: the composition root of the planning module as a process of its own. Everything of the start
 //! (the words, the wait for "me", the socket, the heartbeat, the exit) is the shell of every module service; the module states
-//! [`PlanningModule`](fs_modules_planning::PlanningModule).
+//! [`PlanningModule`](fs_module_planning::PlanningModule).
 //!
 //! Pattern: Facade - one call, with the source of the local owner: the person "me" of the module `person`, asked from its service.
 //! Without "me" the service stays up and answers `not-set-up-yet` until the person has made it; no owner is made up.
@@ -8,7 +8,7 @@
 use std::process::ExitCode;
 
 use fs_kernel_service_shell::{Words, serve_late};
-use fs_modules_planning::PlanningModule;
+use fs_module_planning::PlanningModule;
 use fs_person_service::installation_source;
 
 fn main() -> ExitCode {

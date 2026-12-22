@@ -3,7 +3,7 @@
 mod common;
 
 use common::{ICS, repo, setup};
-use fs_tasks_core::{TaskItems, ical};
+use fs_module_planning_tasks_core::{TaskItems, ical};
 
 #[test]
 fn ics_is_split_per_uid_with_exact_text() {
@@ -92,7 +92,7 @@ async fn ics_export_roundtrip() {
     );
     // a native task exports too, with its assignee
     let id = r
-        .create(fs_tasks_core::Task::new("Native"))
+        .create(fs_module_planning_tasks_core::Task::new("Native"))
         .await
         .unwrap()
         .id;
@@ -108,7 +108,7 @@ async fn ics_export_roundtrip() {
 /// (the holder is the predecessor) and the text survive the way back.
 #[test]
 fn imported_rfc_9253_relations_are_seen_and_keep_their_direction() {
-    use fs_tasks_core::Relation;
+    use fs_module_planning_tasks_core::Relation;
     let ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//x//y//EN\r\nBEGIN:VTODO\r\nUID:task-a\r\nDTSTAMP:20261101T000000Z\r\nSUMMARY:paint the room\r\nRELATED-TO;RELTYPE=FINISHTOSTART;GAP=P1D:task-b\r\nRELATED-TO;RELTYPE=DEPENDS-ON:task-c\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
     let (tasks, _) = ical::parse_ics(ics).unwrap();
     assert_eq!(

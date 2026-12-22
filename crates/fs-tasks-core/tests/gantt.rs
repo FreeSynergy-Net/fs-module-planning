@@ -5,8 +5,8 @@
 use fs_interfaces::module::{Refusal, Value, kinds};
 use fs_interfaces::object::renderer_contract::{gantt, run_renderer_contract};
 use fs_interfaces::object::{Node, Renderer};
-use fs_tasks_core::gantt::GanttRenderer;
-use fs_tasks_core::{TASK_TYPE, Zone};
+use fs_module_planning_tasks_core::gantt::GanttRenderer;
+use fs_module_planning_tasks_core::{TASK_TYPE, Zone};
 
 fn with(mut node: Node, values: &[(&str, &str)]) -> Node {
     node.values

@@ -4,7 +4,7 @@
 //! one day), the lane is the board. A task without `due` is not a record. The form's commands are not mapped: nothing is offered.
 
 use async_trait::async_trait;
-use fs_tasks_core::{DueTime, TaskItems as _};
+use fs_module_planning_tasks_core::{DueTime, TaskItems as _};
 
 use crate::cards::shared;
 use crate::errors::rpc_error;

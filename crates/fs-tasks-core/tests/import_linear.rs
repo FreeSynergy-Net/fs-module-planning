@@ -17,9 +17,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use async_trait::async_trait;
 use common::ME;
+use fs_module_planning_tasks_core::{TaskItems, TaskRepo};
 use fs_objects::traits::{ObjectQuery, ObjectRepository};
 use fs_objects::{Activity, LogEntry, ObjectId, Query, Result, Store, StoredObject, TursoStore};
-use fs_tasks_core::{TaskItems, TaskRepo};
 
 /// Passes everything on and counts the work the provider asks for.
 struct Charging {

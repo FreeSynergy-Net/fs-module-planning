@@ -7,8 +7,8 @@ use super::fixture::empty;
 use super::{cx, inv};
 use fs_interfaces::module::{Invocation, ModuleCore, StepRef};
 use fs_interfaces::object::Keyed as _;
-use fs_modules_planning::PlanningCore;
-use fs_tasks_core::{Boards, TaskItems};
+use fs_module_planning::PlanningCore;
+use fs_module_planning_tasks_core::{Boards, TaskItems};
 use tokio::task::LocalSet;
 
 fn with_step(mut i: Invocation, run: &str, step: &str) -> Invocation {
@@ -129,17 +129,17 @@ async fn a_board_that_is_not_there_does_not_talk_about_a_task() {
 
 /// Counts the changes the feed tells (Observer for the test).
 #[derive(Default)]
-struct Count(std::sync::Mutex<Vec<fs_tasks_core::TaskChange>>);
+struct Count(std::sync::Mutex<Vec<fs_module_planning_tasks_core::TaskChange>>);
 
-impl fs_tasks_core::TaskListener for Count {
-    fn changed(&self, change: &fs_tasks_core::TaskChange) {
+impl fs_module_planning_tasks_core::TaskListener for Count {
+    fn changed(&self, change: &fs_module_planning_tasks_core::TaskChange) {
         self.0.lock().unwrap().push(*change);
     }
 }
 
 #[tokio::test(flavor = "current_thread")]
 async fn a_true_repetition_of_task_edit_tells_nobody_twice() {
-    use fs_tasks_core::{TaskChange, TaskFeed};
+    use fs_module_planning_tasks_core::{TaskChange, TaskFeed};
     LocalSet::new()
         .run_until(async {
             let w = super::fixture::world().await;

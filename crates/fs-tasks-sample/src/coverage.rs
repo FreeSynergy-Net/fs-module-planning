@@ -3,8 +3,8 @@
 //! Pattern: Specification (one rule over a plan; the first thing missing is named in the error).
 
 use chrono::Duration;
-use fs_tasks_core::model::Task;
-use fs_tasks_core::plan::{EdgeKind, edges_of};
+use fs_module_planning_tasks_core::model::Task;
+use fs_module_planning_tasks_core::plan::{EdgeKind, edges_of};
 
 /// All four kinds of dependency, one lag, one milestone (`PT0S`, start = due): the first thing missing is the error.
 ///

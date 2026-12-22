@@ -5,12 +5,12 @@ mod common;
 use std::sync::{Arc, Mutex};
 
 use common::{ME, repo};
-use fs_tasks_core::plan::Readiness;
-use fs_tasks_core::{
+use fs_module_planning_tasks_core::plan::Readiness;
+use fs_module_planning_tasks_core::{
     Error, Relation, Task, TaskChange, TaskFeed, TaskItems, TaskListener, TaskQuery, TaskRepo,
 };
 
-async fn make(r: &TaskRepo, uid: &str, progress: &str) -> fs_tasks_core::TaskEntry {
+async fn make(r: &TaskRepo, uid: &str, progress: &str) -> fs_module_planning_tasks_core::TaskEntry {
     let mut t = Task::new(uid);
     t.uid = uid.into();
     t.progress = Some(progress.into());
@@ -18,7 +18,11 @@ async fn make(r: &TaskRepo, uid: &str, progress: &str) -> fs_tasks_core::TaskEnt
 }
 
 /// Paint holds finishtostart towards carpet (RFC 9253: the holder is the predecessor).
-async fn paint_then_carpet() -> (TaskRepo, fs_tasks_core::TaskEntry, fs_tasks_core::TaskEntry) {
+async fn paint_then_carpet() -> (
+    TaskRepo,
+    fs_module_planning_tasks_core::TaskEntry,
+    fs_module_planning_tasks_core::TaskEntry,
+) {
     let r = repo().await;
     let paint = make(&r, "paint", "needs-action").await;
     let carpet = make(&r, "carpet", "needs-action").await;
@@ -154,7 +158,7 @@ async fn the_ready_filter_and_its_pages() {
     let (r, paint, _carpet) = paint_then_carpet().await;
     make(&r, "lone", "needs-action").await;
     make(&r, "old", "completed").await;
-    let uids = |v: Vec<fs_tasks_core::TaskEntry>| {
+    let uids = |v: Vec<fs_module_planning_tasks_core::TaskEntry>| {
         let mut u: Vec<String> = v.into_iter().map(|e| e.task.uid).collect();
         u.sort();
         u

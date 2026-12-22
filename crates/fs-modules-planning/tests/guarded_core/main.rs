@@ -34,7 +34,7 @@ use fs_interfaces::object::{Command, Stamped};
 pub(crate) use fs_interfaces::owner::fake::person;
 use fs_kernel_decision::{Decide, Ruling};
 use fs_module::conformance::run_conformance;
-use fs_modules_planning::{PlanningCore, PlanningRules};
+use fs_module_planning::{PlanningCore, PlanningRules};
 use fs_rpc::{Caller as Peer, Guarded, PerConnection, Ports};
 use fs_types::CheckedName as _;
 use fs_types::Utc;

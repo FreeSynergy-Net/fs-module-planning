@@ -86,4 +86,4 @@ pub use write::{CREATE_ARGS, MOVE_ARGS};
 pub use zone::computer_zone;
 
 /// The name of the module for the socket (`$XDG_RUNTIME_DIR/freesynergy/planning.sock`) and the data folder: the one constant of the client.
-pub const PROGRAM: &str = fs_modules_planning_client::SOCKET_PROGRAM;
+pub const PROGRAM: &str = fs_module_planning_client::SOCKET_PROGRAM;

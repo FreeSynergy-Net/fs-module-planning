@@ -2,9 +2,9 @@
 //!
 //! Pattern: Command (one function over the core) + Optimistic Lock (the task is written with the revision it was read with).
 
+use fs_module_planning_tasks_core::model::{Assignee, Progress};
+use fs_module_planning_tasks_core::{Revision, TaskItems, TaskRepo};
 use fs_rpc::Underway;
-use fs_tasks_core::model::{Assignee, Progress};
-use fs_tasks_core::{Revision, TaskItems, TaskRepo};
 
 use crate::args::{Pairs, check_uid, text_args};
 use crate::write::{

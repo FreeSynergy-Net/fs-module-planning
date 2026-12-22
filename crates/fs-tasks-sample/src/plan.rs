@@ -12,7 +12,7 @@
 //! aufbau    --FS-->               freigabe 21.11. 09:00 PT0S (milestone)
 //! ```
 
-use fs_tasks_core::model::{Relation, Task};
+use fs_module_planning_tasks_core::model::{Relation, Task};
 
 use crate::all::uid_of;
 use crate::build::{B, task};

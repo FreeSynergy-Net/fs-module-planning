@@ -3,7 +3,7 @@
 //! Pattern: Scenario test over the Strategy `PlanningRules` (the wrapper `Guarded` asks it; two persons on the same store).
 
 use fs_interfaces::module::Actor;
-use fs_modules_planning::PlanningCore;
+use fs_module_planning::PlanningCore;
 use fs_rpc::{Caller as Peer, Guarded, Ports};
 use tokio::task::LocalSet;
 

@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
+use fs_module_planning_tasks_core::{Boards, Task, TaskItems, TaskRepo};
 use fs_objects::{ChangeFilter, Store, TursoStore};
-use fs_tasks_core::{Boards, Task, TaskItems, TaskRepo};
 
 use crate::scope::Scope;
 

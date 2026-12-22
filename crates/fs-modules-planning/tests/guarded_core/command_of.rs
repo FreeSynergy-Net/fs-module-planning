@@ -7,7 +7,7 @@ use std::rc::Rc;
 use super::fixture::world;
 use super::{cx, inv, stamped};
 use fs_interfaces::module::{ChangesQuery, ModuleCore, ModuleRead, StepRef, admit_revert};
-use fs_modules_planning::PlanningCore;
+use fs_module_planning::PlanningCore;
 use fs_types::Utc;
 use tokio::task::LocalSet;
 

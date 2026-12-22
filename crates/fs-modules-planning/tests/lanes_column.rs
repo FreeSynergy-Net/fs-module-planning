@@ -9,7 +9,7 @@ mod common;
 use common::{call, field, page, serve, serve_repo};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::tasks_capnp::tasks;
-use fs_tasks_core::Boards;
+use fs_module_planning_tasks_core::Boards;
 use tokio::task::LocalSet;
 
 const ROWS: &str = "rows@1.0.0";

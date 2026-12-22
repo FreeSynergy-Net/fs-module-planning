@@ -3,7 +3,7 @@
 //! Pattern: Command table (a name picks one call of the contract).
 
 use fs_interfaces::tasks_capnp::{boards, items, tasks};
-use fs_tasks_core::Task;
+use fs_module_planning_tasks_core::Task;
 
 use crate::world::World;
 

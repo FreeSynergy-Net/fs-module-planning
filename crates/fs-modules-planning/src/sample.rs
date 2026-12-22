@@ -9,8 +9,8 @@ use std::sync::Arc;
 
 use fs_objects::{OpenOptions, Store, TursoStore};
 
-use fs_tasks_core::{Boards, TaskItems, TaskRepo};
-use fs_tasks_sample::{sample, sample_owner};
+use fs_module_planning_tasks_core::{Boards, TaskItems, TaskRepo};
+use fs_module_planning_tasks_sample::{sample, sample_owner};
 
 use crate::PROGRAM;
 

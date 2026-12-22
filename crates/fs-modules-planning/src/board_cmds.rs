@@ -5,9 +5,9 @@
 //! only: its tasks stay (`Boards::board_delete`), and the host asks first (`access` delete with a `question` in `catalog/commands.json`).
 //! Who may delete is `PlanningRules` (only the owner of the store), not decided here.
 
+use fs_module_planning_tasks_core::model::Board;
+use fs_module_planning_tasks_core::{Boards, TaskRepo};
 use fs_rpc::Underway;
-use fs_tasks_core::model::Board;
-use fs_tasks_core::{Boards, TaskRepo};
 
 use crate::args::{Pairs, check_uid, take, text_args};
 use crate::write::{BAD_ARGS, Done, Failure, INTERNAL, Ran, board_named, boxed, to_problem};

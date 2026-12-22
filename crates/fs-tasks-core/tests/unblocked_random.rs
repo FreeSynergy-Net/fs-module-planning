@@ -11,8 +11,8 @@ use std::sync::{Arc, Mutex};
 
 use common::random::{Rng, random_task, store, whole_readiness};
 use common::repo;
-use fs_tasks_core::plan::{cycles, edges_of};
-use fs_tasks_core::{Task, TaskChange, TaskFeed, TaskItems, TaskListener};
+use fs_module_planning_tasks_core::plan::{cycles, edges_of};
+use fs_module_planning_tasks_core::{Task, TaskChange, TaskFeed, TaskItems, TaskListener};
 
 struct Log(Mutex<Vec<TaskChange>>);
 impl TaskListener for Log {

@@ -4,7 +4,7 @@
 //! Pattern: Template Method (`fs_kernel_service_shell::kit::late_rows`) - the kit holds the rows, the module gives its own data.
 
 use fs_kernel_service_shell::kit::{OwnHello, late_rows};
-use fs_modules_planning::{FORM_BARS, FORM_CARDS, FORM_ROWS, LEVEL, PROVIDER, PlanningModule};
+use fs_module_planning::{FORM_BARS, FORM_CARDS, FORM_ROWS, LEVEL, PROVIDER, PlanningModule};
 
 /// The commands the module declares (`data/commands.json`, read from the file the module ships, never copied here).
 fn declared_commands() -> Vec<String> {

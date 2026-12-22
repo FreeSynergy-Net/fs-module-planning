@@ -8,9 +8,9 @@ use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
 use common::ME;
+use fs_module_planning_tasks_core::{Relation, Task, TaskItems, TaskRepo};
 use fs_objects::traits::{ObjectQuery, ObjectRepository};
 use fs_objects::{Query, Store, StoredObject, TursoStore};
-use fs_tasks_core::{Relation, Task, TaskItems, TaskRepo};
 
 struct Slow(Arc<dyn Store>, Duration);
 

@@ -10,10 +10,10 @@ use fs_interfaces::module::{Actor, Refusal};
 use fs_interfaces::object::{Budget, Frame, Permit, Permits, ProfileRef, Reply, STEPS};
 use fs_interfaces::owner::fake::person;
 use fs_interfaces::tasks_capnp::tasks;
-use fs_modules_planning::{Planning, PlanningCore, PlanningRules};
+use fs_module_planning::{Planning, PlanningCore, PlanningRules};
+use fs_module_planning_tasks_core::{Boards as _, Task, TaskItems as _, TaskRepo};
 use fs_objects::{Store, TursoStore};
 use fs_rpc::{Caller, PerConnection as _, Ports};
-use fs_tasks_core::{Boards as _, Task, TaskItems as _, TaskRepo};
 use fs_types::contract_name::CommandKey;
 use fs_types::{CheckedName as _, Utc};
 

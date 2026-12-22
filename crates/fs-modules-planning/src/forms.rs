@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
+use fs_module_planning_tasks_core::{TaskRepo, Zone};
 use fs_objects::Origin;
-use fs_tasks_core::{TaskRepo, Zone};
 
 use crate::write::{BAD_ARGS, problem};
 

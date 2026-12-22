@@ -7,9 +7,7 @@
 use std::collections::BTreeSet;
 
 use fs_module::{Access, CommandKind, ParamKind, read_commands};
-use fs_modules_planning::{
-    BOARD_CREATE_ARGS, BOARD_RENAME_ARGS, CREATE_ARGS, EDIT_ARGS, MOVE_ARGS,
-};
+use fs_module_planning::{BOARD_CREATE_ARGS, BOARD_RENAME_ARGS, CREATE_ARGS, EDIT_ARGS, MOVE_ARGS};
 use fs_types::CheckedName as _;
 
 const EN: &str = include_str!("../../../texts/en.mf2");

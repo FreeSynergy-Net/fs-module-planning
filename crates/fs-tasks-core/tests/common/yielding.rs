@@ -6,11 +6,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
+use fs_module_planning_tasks_core::TaskRepo;
 use fs_objects::traits::{ObjectQuery, ObjectRepository};
 use fs_objects::{
     Activity, LogEntry, ObjectId, Query, Result as StoreResult, Store, StoredObject, TursoStore,
 };
-use fs_tasks_core::TaskRepo;
 
 /// A backend that yields at every step, as a remote one would.
 pub struct Yielding(Arc<dyn Store>);

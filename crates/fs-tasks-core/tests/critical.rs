@@ -1,7 +1,7 @@
 //! The critical path: tasks without slack and the ties that hold them (pure, over `schedule`).
 
 use chrono::{DateTime, Duration, TimeZone, Utc};
-use fs_tasks_core::plan::{Edge, EdgeKind, Item, critical_path, schedule};
+use fs_module_planning_tasks_core::plan::{Edge, EdgeKind, Item, critical_path, schedule};
 
 fn day(n: i64) -> Duration {
     Duration::days(n)

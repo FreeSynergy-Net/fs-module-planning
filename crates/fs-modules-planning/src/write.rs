@@ -11,9 +11,9 @@
 //! the provider cannot do is `form-source-forbidden` (403, said by `PlanningRules`): `formsource.capnp` names no kinds for `invoke`, and the host (SW-5) tells them apart only later, so no new kind `unsupported` (501) is started here.
 
 use fs_interfaces::Capabilities;
+use fs_module_planning_tasks_core::{BoardEntry, Boards, Error, TaskEntry, TaskItems, TaskRepo};
 use fs_objects::{Activity, Outcome};
 use fs_rpc::{Problem, Underway};
-use fs_tasks_core::{BoardEntry, Boards, Error, TaskEntry, TaskItems, TaskRepo};
 
 use crate::args::{Pairs, check_uid, take, take_neighbour, text_args};
 use crate::board_cmds::BOARD_COMMANDS;

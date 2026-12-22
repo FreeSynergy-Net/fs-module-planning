@@ -4,8 +4,8 @@
 //! Pattern: Compensating Transaction (`revert_of`), Repository (`board_of`: lookup by key), Observer queries (`changes_page`). The
 //! bodies of `PlanningCore`; what `Guarded` does around them (checks, record, report) is not here.
 
+use fs_module_planning_tasks_core::TaskRepo;
 use fs_objects::{Activity, ActivityId, ActivityKind, ChangeFilter, Outcome};
-use fs_tasks_core::TaskRepo;
 
 use crate::errors::rpc_error;
 use crate::forms::Reading;
@@ -22,7 +22,7 @@ impl Reading {
         if scope.is_empty() {
             return Ok(None);
         }
-        let boards = fs_tasks_core::Boards::boards(&*self.repo)
+        let boards = fs_module_planning_tasks_core::Boards::boards(&*self.repo)
             .await
             .map_err(rpc_error)?;
         let board = crate::write::board_named(&boards, scope).map_err(|p| p.into_error())?;
@@ -103,7 +103,7 @@ pub(crate) async fn seen_of_head(repo: &TaskRepo, head: Option<&Activity>) -> Se
 
 /// The id of the record a change is about, as the form shows it: the `uid` of the task (`urn:uuid:` and the id for a task made here), else the id of the object.
 pub(crate) async fn record_of(repo: &TaskRepo, a: &Activity) -> String {
-    match fs_tasks_core::TaskItems::get(repo, a.object).await {
+    match fs_module_planning_tasks_core::TaskItems::get(repo, a.object).await {
         Ok(Some(entry)) => entry.task.uid,
         Ok(None) if a.kind.as_str() == "Delete" => format!("urn:uuid:{}", a.object),
         _ => a.object.to_string(),
@@ -115,7 +115,7 @@ pub(crate) async fn record_of(repo: &TaskRepo, a: &Activity) -> String {
 pub(crate) async fn command_made(
     repo: &TaskRepo,
     id: ActivityId,
-) -> fs_tasks_core::Result<Option<String>> {
+) -> fs_module_planning_tasks_core::Result<Option<String>> {
     let Some(mut head) = repo.activity_of(id).await? else {
         return Ok(None);
     };

@@ -5,7 +5,7 @@
 
 use async_trait::async_trait;
 use fs_kernel_service_kit::forms::{FormKey, FormTable};
-use fs_tasks_core::{Boards as _, TaskItems as _};
+use fs_module_planning_tasks_core::{Boards as _, TaskItems as _};
 
 use crate::bars::Bars;
 use crate::board_cmds::{BOARD_RECORD_COMMANDS, BOARD_SET_COMMANDS};

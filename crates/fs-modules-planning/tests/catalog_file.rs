@@ -5,7 +5,7 @@
 
 use std::path::PathBuf;
 
-use fs_modules_planning::{TASK, TaskType, read_type_catalog, type_catalog_bytes};
+use fs_module_planning::{TASK, TaskType, read_type_catalog, type_catalog_bytes};
 use fs_types::DescribesType as _;
 
 fn file() -> PathBuf {

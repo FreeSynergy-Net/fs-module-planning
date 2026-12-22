@@ -8,9 +8,9 @@
 use std::io;
 use std::sync::Arc;
 
+use fs_module_planning_tasks_core::{TaskRepo, Zone};
 use fs_objects::{OpenOptions, Store, TursoStore};
 use fs_rpc::{Start, prepare_data_dir};
-use fs_tasks_core::{TaskRepo, Zone};
 
 use crate::core::PlanningCore;
 use crate::root::Planning;

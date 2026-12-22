@@ -1,8 +1,8 @@
 //! `assignees()` (role `chair`), `assign` and `assign_actor` write `chair` (not `owner`), `Board.lanes` is appended.
 
 use fs_jscalendar::model::Participant;
-use fs_tasks_core::Task;
-use fs_tasks_core::model::{ActorType, Board};
+use fs_module_planning_tasks_core::Task;
+use fs_module_planning_tasks_core::model::{ActorType, Board};
 
 #[test]
 fn assign_actor_sets_chair_and_not_owner() {

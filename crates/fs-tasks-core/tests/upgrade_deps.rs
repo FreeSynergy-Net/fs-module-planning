@@ -5,10 +5,13 @@
 mod common;
 
 use common::{ME, setup};
-use fs_tasks_core::plan::Readiness;
-use fs_tasks_core::{Relation, Task, TaskItems};
+use fs_module_planning_tasks_core::plan::Readiness;
+use fs_module_planning_tasks_core::{Relation, Task, TaskItems};
 
-async fn make(r: &fs_tasks_core::TaskRepo, uid: &str) -> fs_tasks_core::TaskEntry {
+async fn make(
+    r: &fs_module_planning_tasks_core::TaskRepo,
+    uid: &str,
+) -> fs_module_planning_tasks_core::TaskEntry {
     let mut t = Task::new(uid);
     t.uid = uid.into();
     r.create(t).await.unwrap()

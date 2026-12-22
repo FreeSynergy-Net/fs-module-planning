@@ -3,8 +3,8 @@
 //!
 //! Pattern: Adapter (typed task member to the text of a form field; nothing is invented, `note` has no member in the contract). `description` goes out as it is, whatever its `descriptionContentType` (text/html stays raw).
 
-use fs_tasks_core::Task;
-use fs_tasks_core::model::{Progress, assignee_iri};
+use fs_module_planning_tasks_core::Task;
+use fs_module_planning_tasks_core::model::{Progress, assignee_iri};
 
 /// The own channels of `cards-in-columns@1.4.0` that are set on `task`: `priority` (RFC 8984 section 4.4.1, 1..9; 0 is "not set", other
 /// integers are reserved and not sent), `color` (section 4.2.11, as the member `color` the task carries; not typed in the model, so it is read as the
@@ -82,7 +82,7 @@ pub(crate) fn of(task: &Task) -> Vec<(&'static str, String)> {
 #[cfg(test)]
 mod tests {
     use super::of;
-    use fs_tasks_core::{Participant, Task};
+    use fs_module_planning_tasks_core::{Participant, Task};
 
     #[test]
     fn a_bare_task_has_no_facts_and_a_full_one_has_all_four() {
@@ -110,7 +110,7 @@ mod tests {
 #[cfg(test)]
 mod channel_tests {
     use super::channels;
-    use fs_tasks_core::Task;
+    use fs_module_planning_tasks_core::Task;
 
     #[test]
     fn each_own_channel_is_sent_only_when_the_task_has_it() {
@@ -178,7 +178,7 @@ mod channel_tests {
         }
         // no stored word: derived after RFC 8984 5.2.5 from the participants
         task.progress = None;
-        let mut done = fs_tasks_core::Participant::default();
+        let mut done = fs_module_planning_tasks_core::Participant::default();
         done.extra
             .insert("progress".into(), serde_json::json!("completed"));
         task.participants.insert("p1".into(), done);
@@ -191,12 +191,12 @@ mod channel_tests {
         assert_eq!(named(&task, "assignee").len(), 0);
         task.assign_actor(
             "freesynergy.net:person:ada",
-            fs_tasks_core::model::ActorType::Person,
+            fs_module_planning_tasks_core::model::ActorType::Person,
             "Ada",
         );
         task.assign_actor(
             "freesynergy.net:person:bob",
-            fs_tasks_core::model::ActorType::Person,
+            fs_module_planning_tasks_core::model::ActorType::Person,
             "Bob",
         );
         assert_eq!(
@@ -204,18 +204,18 @@ mod channel_tests {
             ["freesynergy.net:person:ada", "freesynergy.net:person:bob"]
         );
         // a participant without the role `chair` is no assignee; one with only an email goes out as `mailto:`; one with neither gets no value
-        let mut mail = fs_tasks_core::Participant::default();
+        let mut mail = fs_module_planning_tasks_core::Participant::default();
         mail.email = Some("cy@example.org".into());
         mail.roles.insert("chair".into(), true);
-        let mut nothing = fs_tasks_core::Participant::default();
+        let mut nothing = fs_module_planning_tasks_core::Participant::default();
         nothing.roles.insert("chair".into(), true);
-        let mut watcher = fs_tasks_core::Participant::default();
+        let mut watcher = fs_module_planning_tasks_core::Participant::default();
         watcher.email = Some("w@example.org".into());
         watcher.roles.insert("attendee".into(), true);
         task.participants.insert("p8".into(), mail);
         task.participants.insert("p9".into(), nothing);
         task.participants.insert("p10".into(), watcher);
-        let mut prefixed = fs_tasks_core::Participant::default();
+        let mut prefixed = fs_module_planning_tasks_core::Participant::default();
         prefixed.email = Some("mailto:dee@example.org".into());
         prefixed.roles.insert("chair".into(), true);
         task.participants.insert("p11".into(), prefixed);

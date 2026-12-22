@@ -2,12 +2,12 @@
 
 mod common;
 
-use fs_modules_planning_client::{Kind, Operation, Planning};
+use fs_module_planning_client::{Kind, Operation, Planning};
 use fs_types::CheckedName as _;
 use fs_types::contract_name::CommandKey;
 use tokio::task::LocalSet;
 
-fn ids(columns: &[fs_modules_planning_client::Column]) -> Vec<&str> {
+fn ids(columns: &[fs_module_planning_client::Column]) -> Vec<&str> {
     columns.iter().map(|c| c.id.as_str()).collect()
 }
 

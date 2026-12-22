@@ -10,12 +10,12 @@ mod common;
 
 use common::{board_with, call, invoke, serve_for, serve_repo, titles};
 use fs_interfaces::formsource_capnp::form_source;
-use fs_tasks_core::{TaskItems, TaskRepo};
+use fs_module_planning_tasks_core::{TaskItems, TaskRepo};
 use tokio::task::LocalSet;
 
 const BAD: &str = "form-source-bad-arguments";
 
-async fn task(repo: &TaskRepo, uid: &str) -> fs_tasks_core::Task {
+async fn task(repo: &TaskRepo, uid: &str) -> fs_module_planning_tasks_core::Task {
     repo.get_by_uid(uid)
         .await
         .unwrap()
@@ -225,7 +225,10 @@ async fn a_stranger_may_not_edit() {
         .run_until(async {
             let (socket, _stop, repo) = serve_for(dir.path(), false).await;
             // a task made behind the service, as the owner would have
-            let made = repo.create(fs_tasks_core::Task::new("Mine")).await.unwrap();
+            let made = repo
+                .create(fs_module_planning_tasks_core::Task::new("Mine"))
+                .await
+                .unwrap();
             let uid = made.task.uid.clone();
             let source = fs_rpc::connect::<form_source::Client>(&socket)
                 .await

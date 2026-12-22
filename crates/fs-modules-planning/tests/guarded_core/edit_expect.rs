@@ -6,8 +6,8 @@
 use super::fixture::world;
 use super::{cx, inv};
 use fs_interfaces::module::{ModuleCore, RevisionToken};
-use fs_modules_planning::PlanningCore;
-use fs_tasks_core::TaskItems;
+use fs_module_planning::PlanningCore;
+use fs_module_planning_tasks_core::TaskItems;
 use tokio::task::LocalSet;
 
 #[tokio::test(flavor = "current_thread")]

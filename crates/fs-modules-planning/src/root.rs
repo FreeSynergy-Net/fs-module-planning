@@ -10,8 +10,8 @@ use std::sync::Arc;
 
 use capnp_rpc::new_client;
 use fs_interfaces::tasks_capnp::tasks;
+use fs_module_planning_tasks_core::TaskRepo;
 use fs_rpc::{Caller, CallerError, Guarded, PerConnection, Ports, Run, with_form_source};
-use fs_tasks_core::TaskRepo;
 
 use crate::backing::Backing;
 use crate::boards::BoardsImpl;

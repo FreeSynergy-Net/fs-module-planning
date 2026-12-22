@@ -13,8 +13,8 @@ use super::{cx, inv};
 use fs_interfaces::module::RevisionToken;
 use fs_interfaces::module::{ModuleCore, ModuleRead};
 use fs_interfaces::object::Keyed as _;
-use fs_modules_planning::PlanningCore;
-use fs_tasks_core::{Boards, TaskItems};
+use fs_module_planning::PlanningCore;
+use fs_module_planning_tasks_core::{Boards, TaskItems};
 use tokio::task::LocalSet;
 
 /// A conflict names the record its fields belong to (else the wrapper blanks `current`: it cannot tell what is hidden there).

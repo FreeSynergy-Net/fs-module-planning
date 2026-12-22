@@ -9,8 +9,8 @@ use std::collections::BTreeSet;
 
 use common::random::{RELS, Rng, random_task, store};
 use common::repo;
-use fs_tasks_core::plan::{Edge, edges_of, path_closing_cycle};
-use fs_tasks_core::{Error, Relation, Task, TaskItems};
+use fs_module_planning_tasks_core::plan::{Edge, edges_of, path_closing_cycle};
+use fs_module_planning_tasks_core::{Error, Relation, Task, TaskItems};
 
 fn closes_cycle(all: &[Task], holder: &str, other: &str, rel: Relation) -> (bool, bool) {
     // (stored-only paths as v0.0.5 saw them, any path incl. ghost nodes)

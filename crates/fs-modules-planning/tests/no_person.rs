@@ -31,7 +31,9 @@ async fn a_connection_without_a_known_person_is_refused_and_writes_nothing() {
                 read.is_err() || read.unwrap().is_empty(),
                 "a page was given"
             );
-            let made = fs_tasks_core::TaskItems::list(&*repo).await.unwrap();
+            let made = fs_module_planning_tasks_core::TaskItems::list(&*repo)
+                .await
+                .unwrap();
             assert!(made.is_empty(), "something was written");
         })
         .await;

@@ -4,7 +4,7 @@
 
 use std::collections::BTreeSet;
 
-use fs_tasks_core::{BoardEntry, Boards, Task, TaskEntry, TaskItems};
+use fs_module_planning_tasks_core::{BoardEntry, Boards, Task, TaskEntry, TaskItems};
 
 use crate::errors::rpc_error;
 use crate::forms::Reading;

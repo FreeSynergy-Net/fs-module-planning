@@ -8,9 +8,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use async_trait::async_trait;
 use common::ME;
+use fs_module_planning_tasks_core::{Task, TaskItems, TaskQuery, TaskRepo};
 use fs_objects::traits::{ObjectQuery, ObjectRepository};
 use fs_objects::{Query, Store, StoredObject, TursoStore};
-use fs_tasks_core::{Task, TaskItems, TaskQuery, TaskRepo};
 
 /// The store as a query backend that, at its third query, edits the task `t0` (the oldest, so it moves to the front of
 /// the order of changes while the scan is half way).

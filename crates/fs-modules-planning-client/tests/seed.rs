@@ -12,7 +12,7 @@ mod seed;
 use fs_interfaces::common_capnp::cursor;
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::tasks_capnp::tasks;
-use fs_modules_planning_client::Planning;
+use fs_module_planning_client::Planning;
 use tokio::task::LocalSet;
 
 type Values = Vec<(String, String)>;

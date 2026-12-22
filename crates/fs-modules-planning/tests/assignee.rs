@@ -8,9 +8,9 @@ mod common;
 
 use common::{board_with, call, field, page, serve_repo};
 use fs_interfaces::formsource_capnp::form_source;
-use fs_modules_planning::FORM_CARDS;
-use fs_tasks_core::model::{ACTOR_KEY, actor_type_of, assignee_iri};
-use fs_tasks_core::{Participant, Task, TaskItems, TaskRepo};
+use fs_module_planning::FORM_CARDS;
+use fs_module_planning_tasks_core::model::{ACTOR_KEY, actor_type_of, assignee_iri};
+use fs_module_planning_tasks_core::{Participant, Task, TaskItems, TaskRepo};
 use tokio::task::LocalSet;
 
 const ADA: &str = "freesynergy.net:person:ada";

@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use fs_tasks_core::model::{Board, BoardTask};
+use fs_module_planning_tasks_core::model::{Board, BoardTask};
 
 fn tasks(uids: &[&str]) -> Vec<BoardTask> {
     uids.iter()

@@ -11,8 +11,8 @@
 
 use std::collections::BTreeSet;
 
-use fs_tasks_core::model::Progress;
-use fs_tasks_core::{BoardEntry, Boards, Task};
+use fs_module_planning_tasks_core::model::Progress;
+use fs_module_planning_tasks_core::{BoardEntry, Boards, Task};
 
 use crate::errors::rpc_error;
 use crate::facts::{assignees, state_word};

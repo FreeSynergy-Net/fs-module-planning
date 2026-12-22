@@ -6,8 +6,8 @@ mod common;
 use std::sync::Arc;
 
 use common::ME;
+use fs_module_planning_tasks_core::{Error, Relation, Task, TaskItems, TaskQuery, TaskRepo};
 use fs_objects::{Store, TursoStore};
-use fs_tasks_core::{Error, Relation, Task, TaskItems, TaskQuery, TaskRepo};
 
 /// 40 tasks in a chain, a store whose graph limit is 30 and whose scan limit is 50.
 async fn chain(n: usize) -> (TaskRepo, Vec<fs_objects::ObjectId>) {

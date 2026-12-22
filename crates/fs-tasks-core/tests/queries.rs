@@ -3,7 +3,7 @@
 mod common;
 
 use common::{repo, setup, t};
-use fs_tasks_core::{Task, TaskItems, TaskQuery};
+use fs_module_planning_tasks_core::{Task, TaskItems, TaskQuery};
 use serde_json::json;
 
 #[tokio::test]
@@ -60,7 +60,7 @@ async fn task_ranges_and_ordering_in_the_store() {
         task.time_zone = due.map(|_| "Etc/UTC".to_string());
         r.create(task).await.unwrap();
     }
-    let titles = |v: Vec<fs_tasks_core::TaskEntry>| -> Vec<String> {
+    let titles = |v: Vec<fs_module_planning_tasks_core::TaskEntry>| -> Vec<String> {
         v.into_iter().map(|e| e.task.title.unwrap()).collect()
     };
     assert_eq!(titles(r.list().await.unwrap()), ["a", "c", "d", "none"]);
@@ -81,7 +81,7 @@ async fn query_by_status_and_label() {
     r.create(done).await.unwrap();
     let open = r.create(Task::new("open")).await.unwrap();
     r.label(open.id, "urgent").await.unwrap();
-    let names = |v: Vec<fs_tasks_core::TaskEntry>| -> Vec<String> {
+    let names = |v: Vec<fs_module_planning_tasks_core::TaskEntry>| -> Vec<String> {
         v.into_iter().map(|e| e.task.title.unwrap()).collect()
     };
     let q = TaskQuery::new().with_progress("completed");
@@ -93,6 +93,6 @@ async fn query_by_status_and_label() {
     let q = TaskQuery::new().with_label("other");
     assert_eq!(
         r.query(&q).await.unwrap(),
-        [] as [fs_tasks_core::TaskEntry; 0]
+        [] as [fs_module_planning_tasks_core::TaskEntry; 0]
     );
 }

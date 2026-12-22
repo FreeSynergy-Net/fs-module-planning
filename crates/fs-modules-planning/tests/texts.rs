@@ -6,7 +6,7 @@
 
 use std::collections::BTreeSet;
 
-use fs_modules_planning::TaskType;
+use fs_module_planning::TaskType;
 use fs_types::DescribesType as _;
 
 const EN: &str = include_str!("../../../texts/en.mf2");

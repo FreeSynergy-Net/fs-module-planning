@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
+use fs_module_planning_tasks_core::{Boards, Task, TaskItems, TaskRepo};
 use fs_objects::{Store, TursoStore};
-use fs_tasks_core::{Boards, Task, TaskItems, TaskRepo};
 
 use crate::place::{create_placed, place};
 

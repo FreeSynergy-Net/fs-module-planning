@@ -7,7 +7,7 @@
 //! Only the fields of the task that the service really serves (the facts of `cards-in-columns`) and writes are described;
 //! the board, column and place of the card are not fields of the task.
 
-use fs_tasks_core::model::Progress;
+use fs_module_planning_tasks_core::model::Progress;
 use fs_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
 
 /// The name of the type in the catalog (the JSCalendar type of what is stored).
@@ -30,7 +30,7 @@ impl DescribesType for TaskType {
         };
         TypeDescription::new(
             TASK,
-            fs_modules_planning_client::SOCKET_PROGRAM,
+            fs_module_planning_client::SOCKET_PROGRAM,
             "RFC 8984 Task",
             "planning.task",
         )

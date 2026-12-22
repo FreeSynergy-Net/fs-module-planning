@@ -3,8 +3,8 @@
 //! Pattern: Adapter (stub) over `fs_person_directory::{sample_ref, sample_name, sample_address}`: the ONE place of the
 //! sample names and addresses; a task only holds the reference (the actor IRI) and the name the directory shows.
 
+use fs_module_planning_tasks_core::model::{ActorType, Task};
 use fs_person_directory::{sample_address, sample_name, sample_ref};
-use fs_tasks_core::model::{ActorType, Task};
 use fs_types::BasicValue;
 
 /// Entry `n` of the person directory sample is responsible for `task` (role `chair`): its reference as the actor IRI,

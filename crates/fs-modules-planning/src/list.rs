@@ -4,7 +4,7 @@
 //! Pattern: Projection (the same tasks as the cards, as rows: the module sends the values of the standard, the frontend chooses the
 //! columns); the scope decides the type, as the form `rows@1.0.0` leaves its meaning to the module.
 
-use fs_tasks_core::TaskItems;
+use fs_module_planning_tasks_core::TaskItems;
 
 use crate::board_rows::BOARDS;
 use crate::cards::{Card, shared};

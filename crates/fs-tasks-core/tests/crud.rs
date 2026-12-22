@@ -3,8 +3,8 @@
 mod common;
 
 use common::{repo, setup};
+use fs_module_planning_tasks_core::{Error, Task, TaskItems};
 use fs_objects::ObjectId;
-use fs_tasks_core::{Error, Task, TaskItems};
 
 #[tokio::test]
 async fn create_get_edit_delete() {
@@ -59,12 +59,19 @@ async fn assign_relate_and_label() {
     let e = r.assign(a.id, "Ben", "ben@example.org").await.unwrap();
     assert_eq!(e.task.participants.len(), 1);
     let e = r
-        .relate(a.id, &b.task.uid, fs_tasks_core::Relation::DependsOn)
+        .relate(
+            a.id,
+            &b.task.uid,
+            fs_module_planning_tasks_core::Relation::DependsOn,
+        )
         .await
         .unwrap();
     assert_eq!(
         e.task.relations(),
-        [(b.task.uid.clone(), fs_tasks_core::Relation::DependsOn)]
+        [(
+            b.task.uid.clone(),
+            fs_module_planning_tasks_core::Relation::DependsOn
+        )]
     );
     let e = r.label(a.id, "backend").await.unwrap();
     assert_eq!(e.task.keywords.get("backend"), Some(&true));

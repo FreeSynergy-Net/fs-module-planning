@@ -9,9 +9,9 @@ mod common;
 use common::{field, page, serve};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::tasks_capnp::tasks;
-use fs_modules_planning::FORM_CARDS;
-use fs_tasks_core::Task;
-use fs_tasks_core::model::ActorType;
+use fs_module_planning::FORM_CARDS;
+use fs_module_planning_tasks_core::Task;
+use fs_module_planning_tasks_core::model::ActorType;
 use tokio::task::LocalSet;
 
 const FIVE: [&str; 5] = [

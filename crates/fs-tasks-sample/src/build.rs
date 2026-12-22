@@ -3,7 +3,7 @@
 //! Pattern: Builder (consuming, chained); the fixed `created`/`updated` instant replaces `Task::new` (which takes
 //! the clock and a fresh `uid`).
 
-use fs_tasks_core::model::{Relation, Task};
+use fs_module_planning_tasks_core::model::{Relation, Task};
 
 use crate::all::uid_of;
 

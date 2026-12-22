@@ -2,8 +2,8 @@
 //!
 //! Pattern: Specification tests — one valid and one invalid case per rule, the error is the usual `Invalid` with a path.
 
-use fs_tasks_core::Task;
-use fs_tasks_core::validate::{issues, validate};
+use fs_module_planning_tasks_core::Task;
+use fs_module_planning_tasks_core::validate::{issues, validate};
 use serde_json::json;
 
 fn with(key: &str, v: serde_json::Value) -> Task {

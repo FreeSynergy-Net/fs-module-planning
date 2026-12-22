@@ -13,8 +13,8 @@ use std::sync::Arc;
 
 use fs_interfaces::module::{Ask, Refusal};
 use fs_kernel_decision::{Decide as _, Ruling};
+use fs_module_planning_tasks_core::TaskRepo;
 use fs_rpc::{Ports, Problem, READ_COMMAND, Seat};
-use fs_tasks_core::TaskRepo;
 use fs_types::CheckedName as _;
 use fs_types::contract_name::CommandKey;
 

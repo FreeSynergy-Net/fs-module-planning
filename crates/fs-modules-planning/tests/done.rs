@@ -7,7 +7,7 @@ mod common;
 
 use common::{board_with, call, serve_repo};
 use fs_interfaces::formsource_capnp::form_source;
-use fs_tasks_core::{Task, TaskItems, TaskRepo};
+use fs_module_planning_tasks_core::{Task, TaskItems, TaskRepo};
 use tokio::task::LocalSet;
 
 const PERSON: &str = "urn:uuid:01900000-0000-7000-8000-000000000001";
@@ -53,7 +53,7 @@ async fn done_and_back_and_who_is_in_charge() {
             edit("assignee", "").await.unwrap();
             assert_eq!(
                 stored(&repo, &uid).await.assignees(),
-                [] as [&fs_tasks_core::Participant; 0]
+                [] as [&fs_module_planning_tasks_core::Participant; 0]
             );
         })
         .await;

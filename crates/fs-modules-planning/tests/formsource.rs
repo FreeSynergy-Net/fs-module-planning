@@ -7,8 +7,8 @@ mod common;
 use common::{call, field, invoke, page, serve};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::tasks_capnp::tasks;
-use fs_modules_planning::{FORM_CARDS, PROVIDER};
-use fs_tasks_core::Task;
+use fs_module_planning::{FORM_CARDS, PROVIDER};
+use fs_module_planning_tasks_core::Task;
 use tokio::task::LocalSet;
 
 /// Fields a card has only when its task has them (or that the neighbours write, not the page).
@@ -41,7 +41,7 @@ async fn a_card_is_moved_through_invoke_with_text_values_only() {
 
             let hello = source.client.hello_request().send().promise.await.unwrap();
             let hello = hello.get().unwrap();
-            assert_eq!(hello.get_level(), fs_modules_planning::LEVEL);
+            assert_eq!(hello.get_level(), fs_module_planning::LEVEL);
             assert_eq!(hello.get_provider().unwrap().to_str().unwrap(), PROVIDER);
 
             // the other interface answers on the same socket

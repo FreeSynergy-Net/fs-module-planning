@@ -4,8 +4,8 @@
 //! let in).
 
 use fs_interfaces::module::{Actor, Caller, Context, ModuleCore, admit_revert};
-use fs_modules_planning::PlanningCore;
-use fs_tasks_core::Boards as _;
+use fs_module_planning::PlanningCore;
+use fs_module_planning_tasks_core::Boards as _;
 use tokio::task::LocalSet;
 
 use crate::calls::call;

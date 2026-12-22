@@ -2,8 +2,8 @@
 //!
 //! Pattern: Command (a key picks one command over the core; Factory Method by key). `PlanningCore::apply` runs it (the rights were asked by `Guarded` before).
 
+use fs_module_planning_tasks_core::TaskRepo;
 use fs_rpc::Underway;
-use fs_tasks_core::TaskRepo;
 
 use crate::args::Pairs;
 use crate::board_cmds::{create_board, delete_board, rename_board};

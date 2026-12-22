@@ -4,11 +4,11 @@
 //! milestone must fail it, proven below) and Golden comparison against the sample itself (parity, derived).
 
 use chrono::{Duration, NaiveDateTime};
+use fs_module_planning_tasks_core::model::{BoardTask, Task};
+use fs_module_planning_tasks_core::plan::{Edge, EdgeKind, edges_of};
+use fs_module_planning_tasks_core::validate;
+use fs_module_planning_tasks_sample::{coverage, mini_plan, plan_uid, sample, three_tasks, uid_of};
 use fs_person_directory::{sample_address, sample_name, sample_ref};
-use fs_tasks_core::model::{BoardTask, Task};
-use fs_tasks_core::plan::{Edge, EdgeKind, edges_of};
-use fs_tasks_core::validate;
-use fs_tasks_sample::{coverage, mini_plan, plan_uid, sample, three_tasks, uid_of};
 use fs_types::BasicValue;
 
 fn local(text: &str) -> NaiveDateTime {
@@ -22,7 +22,7 @@ fn deterministic_and_equal_in_both_ways_of_asking() {
     let s = sample();
     assert_eq!(s.plan, mini_plan());
     assert_eq!(s.three, three_tasks());
-    assert_eq!(s.board, fs_tasks_sample::board_example());
+    assert_eq!(s.board, fs_module_planning_tasks_sample::board_example());
 }
 
 #[test]
@@ -176,7 +176,7 @@ fn coverage_fails_when_a_kind_the_gap_or_the_milestone_is_missing() {
         let uids: Vec<String> = t.related_to.keys().cloned().collect();
         for u in uids {
             if let Some(e) = t.related_to.get_mut(&u).and_then(|v| v.as_object_mut()) {
-                e.remove(fs_tasks_core::model::GAP_KEY);
+                e.remove(fs_module_planning_tasks_core::model::GAP_KEY);
             }
         }
     }
@@ -219,7 +219,7 @@ fn people_come_from_the_person_directory_sample() {
     let mut seen = 0;
     for t in &plan {
         for p in t.participants.values() {
-            let iri = fs_tasks_core::model::actor_of(p).expect("an actor");
+            let iri = fs_module_planning_tasks_core::model::actor_of(p).expect("an actor");
             let n = (1..=12u8)
                 .find(|n| sample_ref(*n).is_some_and(|r| r.id.canonical() == iri))
                 .expect("a person of the sample");

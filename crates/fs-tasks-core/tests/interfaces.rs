@@ -8,11 +8,11 @@ use std::sync::{Arc, Mutex};
 use async_trait::async_trait;
 use common::{repo, t};
 use fs_interfaces::Capabilities;
-use fs_objects::{Envelope, ObjectId};
-use fs_tasks_core::{
+use fs_module_planning_tasks_core::{
     ImportReport, Place, Relation, Result, Task, TaskChange, TaskEntry, TaskFeed, TaskItems,
     TaskListener, TaskPage, TaskQuery,
 };
+use fs_objects::{Envelope, ObjectId};
 
 #[tokio::test]
 async fn task_items_works_as_a_trait_object() {

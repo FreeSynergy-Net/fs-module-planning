@@ -2,7 +2,7 @@
 //!
 //! Pattern: Facade over the builders (`three_tasks`, `board_example`, `mini_plan`).
 
-use fs_tasks_core::model::{Board, Task};
+use fs_module_planning_tasks_core::model::{Board, Task};
 
 use crate::{board_example, mini_plan, three_tasks};
 
