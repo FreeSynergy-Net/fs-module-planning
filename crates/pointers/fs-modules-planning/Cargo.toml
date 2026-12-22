@@ -1,0 +1,18 @@
+# generated - do not edit. Written by `fs-release check-pointers --write` from data/rename-stage2-map.toml; removed again when the old name is retired.
+[package]
+name = "fs-modules-planning"
+version.workspace = true
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Moved to fs-module-planning. This crate only re-exports it; switch your dependency to fs-module-planning."
+readme = "README.md"
+repository = "https://github.com/FreeSynergy-Net/fs-module-planning"
+publish = ["freesynergy"]
+
+[dependencies]
+fs-module-planning = { path = "../../../crates/fs-modules-planning", version = "0.7.3", registry = "freesynergy" }
+
+[features]
+fake-owner = ["fs-module-planning/fake-owner"]
+maker = ["fs-module-planning/maker"]
+service = ["fs-module-planning/service"]

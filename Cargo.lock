@@ -1092,6 +1092,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-modules-planning"
+version = "0.7.3"
+dependencies = [
+ "fs-module-planning",
+]
+
+[[package]]
+name = "fs-modules-planning-client"
+version = "0.7.3"
+dependencies = [
+ "fs-module-planning-client",
+]
+
+[[package]]
 name = "fs-object-model"
 version = "0.2.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
@@ -1212,6 +1226,20 @@ dependencies = [
  "toml 0.8.23",
  "uuid",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "fs-tasks-core"
+version = "0.7.3"
+dependencies = [
+ "fs-module-planning-tasks-core",
+]
+
+[[package]]
+name = "fs-tasks-sample"
+version = "0.7.3"
+dependencies = [
+ "fs-module-planning-tasks-sample",
 ]
 
 [[package]]

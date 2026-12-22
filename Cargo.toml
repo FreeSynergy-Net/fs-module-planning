@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/fs-tasks-core", "crates/fs-tasks-sample", "crates/fs-modules-planning", "crates/fs-modules-planning-client"]
+members = ["crates/fs-tasks-core", "crates/fs-tasks-sample", "crates/fs-modules-planning", "crates/fs-modules-planning-client", "crates/pointers/*"]
 
 [workspace.package]
 version = "0.7.3"
