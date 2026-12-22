@@ -2,8 +2,9 @@
 
 Version = tag.
 
-## Unreleased
+## 0.7.3
 
+- Renamed (name wave, stage 2): `fs-modules-planning` is now `fs-module-planning`, `fs-modules-planning-client` is now `fs-module-planning-client`, `fs-tasks-core` is now `fs-module-planning-tasks-core`, `fs-tasks-sample` is now `fs-module-planning-tasks-sample`. The version line continues (0.7.2 -> 0.7.3); each old name gets one generated pointer version 0.7.3 that only re-exports the new crate, so old requirements keep working. No code change. Written with AI help (Claude Sonnet 5.5, worker).
 - **fs-tasks-core: the Gantt renderer `GanttRenderer` (G3, additive).** The task tree (root `Tasks`, children `Task` as JSCalendar values, a tie = a child `Relation` with `relation` and optional `gap`) becomes the nodes of the `gantt` vocabulary of the interfaces contract (served in 0.7.2): `plan_of` runs inside the renderer, a row holds ONE child (bar, milestone, unplaced or doubt), edges carry the RFC 9253 relation words, progress asks the outcome registry (`TaskOutcomes`), no lane (G7). The kinds, paths and words are the typed objects of the contract (`RendererKey`, `GanttKind`, `GanttPath`, `ValueWord`); a word the contract does not list cannot be emitted. Kit row `run_renderer_contract`. The fs-interfaces and fs-kernel-decision pins move to 0.7.2. Written with the help of Claude Sonnet 5.5 (Anthropic).
 
 ## 0.7.2
