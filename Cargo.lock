@@ -1011,7 +1011,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-modules-planning"
+name = "fs-module-planning"
 version = "0.7.2"
 dependencies = [
  "async-trait",
@@ -1024,12 +1024,12 @@ dependencies = [
  "fs-kernel-service-kit",
  "fs-kernel-service-shell",
  "fs-module",
- "fs-modules-planning-client",
+ "fs-module-planning-client",
+ "fs-module-planning-tasks-core",
+ "fs-module-planning-tasks-sample",
  "fs-objects",
  "fs-person-service",
  "fs-rpc",
- "fs-tasks-core",
- "fs-tasks-sample",
  "fs-texts-pack",
  "fs-types",
  "jiff",
@@ -1040,22 +1040,55 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-modules-planning-client"
+name = "fs-module-planning-client"
 version = "0.7.2"
 dependencies = [
  "capnp",
  "capnp-rpc",
  "fs-interfaces",
  "fs-jscalendar",
- "fs-modules-planning",
+ "fs-module-planning",
+ "fs-module-planning-tasks-core",
  "fs-objects",
  "fs-rpc",
- "fs-tasks-core",
  "fs-types",
  "semver",
  "serde_json",
  "tempfile",
  "tokio",
+]
+
+[[package]]
+name = "fs-module-planning-tasks-core"
+version = "0.7.2"
+dependencies = [
+ "async-trait",
+ "capnp",
+ "chrono",
+ "fs-interfaces",
+ "fs-jscalendar",
+ "fs-kernel-decision",
+ "fs-lib-rank",
+ "fs-objects",
+ "fs-types",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "tokio",
+ "toml 0.8.23",
+ "uuid",
+]
+
+[[package]]
+name = "fs-module-planning-tasks-sample"
+version = "0.7.2"
+dependencies = [
+ "chrono",
+ "fs-jscalendar",
+ "fs-module-planning-tasks-core",
+ "fs-person-directory",
+ "fs-types",
 ]
 
 [[package]]
@@ -1179,39 +1212,6 @@ dependencies = [
  "toml 0.8.23",
  "uuid",
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "fs-tasks-core"
-version = "0.7.2"
-dependencies = [
- "async-trait",
- "capnp",
- "chrono",
- "fs-interfaces",
- "fs-jscalendar",
- "fs-kernel-decision",
- "fs-lib-rank",
- "fs-objects",
- "fs-types",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
- "tokio",
- "toml 0.8.23",
- "uuid",
-]
-
-[[package]]
-name = "fs-tasks-sample"
-version = "0.7.2"
-dependencies = [
- "chrono",
- "fs-jscalendar",
- "fs-person-directory",
- "fs-tasks-core",
- "fs-types",
 ]
 
 [[package]]
