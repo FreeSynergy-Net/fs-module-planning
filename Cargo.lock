@@ -1012,7 +1012,7 @@ dependencies = [
 
 [[package]]
 name = "fs-module-planning"
-version = "0.7.2"
+version = "0.7.3"
 dependencies = [
  "async-trait",
  "capnp",
@@ -1041,7 +1041,7 @@ dependencies = [
 
 [[package]]
 name = "fs-module-planning-client"
-version = "0.7.2"
+version = "0.7.3"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -1060,7 +1060,7 @@ dependencies = [
 
 [[package]]
 name = "fs-module-planning-tasks-core"
-version = "0.7.2"
+version = "0.7.3"
 dependencies = [
  "async-trait",
  "capnp",
@@ -1082,7 +1082,7 @@ dependencies = [
 
 [[package]]
 name = "fs-module-planning-tasks-sample"
-version = "0.7.2"
+version = "0.7.3"
 dependencies = [
  "chrono",
  "fs-jscalendar",
