@@ -4,7 +4,7 @@ module = "planning"
 contract = "planning"
 scope = "own-contract"
 form_source_level = 2
-contract_version = "0.1.6"
+contract_version = "0.1.7"
 requires = [{ module = "person", required = true, at_least = "0.5.0" }]
 
 [[commands]]
@@ -344,4 +344,67 @@ source = { form = "rows@1.1.0", scope = "lanes:column:{board}" }
 label = "planning.param.after-lane"
 group = "planning.group.place"
 hint = "planning.hint.after-lane"
+order = 2
+
+[[commands]]
+capability = "lane.set-measure"
+object = "Lane"
+activity = "Update"
+call = "Boards.editColumns"
+label = "planning.cmd.lane-set-measure"
+access = "write"
+help = { topic = "planning-lane-set-measure", text = { en = "Give a lane (record: its column id, on the board `board`) a cost field: name is multiplier, value or time, measure is `<number> <unit>`, for example `1.5 ucum:1` (a factor), `2 ucum:h` or `40 iso4217:EUR`. A multiplier must be above zero, a value or a time not below. Only the lane is written.", de = "Gibt einer Spur (record: ihre Spalten-Id, auf dem Board `board`) ein Kostenfeld: name ist multiplier, value oder time, measure ist `<Zahl> <Einheit>`, zum Beispiel `1.5 ucum:1` (ein Faktor), `2 ucum:h` oder `40 iso4217:EUR`. Ein multiplier muss über null liegen, ein value oder time nicht darunter. Nur die Spur wird geschrieben." } }
+
+[[commands.params]]
+path = "board"
+type = "text"
+required = true
+label = "planning.param.board"
+group = "planning.group.lane"
+hint = "planning.hint.board"
+order = 1
+
+[[commands.params]]
+path = "name"
+type = "text"
+required = true
+label = "planning.param.lane-field"
+group = "planning.group.lane"
+hint = "planning.hint.lane-field"
+order = 2
+
+[[commands.params]]
+path = "measure"
+type = "text"
+required = true
+label = "planning.param.lane-measure"
+group = "planning.group.lane"
+hint = "planning.hint.lane-measure"
+order = 3
+
+[[commands]]
+capability = "lane.clear-measure"
+object = "Lane"
+activity = "Update"
+call = "Boards.editColumns"
+label = "planning.cmd.lane-clear-measure"
+access = "write"
+help = { topic = "planning-lane-clear-measure", text = { en = "Take a cost field away from a lane (record: its column id, on the board `board`; name: multiplier, value or time). A lane without a multiplier multiplies by exactly 1.", de = "Nimmt einer Spur ein Kostenfeld (record: ihre Spalten-Id, auf dem Board `board`; name: multiplier, value oder time). Eine Spur ohne multiplier multipliziert mit genau 1." } }
+
+[[commands.params]]
+path = "board"
+type = "text"
+required = true
+label = "planning.param.board"
+group = "planning.group.lane"
+hint = "planning.hint.board"
+order = 1
+
+[[commands.params]]
+path = "name"
+type = "text"
+required = true
+label = "planning.param.lane-field"
+group = "planning.group.lane"
+hint = "planning.hint.lane-field"
 order = 2

@@ -24,6 +24,14 @@ async fn a_write_through_the_contract_door_keeps_the_colour_and_the_order_keys()
             call(&source.client, "lane.set-color", "done", &args)
                 .await
                 .unwrap();
+            let measure = [
+                ("board", "work"),
+                ("name", "multiplier"),
+                ("measure", "1.5 ucum:1"),
+            ];
+            call(&source.client, "lane.set-measure", "done", &measure)
+                .await
+                .unwrap();
             let entry = repo.boards().await.unwrap().remove(0);
             let ranks: Vec<String> = entry.board.columns.iter().map(|c| c.rank.clone()).collect();
             // the contract knows neither colour nor key: a client that renames a lane must not wipe them
@@ -46,6 +54,10 @@ async fn a_write_through_the_contract_door_keeps_the_colour_and_the_order_keys()
             let after = repo.boards().await.unwrap().remove(0);
             assert_eq!(after.board.columns[0].name, "renamed");
             assert_eq!(after.board.columns[2].color.as_deref(), Some("#0a0b0c"));
+            assert!(
+                after.board.columns[2].multiplier.is_some(),
+                "the cost fields stay too"
+            );
             let kept: Vec<String> = after.board.columns.iter().map(|c| c.rank.clone()).collect();
             assert_eq!(kept, ranks, "no key is rewritten");
         }))

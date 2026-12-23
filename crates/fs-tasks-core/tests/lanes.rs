@@ -209,6 +209,7 @@ fn the_count_has_every_card_and_every_subtask_once() {
         got,
         LaneCount {
             count: 5,
+            members: cards(&["a", "b", "c", "d", "e"]),
             cycle: None
         },
         "a b c d e: d is reached twice and counted once"

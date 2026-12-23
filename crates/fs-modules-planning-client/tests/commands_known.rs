@@ -11,11 +11,13 @@ use fs_module_planning_client::Catalog;
 /// `lane.set-color`, `lane.clear-color`, `lane.add` and `lane.move` are not on the capability list of fs-interfaces 0.7.x yet (a change of THAT repo; the host drops a
 /// command it does not know, so the module does not ship before the list has them). The test is red as soon as the list knows one:
 /// this list is cut then, never widened.
-const PENDING: [&str; 4] = [
+const PENDING: [&str; 6] = [
     "lane.add",
     "lane.clear-color",
+    "lane.clear-measure",
     "lane.move",
     "lane.set-color",
+    "lane.set-measure",
 ];
 
 #[test]

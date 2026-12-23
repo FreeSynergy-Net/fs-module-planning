@@ -16,15 +16,22 @@ use crate::write::{
 };
 
 /// The commands of a lane record, keys of the contract.
-pub(crate) const LANE_COMMANDS: [&str; 4] = [
+pub(crate) const LANE_COMMANDS: [&str; 6] = [
     "lane.set-color",
     "lane.clear-color",
     "lane.add",
     "lane.move",
+    "lane.set-measure",
+    "lane.clear-measure",
 ];
 /// The commands on ONE lane record, and on the SET of lanes (a new lane).
-pub(crate) const LANE_RECORD_COMMANDS: [&str; 3] =
-    ["lane.set-color", "lane.clear-color", "lane.move"];
+pub(crate) const LANE_RECORD_COMMANDS: [&str; 5] = [
+    "lane.set-color",
+    "lane.clear-color",
+    "lane.move",
+    "lane.set-measure",
+    "lane.clear-measure",
+];
 pub(crate) const LANE_SET_COMMANDS: [&str; 1] = ["lane.add"];
 /// The arguments `lane.set-color` takes.
 pub const LANE_SET_COLOR_ARGS: [&str; 2] = ["board", "color"];

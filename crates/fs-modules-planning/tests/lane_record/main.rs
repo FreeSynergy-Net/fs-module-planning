@@ -199,7 +199,11 @@ async fn count_includes_subtasks_and_equals_a_direct_count_and_over_limit_follow
                 "true",
                 "5 is over 4"
             );
-            assert_eq!(field(lane(&rows, "todo"), "note"), "");
+            assert_eq!(
+                field(lane(&rows, "todo"), "note"),
+                "5 task(s) without an estimate: nothing to plan",
+                "no cycle, only the estimates are said"
+            );
         }))
         .await;
 }
@@ -275,6 +279,10 @@ async fn the_field_names_and_types_of_the_lane_are_those_of_the_form() {
         ("limit", "number"),
         ("count", "number"),
         ("over-limit", "bool"),
+        ("multiplier", "text"),
+        ("value", "text"),
+        ("time", "text"),
+        ("rollup", "text"),
     ];
     for (name, kind) in want {
         assert_eq!(lane["fields"][name], kind, "{name}");

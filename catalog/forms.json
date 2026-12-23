@@ -68,7 +68,11 @@
       "limit": "number",
       "count": "number",
       "over-limit": "bool",
-      "note": "text"
+      "note": "text",
+      "multiplier": "text",
+      "value": "text",
+      "time": "text",
+      "rollup": "text"
     }
   },
   {

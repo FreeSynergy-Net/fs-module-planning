@@ -263,6 +263,8 @@ fn capabilities() -> Capabilities {
         "lane.clear-color",
         "lane.add",
         "lane.move",
+        "lane.set-measure",
+        "lane.clear-measure",
         "card.move",
     ] {
         caps.supported(id);

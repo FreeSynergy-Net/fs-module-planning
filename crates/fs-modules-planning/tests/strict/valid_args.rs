@@ -32,6 +32,12 @@ pub(super) fn valid(key: &str) -> Vec<(&'static str, &'static str)> {
         "lane.clear-color" => vec![("board", "work")],
         "lane.add" => vec![("board", "work"), ("name", "Review"), ("after", "")],
         "lane.move" => vec![("board", "work"), ("after", "")],
+        "lane.set-measure" => vec![
+            ("board", "work"),
+            ("name", "multiplier"),
+            ("measure", "1.5 ucum:1"),
+        ],
+        "lane.clear-measure" => vec![("board", "work"), ("name", "multiplier")],
         _ => vec![],
     }
 }

@@ -47,6 +47,9 @@ fn read_column(r: board_column::Reader<'_>) -> capnp::Result<Column> {
         // the contract has no colour and no key: the module keeps what is stored (`lane.set-color` is the way to change it)
         color: None,
         rank: String::new(),
+        multiplier: None,
+        value: None,
+        time: None,
     })
 }
 
@@ -187,6 +190,9 @@ impl boards::Server for BoardsImpl {
                     if let Some(had) = current.board.columns.iter().find(|c| c.id == column.id) {
                         column.color.clone_from(&had.color);
                         column.rank.clone_from(&had.rank);
+                        column.multiplier.clone_from(&had.multiplier);
+                        column.value.clone_from(&had.value);
+                        column.time.clone_from(&had.time);
                     }
                 }
                 let mut board = Board {

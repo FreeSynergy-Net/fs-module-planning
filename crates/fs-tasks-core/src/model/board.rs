@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use super::{LaneLimits, Place};
+use super::{LaneLimits, MeasureText, Place};
 
 /// One column of a board.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -32,6 +32,15 @@ pub struct Column {
     /// `after` and the position are derived from it (`lane.rs`). Empty = never keyed: the first write keys it by position.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub rank: String,
+    /// The lane multiplier (a factor `1.5 ucum:1`, or a rate with a unit); none = exactly 1. See `lane_cost.rs`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub multiplier: Option<MeasureText>,
+    /// The value per element of the lane, if the lane has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value: Option<MeasureText>,
+    /// The time per element of the lane, if the lane has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub time: Option<MeasureText>,
 }
 
 impl Column {
@@ -44,6 +53,9 @@ impl Column {
             progress: progress.iter().map(ToString::to_string).collect(),
             color: None,
             rank: String::new(),
+            multiplier: None,
+            value: None,
+            time: None,
         }
     }
 }
@@ -128,6 +140,9 @@ impl Board {
         for c in &self.columns {
             if c.id.trim().is_empty() || !ids.insert(c.id.as_str()) {
                 return Some(format!("column id {:?} is empty or used twice", c.id));
+            }
+            if let Some(why) = c.measure_problem() {
+                return Some(why);
             }
             if let Some(why) = c.color_problem() {
                 return Some(why);

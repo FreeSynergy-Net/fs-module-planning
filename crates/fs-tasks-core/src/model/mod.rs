@@ -10,6 +10,7 @@ mod board;
 mod exec;
 mod gap;
 mod lane;
+mod lane_cost;
 mod ops;
 mod outcome;
 mod place;
@@ -34,6 +35,7 @@ pub use fs_jscalendar::model::{
 };
 pub use gap::{GAP_KEY, MAX_GAP_DAYS, parse_gap};
 pub use lane::{LaneCount, LaneLimits};
+pub use lane_cost::{LaneCostField, LaneRollup, MeasureText};
 pub use ops::TASK_STATUS_KEY;
 pub use outcome::{
     Completion, Ended, FactLimits, OUTCOME_KEY, OutcomeFacts, OutcomeProblem, Reason, Station,

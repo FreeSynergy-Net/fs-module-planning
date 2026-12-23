@@ -181,6 +181,8 @@ impl Board {
 pub struct LaneCount {
     /// The tasks of the lane and all their subtasks, each once.
     pub count: usize,
+    /// Their uids, sorted (the lane's cards and every subtask reached).
+    pub members: Vec<String>,
     /// `cycle at <uid>` when a subtask chain comes back to itself, `deeper than <n> at <uid>` when it passes the depth limit; the count
     /// is then what was reached, never a silent zero.
     pub cycle: Option<String>,
@@ -206,6 +208,7 @@ impl LaneCount {
         }
         Self {
             count: walk.seen.len(),
+            members: walk.seen.into_iter().collect(),
             cycle: walk.cycle,
         }
     }

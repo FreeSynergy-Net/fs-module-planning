@@ -9,7 +9,8 @@ use std::collections::BTreeSet;
 use fs_module::{Access, CommandKind, ParamKind, read_commands};
 use fs_module_planning::{
     BOARD_CREATE_ARGS, BOARD_RENAME_ARGS, CREATE_ARGS, EDIT_ARGS, LANE_ADD_ARGS,
-    LANE_CLEAR_COLOR_ARGS, LANE_MOVE_ARGS, LANE_SET_COLOR_ARGS, MOVE_ARGS,
+    LANE_CLEAR_COLOR_ARGS, LANE_CLEAR_MEASURE_ARGS, LANE_MOVE_ARGS, LANE_SET_COLOR_ARGS,
+    LANE_SET_MEASURE_ARGS, MOVE_ARGS,
 };
 use fs_types::CheckedName as _;
 
@@ -47,6 +48,8 @@ fn every_command_has_a_title_and_the_access_it_really_has() {
         ("lane.clear-color", Access::Write),
         ("lane.add", Access::Write),
         ("lane.move", Access::Write),
+        ("lane.set-measure", Access::Write),
+        ("lane.clear-measure", Access::Write),
     ];
     let keys: Vec<_> = read.iter().map(|c| c.key.as_str()).collect();
     assert_eq!(keys, want.clone().map(|(k, _)| k));
@@ -93,6 +96,8 @@ fn the_parameters_are_the_arguments_the_service_takes() {
     same("lane.clear-color", &LANE_CLEAR_COLOR_ARGS);
     same("lane.add", &LANE_ADD_ARGS);
     same("lane.move", &LANE_MOVE_ARGS);
+    same("lane.set-measure", &LANE_SET_MEASURE_ARGS);
+    same("lane.clear-measure", &LANE_CLEAR_MEASURE_ARGS);
     assert_eq!(names("board.delete"), Vec::<&str>::new());
     assert_eq!(names("task.delete"), Vec::<&str>::new());
     for c in &read {
@@ -108,7 +113,8 @@ fn the_parameters_are_the_arguments_the_service_takes() {
             "board.create" | "board.rename" => &["name"],
             "lane.set-color" => &["board", "color"],
             "lane.clear-color" | "lane.move" => &["board"],
-            "lane.add" => &["board", "name"],
+            "lane.add" | "lane.clear-measure" => &["board", "name"],
+            "lane.set-measure" => &["board", "name", "measure"],
             _ => &[],
         };
         assert_eq!(required, want, "{}", c.key);
