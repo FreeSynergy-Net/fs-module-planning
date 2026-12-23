@@ -278,3 +278,46 @@ async fn the_field_names_and_types_of_the_lane_are_those_of_the_form() {
         assert_eq!(lane["fields"][name], kind, "{name}");
     }
 }
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_write_through_the_contract_door_keeps_the_colour_and_the_order_keys() {
+    use fs_interfaces::tasks_capnp::tasks;
+    let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
+    LocalSet::new()
+        .run_until(Box::pin(async {
+            let (socket, _stop, repo) = serve_repo(dir.path()).await;
+            let source = fs_rpc::connect::<form_source::Client>(&socket)
+                .await
+                .unwrap();
+            repo.board_create("work", None).await.unwrap();
+            let args = [("board", "work"), ("color", "#0a0b0c")];
+            call(&source.client, "lane.set-color", "done", &args)
+                .await
+                .unwrap();
+            let entry = repo.boards().await.unwrap().remove(0);
+            let ranks: Vec<String> = entry.board.columns.iter().map(|c| c.rank.clone()).collect();
+            // the contract knows neither colour nor key: a client that renames a lane must not wipe them
+            let client = fs_rpc::connect::<tasks::Client>(&socket).await.unwrap();
+            let boards = client.client.boards_request().send().pipeline.get_boards();
+            let mut request = boards.edit_columns_request();
+            let uuid: uuid::Uuid = entry.id.to_string().parse().unwrap();
+            let (hi, lo) = uuid.as_u64_pair();
+            let mut id = request.get().init_id();
+            id.set_hi(hi);
+            id.set_lo(lo);
+            request.get().set_revision(entry.revision().get());
+            let mut columns = request.get().init_columns(4);
+            for (at, id) in (0u32..).zip(["todo", "doing", "done", "closed"]) {
+                let mut column = columns.reborrow().get(at);
+                column.set_id(id);
+                column.set_name(if id == "todo" { "renamed" } else { id });
+            }
+            request.send().promise.await.unwrap();
+            let after = repo.boards().await.unwrap().remove(0);
+            assert_eq!(after.board.columns[0].name, "renamed");
+            assert_eq!(after.board.columns[2].color.as_deref(), Some("#0a0b0c"));
+            let kept: Vec<String> = after.board.columns.iter().map(|c| c.rank.clone()).collect();
+            assert_eq!(kept, ranks, "no key is rewritten");
+        }))
+        .await;
+}
