@@ -64,6 +64,7 @@ mod scope;
 mod scope_tests;
 #[cfg(feature = "service")]
 mod start;
+mod task_cmds;
 mod wire;
 mod write;
 #[cfg(test)]

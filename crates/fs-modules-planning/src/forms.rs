@@ -1,5 +1,5 @@
 //! What the planning module draws and says of itself: the forms it serves (`cards-in-columns@1.4`, and 1.3, 1.2, 1.1 and 1.0 for
-//! reading, `rows@1.0`, `bars-in-time@1.1`), its provider name and level, and the reader of its store that `PlanningCore` pages through.
+//! reading, `rows@1.1` and `rows@1.0` (for reading), `bars-in-time@1.1`), its provider name and level, and the reader of its store that `PlanningCore` pages through.
 //!
 //! Pattern: Adapter (the board layout and the tasks of the core, as records by the field names of `catalog/forms.json`). The wire of
 //! `FormSource` is not here: `fs_rpc::Guarded<PlanningCore>` serves it, next to the contract `tasks.capnp` on the same socket

@@ -2,17 +2,20 @@
 //! `params` entry is taken, and an unknown, a doubled or a missing argument is refused with its reason and changes nothing. Also `may` and the paging by cursor.
 #![cfg(unix)]
 
+#[path = "../common/mod.rs"]
 mod common;
+mod valid_args;
 
 use common::{ONCE, board_with, call, page, serve, titles};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_module_planning::FORM_CARDS;
 use tokio::task::LocalSet;
+use valid_args::{record_of, valid};
 
 #[test]
 fn the_form_names_at_most_four_facts_and_the_capabilities_are_the_contract_ids() {
     let forms: serde_json::Value =
-        serde_json::from_str(include_str!("../../../catalog/forms.json")).unwrap();
+        serde_json::from_str(include_str!("../../../../catalog/forms.json")).unwrap();
     // cards-in-columns@1.1 allows facts 0..4 (fs-interfaces schema/forms.txt)
     assert!(forms[0]["map"]["facts"].as_array().unwrap().len() <= 4);
     // the version the module keeps decides what a command writes (fs-forms-run `definition`): 1.2 and 1.3 have `writes` of move (after, before), `order` (read only), create, remove
@@ -44,7 +47,7 @@ fn the_form_names_at_most_four_facts_and_the_capabilities_are_the_contract_ids()
     // every command channel is a key of the command file, and every argument the gesture writes (`after`, `before`, `lane`, `column`, `title`)
     // is a param of that command
     let file: serde_json::Value =
-        serde_json::from_str(include_str!("../../../catalog/commands.json")).unwrap();
+        serde_json::from_str(include_str!("../../../../catalog/commands.json")).unwrap();
     let params_of = |key: &str| -> Vec<String> {
         let c = file["commands"]
             .as_array()
@@ -99,52 +102,6 @@ fn the_form_names_at_most_four_facts_and_the_capabilities_are_the_contract_ids()
     }
 }
 
-/// Arguments that make `key` succeed on the board `work` (`record` is the card to move or delete, empty for a create).
-fn valid(key: &str) -> Vec<(&'static str, &'static str)> {
-    match key {
-        "card.move" => vec![
-            ("board", "work"),
-            ("column", "doing"),
-            ("after", ""),
-            ("before", ""),
-        ],
-        "task.create" => vec![
-            ("title", "Probe"),
-            ("board", "work"),
-            ("column", "doing"),
-            ("after", ""),
-            ("before", ""),
-        ],
-        "task.edit" => vec![
-            ("title", "Edited"),
-            ("description", "A note"),
-            ("due", "2026-12-01T09:00:00"),
-            ("priority", "3"),
-            ("assignee", "freesynergy.net:person:ada"),
-            ("progress", "completed"),
-        ],
-        "board.create" => vec![("name", "extra"), ("label", "")],
-        "board.rename" => vec![("name", "renamed")],
-        "lane.set-color" => vec![("board", "work"), ("color", "#f00")],
-        "lane.clear-color" => vec![("board", "work")],
-        _ => vec![],
-    }
-}
-
-fn record_of(key: &str, uid: &str) -> String {
-    if key == "task.create" || key == "board.create" {
-        String::new()
-    } else if key == "board.rename" {
-        "extra".to_owned()
-    } else if key == "board.delete" {
-        "renamed".to_owned()
-    } else if key.starts_with("lane.") {
-        "todo".to_owned()
-    } else {
-        uid.to_owned()
-    }
-}
-
 #[tokio::test(flavor = "current_thread")]
 async fn every_command_of_the_file_is_served_and_its_arguments_are_strict() {
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
@@ -157,7 +114,7 @@ async fn every_command_of_the_file_is_served_and_its_arguments_are_strict() {
             let uids = board_with(&socket, &source.client, &["one", "two", "three"]).await;
             let source = source.client;
             let commands: serde_json::Value =
-                serde_json::from_str(include_str!("../../../catalog/commands.json")).unwrap();
+                serde_json::from_str(include_str!("../../../../catalog/commands.json")).unwrap();
             let bad = "form-source-bad-arguments";
             for c in commands["commands"].as_array().unwrap() {
                 let key = c["capability"].as_str().unwrap();

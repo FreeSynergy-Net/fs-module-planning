@@ -11,15 +11,14 @@
 //! the provider cannot do is `form-source-forbidden` (403, said by `PlanningRules`): `formsource.capnp` names no kinds for `invoke`, and the host (SW-5) tells them apart only later, so no new kind `unsupported` (501) is started here.
 
 use fs_interfaces::Capabilities;
-use fs_module_planning_tasks_core::{BoardEntry, Boards, Error, TaskEntry, TaskItems, TaskRepo};
+use fs_module_planning_tasks_core::{BoardEntry, Error, TaskEntry, TaskItems, TaskRepo};
 use fs_objects::{Activity, Outcome};
-use fs_rpc::{Problem, Underway};
+use fs_rpc::Problem;
 
-use crate::args::{Pairs, check_uid, take, take_neighbour, text_args};
+use crate::args::check_uid;
 use crate::board_cmds::BOARD_COMMANDS;
 use crate::errors::rpc_error;
 use crate::lane_cmds::LANE_COMMANDS;
-use crate::place::{create_placed, place};
 
 pub(crate) const UNKNOWN_SCOPE: &str = "form-source-unknown-scope";
 pub(crate) const UNKNOWN_COMMAND: &str = "form-source-unknown-command";
@@ -58,7 +57,11 @@ pub(crate) enum Ran {
 
 impl Ran {
     /// The answer of the store for the command `record`/`text`; a unit that is gone or cannot be taken back is a refusal.
-    fn of(outcome: Outcome, record: String, text: &'static str) -> Result<Self, Failure> {
+    pub(crate) fn of(
+        outcome: Outcome,
+        record: String,
+        text: &'static str,
+    ) -> Result<Self, Failure> {
         match outcome {
             Outcome::Done(done) => Ok(Self::Done(Done {
                 record,
@@ -159,131 +162,6 @@ pub(crate) async fn task_of(repo: &TaskRepo, uid: &str) -> Result<TaskEntry, Fai
         .await
         .map_err(to_problem)?
         .ok_or_else(|| boxed(UNKNOWN_RECORD, format!("no task {uid:?}"), 404))
-}
-
-/// `card.move`: the card `uid` into `column` of the board `board`, right after the card `after` and right before the card `before` (record ids; none = the end).
-pub(crate) async fn move_card(
-    underway: &Underway,
-    repo: &TaskRepo,
-    uid: String,
-    args: &Pairs,
-    expect: Option<u64>,
-) -> Result<Ran, Failure> {
-    let mut got = text_args(args, &MOVE_ARGS)?;
-    check_uid(&uid)?;
-    let (board, column) = (take(&mut got, "board")?, take(&mut got, "column")?);
-    let (after, before) = (
-        take_neighbour(&mut got, "after"),
-        take_neighbour(&mut got, "before"),
-    );
-    let boards = repo.boards().await.map_err(to_problem)?;
-    let id = board_named(&boards, &board)?.id;
-    task_of(repo, &uid).await?;
-    let (repo, moved) = (repo.clone(), uid.clone());
-    let outcome = underway
-        .run_to_end(async move {
-            let near = (after.as_deref(), before.as_deref());
-            place(&repo, id, &moved, &column, near, expect).await
-        })
-        .await
-        .map_err(|e| boxed(INTERNAL, e.to_string(), 500))?
-        .map_err(to_problem)?;
-    Ran::of(outcome, uid, "card-moved")
-}
-
-/// `task.create`: a task with `title`, put into `column` of `board` (none = the first column of the board) between `after` and `before` (none = the end). Board and column are checked before
-/// anything is written; if the placing still fails (a conflict, a column or board that vanished in between), the new task is deleted
-/// again (`create_placed`). A refused command leaves nothing behind, so a retry never makes the task twice.
-pub(crate) async fn create_task(
-    underway: &Underway,
-    repo: &TaskRepo,
-    record: &str,
-    args: &Pairs,
-) -> Result<Ran, Failure> {
-    let mut got = text_args(args, &CREATE_ARGS)?;
-    if !record.is_empty() {
-        return Err(boxed(
-            BAD_ARGS,
-            "`record` must be empty for task.create",
-            400,
-        ));
-    }
-    let title = take(&mut got, "title")?.trim().to_owned();
-    if title.is_empty() {
-        return Err(boxed(BAD_ARGS, "`title` is empty", 400));
-    }
-    let column = take_neighbour(&mut got, "column");
-    let board = take_neighbour(&mut got, "board");
-    let (after, before) = (
-        take_neighbour(&mut got, "after"),
-        take_neighbour(&mut got, "before"),
-    );
-    let boards = repo.boards().await.map_err(to_problem)?;
-    // `lane` is optional on `create` (forms.txt): without it exactly ONE board is meant; none or several is refused with the reason
-    let board = match board {
-        Some(name) => name,
-        None => match boards.as_slice() {
-            [only] => only.board.name.clone(),
-            [] => {
-                return Err(boxed(
-                    BAD_ARGS,
-                    "`board` is missing and there is no board to put the card on",
-                    400,
-                ));
-            }
-            _ => {
-                let names: Vec<&str> = boards.iter().map(|b| b.board.name.as_str()).collect();
-                let why = format!(
-                    "`board` is missing and there are several boards ({}): name one",
-                    names.join(", ")
-                );
-                return Err(boxed(BAD_ARGS, why, 400));
-            }
-        },
-    };
-    let entry = board_named(&boards, &board)?;
-    // `column` is optional on create: without it (or empty) the card goes into the FIRST column of the board; a board without columns
-    // is refused with the reason, a named column that the board does not have is refused as before
-    let column = if let Some(named) = column {
-        if !entry.board.columns.iter().any(|c| c.id == named) {
-            return Err(to_problem(Error::Rejected(format!("no column {named:?}"))));
-        }
-        named
-    } else if let Some(first) = entry.board.columns.first() {
-        first.id.clone()
-    } else {
-        let why = format!("`column` is missing and the board {board:?} has no column");
-        return Err(boxed(BAD_ARGS, why, 400));
-    };
-    let (id, repo) = (entry.id, repo.clone());
-    let (uid, outcome) = underway
-        .run_to_end(async move {
-            let near = (after.as_deref(), before.as_deref());
-            Box::pin(create_placed(&repo, id, title, &column, near)).await
-        })
-        .await
-        .map_err(|e| boxed(INTERNAL, e.to_string(), 500))?
-        .map_err(to_problem)?;
-    Ran::of(outcome, uid, "task-created")
-}
-
-/// `task.delete`: the task `uid` and nothing else; it takes no argument.
-pub(crate) async fn delete_task(
-    underway: &Underway,
-    repo: &TaskRepo,
-    uid: &str,
-    args: &Pairs,
-    expect: Option<u64>,
-) -> Result<Ran, Failure> {
-    text_args(args, &[])?;
-    let id = task_of(repo, uid).await?.id;
-    let repo = repo.clone();
-    let outcome = underway
-        .run_to_end(async move { repo.delete_checked(id, expect).await })
-        .await
-        .map_err(|e| boxed(INTERNAL, e.to_string(), 500))?
-        .map_err(to_problem)?;
-    Ran::of(outcome, String::new(), "task-deleted")
 }
 
 /// A core error as the problem the caller can tell apart: a refusal (rejected, conflict, no such record) is not a break of the module.
