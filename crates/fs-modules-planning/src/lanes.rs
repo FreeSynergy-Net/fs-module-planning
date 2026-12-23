@@ -17,6 +17,7 @@ use fs_module_planning_tasks_core::{BoardEntry, Boards, Task};
 use crate::errors::rpc_error;
 use crate::facts::{assignees, state_word};
 use crate::forms::Reading;
+use crate::lane_rows::StoredLane;
 use crate::write::{UNKNOWN_SCOPE, board_named, problem};
 
 /// The scope prefix that selects the lane list of `rows@1.0.0`.
@@ -54,18 +55,22 @@ pub(crate) struct Lane {
     pub(crate) id: String,
     pub(crate) label: String,
     pub(crate) axis: Axis,
+    /// The stored record of a column lane with its computed fields (`lane_rows.rs`); the other axes are computed only.
+    pub(crate) stored: Option<StoredLane>,
 }
 
 impl Lane {
     /// The record of the lane at place `at` by the field names of `catalog/forms.json`. The name is the value itself (a column: its name, not its id): a person is named by
     /// the reference (the name comes from the module of the people), a status by its word, a board by its name.
     pub(crate) fn row(&self, at: usize) -> Vec<(&'static str, String)> {
-        vec![
+        let mut row = vec![
             ("uid", self.id.clone()),
             ("label", self.label.clone()),
             ("order", at.to_string()),
             ("axis", self.axis.name().to_owned()),
-        ]
+        ];
+        row.extend(self.stored.iter().flat_map(StoredLane::row));
+        row
     }
 }
 
@@ -96,16 +101,7 @@ impl Reading {
                 return Err(problem(UNKNOWN_SCOPE, why, 404).into_error());
             };
             let entry = board_named(&boards, name).map_err(|p| p.into_error())?;
-            return Ok(entry
-                .board
-                .columns
-                .iter()
-                .map(|c| Lane {
-                    id: c.id.clone(),
-                    label: c.name.clone(),
-                    axis,
-                })
-                .collect());
+            return self.column_lanes(entry).await;
         }
         let stored = chosen
             .iter()
@@ -136,6 +132,7 @@ impl Reading {
                 label: id.clone(),
                 id,
                 axis,
+                stored: None,
             })
             .collect())
     }

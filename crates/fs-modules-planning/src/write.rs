@@ -18,12 +18,13 @@ use fs_rpc::{Problem, Underway};
 use crate::args::{Pairs, check_uid, take, take_neighbour, text_args};
 use crate::board_cmds::BOARD_COMMANDS;
 use crate::errors::rpc_error;
+use crate::lane_cmds::LANE_COMMANDS;
 use crate::place::{create_placed, place};
 
 pub(crate) const UNKNOWN_SCOPE: &str = "form-source-unknown-scope";
 pub(crate) const UNKNOWN_COMMAND: &str = "form-source-unknown-command";
 pub(crate) const BAD_ARGS: &str = "form-source-bad-arguments";
-const UNKNOWN_RECORD: &str = "form-source-unknown-record";
+pub(crate) const UNKNOWN_RECORD: &str = "form-source-unknown-record";
 pub(crate) const STEP_REUSED: &str = "form-source-step-reused";
 pub(crate) const REJECTED: &str = "form-source-rejected";
 const CONFLICT: &str = "form-source-conflict";
@@ -112,6 +113,7 @@ pub(crate) fn is_known(command: &str) -> bool {
         .iter()
         .chain(&SET_COMMANDS)
         .chain(&BOARD_COMMANDS)
+        .chain(&LANE_COMMANDS)
         .any(|k| *k == command)
 }
 

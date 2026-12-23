@@ -303,10 +303,71 @@
       "object": "Board",
       "params": [],
       "question": "planning.ask.board-delete"
+    },
+    {
+      "access": "write",
+      "activity": "Update",
+      "call": "Boards.editColumns",
+      "capability": "lane.set-color",
+      "help": {
+        "text": {
+          "de": "Gibt einer Spur (record: ihre Spalten-Id, auf dem Board `board`) eine Farbe: eine Hex-Farbe wie #f00 oder #ff0000, gespeichert als kanonischer Text (#ff0000). Was keine Hex-Farbe ist, wird abgelehnt. Nur die Spur wird geschrieben.",
+          "en": "Give a lane (record: its column id, on the board `board`) a colour: a hex colour such as #f00 or #ff0000, stored as the canonical text (#ff0000). Something that is not a hex colour is refused. Only the lane is written."
+        },
+        "topic": "planning-lane-set-color"
+      },
+      "label": "planning.cmd.lane-set-color",
+      "object": "Lane",
+      "params": [
+        {
+          "group": "planning.group.lane",
+          "hint": "planning.hint.board",
+          "label": "planning.param.board",
+          "order": 1,
+          "path": "board",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "group": "planning.group.lane",
+          "hint": "planning.hint.lane-color",
+          "label": "planning.param.lane-color",
+          "order": 2,
+          "path": "color",
+          "required": true,
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "access": "write",
+      "activity": "Update",
+      "call": "Boards.editColumns",
+      "capability": "lane.clear-color",
+      "help": {
+        "text": {
+          "de": "Nimmt einer Spur die Farbe (record: ihre Spalten-Id, auf dem Board `board`); die Zeichnung behält die Farbe des Stils.",
+          "en": "Take the colour of a lane away (record: its column id, on the board `board`); the drawing keeps the colour of the style."
+        },
+        "topic": "planning-lane-clear-color"
+      },
+      "label": "planning.cmd.lane-clear-color",
+      "object": "Lane",
+      "params": [
+        {
+          "group": "planning.group.lane",
+          "hint": "planning.hint.board",
+          "label": "planning.param.board",
+          "order": 1,
+          "path": "board",
+          "required": true,
+          "type": "text"
+        }
+      ]
     }
   ],
   "contract": "planning",
-  "contract_version": "0.1.4",
+  "contract_version": "0.1.5",
   "form_source_level": 2,
   "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
   "module": "planning",

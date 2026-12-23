@@ -22,8 +22,8 @@ use crate::items::ItemsImpl;
 /// The contract version this service speaks.
 pub const CONTRACT_VERSION: &str = "tasks 0.1 (draft)";
 
-/// The capability ids this service serves (`Items`: create, edit, get, getByUid, delete, list; `Boards`: all five methods; `board.rename` and `board.delete` are commands of `FormSource`, the contract has no method for them yet).
-pub const CAPABILITIES: [&str; 12] = [
+/// The capability ids this service serves (`Items`: create, edit, get, getByUid, delete, list; `Boards`: all five methods; `board.rename`, `board.delete`, `lane.set-color` and `lane.clear-color` are commands of `FormSource`, the contract has no method for them yet).
+pub const CAPABILITIES: [&str; 14] = [
     "task.create",
     "task.edit",
     "task.read",
@@ -34,6 +34,8 @@ pub const CAPABILITIES: [&str; 12] = [
     "board.delete",
     "column.create",
     "column.limit",
+    "lane.set-color",
+    "lane.clear-color",
     "card.move",
     "board.layout",
 ];

@@ -9,7 +9,7 @@ use super::consts::CONTEXT;
 use super::handle::TaskRepo;
 use crate::error::{Error, Result};
 use crate::interface::{BoardEntry, TaskQuery};
-use crate::model::{Board, BoardTask, Layout};
+use crate::model::{Board, BoardTask, LaneLimits, Layout};
 
 /// AS2-like type of a board object (AS2 has none).
 pub(super) const BOARD_TYPE: &str = "Board";
@@ -101,6 +101,9 @@ impl TaskRepo {
 
     /// The stored object `object` with the content of `board` (checked), ready to be written.
     pub(super) fn board_put(mut object: StoredObject, board: &Board) -> Result<StoredObject> {
+        let mut keyed = board.clone();
+        keyed.keyed(&LaneLimits::default());
+        let board = &keyed;
         checked(board)?;
         object.envelope.name.clone_from(&board.name);
         object.content = serde_json::to_value(board)?;
@@ -127,9 +130,11 @@ impl TaskRepo {
     ) -> Result<BoardEntry> {
         let _one_at_a_time = self.writes.lock().await;
         let object = self.board_object(id).await?.ok_or(Error::NotFound(id))?;
-        if read(object.clone())?.revision() != revision {
+        let stored = read(object.clone())?;
+        if stored.revision() != revision {
             return Err(Error::Changed(id));
         }
+        self.refuse_lanes_with_cards(&stored.board, &board).await?;
         self.write_board(id, object, &board).await
     }
 
@@ -161,12 +166,45 @@ impl TaskRepo {
         }
     }
 
+    /// A lane that `new` no longer has but `stored` filled with cards is not taken away: the refusal says how many cards it holds.
+    async fn refuse_lanes_with_cards(&self, stored: &Board, new: &Board) -> Result<()> {
+        let gone: Vec<&str> = stored
+            .columns
+            .iter()
+            .filter(|c| !new.columns.iter().any(|n| n.id == c.id))
+            .map(|c| c.id.as_str())
+            .collect();
+        if gone.is_empty() {
+            return Ok(());
+        }
+        let layout = self.layout_of(stored).await?;
+        for column in layout
+            .columns
+            .iter()
+            .filter(|c| gone.contains(&c.column.id.as_str()))
+        {
+            if !column.cards.is_empty() {
+                return Err(Error::Rejected(format!(
+                    "the lane {:?} is not empty: {} card(s); move them first",
+                    column.column.id,
+                    column.cards.len()
+                )));
+            }
+        }
+        Ok(())
+    }
+
     pub(super) async fn board_layout_inner(&self, id: ObjectId) -> Result<Layout> {
         let board = self
             .board_get_inner(id)
             .await?
             .ok_or(Error::NotFound(id))?
             .board;
+        self.layout_of(&board).await
+    }
+
+    /// The layout of `board` over the tasks now.
+    async fn layout_of(&self, board: &Board) -> Result<Layout> {
         let mut tasks = match &board.label {
             Some(label) => {
                 self.query_inner(&TaskQuery::new().with_label(label))

@@ -43,6 +43,8 @@ mod facts;
 mod feed;
 mod forms;
 mod items;
+mod lane_cmds;
+mod lane_rows;
 mod lanes;
 mod list;
 #[cfg(feature = "maker")]
@@ -75,6 +77,7 @@ pub use core::PlanningCore;
 pub use describe::{PROGRESS, TASK, TaskType};
 pub use edit::EDIT_ARGS;
 pub use forms::{FORM_BARS, FORM_CARDS, FORM_NAME, FORM_ROWS, LEVEL, PROVIDER};
+pub use lane_cmds::{LANE_CLEAR_COLOR_ARGS, LANE_SET_COLOR_ARGS};
 #[cfg(feature = "maker")]
 pub use maker::{PlanningMaker, maker};
 pub use root::{CAPABILITIES, CONTRACT_VERSION, Planning, actor_of};

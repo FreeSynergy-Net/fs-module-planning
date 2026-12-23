@@ -12,6 +12,7 @@ use crate::board_cmds::{BOARD_RECORD_COMMANDS, BOARD_SET_COMMANDS};
 use crate::board_rows::BOARDS;
 use crate::errors::rpc_error;
 use crate::forms::{FORM_BARS, FORM_CARDS, FORM_ROWS, Reading};
+use crate::lane_cmds::LANE_COMMANDS;
 use crate::lanes::LANES;
 use crate::list::Row;
 use crate::write::{RECORD_COMMANDS, SET_COMMANDS, may};
@@ -141,8 +142,17 @@ impl Projection for Rows {
 
     async fn offer(&self, reading: &Reading, scope: &str) -> capnp::Result<Offer> {
         // the lanes are not cards: no command is offered at a lane record or at the list of lanes
-        if scope.starts_with(LANES) {
-            return Ok(Offer::default());
+        if let Some(axis) = scope.strip_prefix(LANES) {
+            // only the columns are stored lanes: they take the commands of `lane_cmds.rs` (colour); the other axes are computed
+            let on_record = if axis.starts_with("column") {
+                may(&reading.repo.capabilities(), &LANE_COMMANDS)
+            } else {
+                Vec::new()
+            };
+            return Ok(Offer {
+                on_record,
+                ..Offer::default()
+            });
         }
         if scope == BOARDS {
             // the boards: what may be done with a board, and the new one (the commands of `board_cmds.rs`)

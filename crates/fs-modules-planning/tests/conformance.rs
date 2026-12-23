@@ -47,6 +47,7 @@ async fn the_suite_of_module_v1_passes_on_the_planning_service() {
                     || s.starts_with("L2-9 gone")
                     || s.starts_with("20 blob")
                     || s.starts_with("9 board.")
+                    || s.starts_with("9 lane.")
                     // kit 0.6.17 asks which form names its type; planning's forms name none yet (a card for the forms, not skipped silently)
                     || s.starts_with("T source type")
                     // nothing declared: no filter, no tree, no kinds of function sets

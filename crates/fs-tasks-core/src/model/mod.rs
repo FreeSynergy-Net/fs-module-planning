@@ -9,6 +9,7 @@ mod assignee;
 mod board;
 mod exec;
 mod gap;
+mod lane;
 mod ops;
 mod outcome;
 mod place;
@@ -32,6 +33,7 @@ pub use fs_jscalendar::model::{
     VERSION,
 };
 pub use gap::{GAP_KEY, MAX_GAP_DAYS, parse_gap};
+pub use lane::{LaneCount, LaneLimits};
 pub use ops::TASK_STATUS_KEY;
 pub use outcome::{
     Completion, Ended, FactLimits, OUTCOME_KEY, OutcomeFacts, OutcomeProblem, Reason, Station,

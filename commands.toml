@@ -4,7 +4,7 @@ module = "planning"
 contract = "planning"
 scope = "own-contract"
 form_source_level = 2
-contract_version = "0.1.4"
+contract_version = "0.1.5"
 requires = [{ module = "person", required = true, at_least = "0.5.0" }]
 
 [[commands]]
@@ -237,3 +237,48 @@ access = "delete"
 question = "planning.ask.board-delete"
 help = { topic = "planning-board-delete", text = { en = "Delete a board (record: its id or its name); its tasks stay. Only the owner of the store may do it, and the host asks first.", de = "Löscht ein Board (record: seine Id oder sein Name); seine Aufgaben bleiben. Nur der Besitzer des Speichers darf es, und der Host fragt vorher." } }
 params = []
+
+[[commands]]
+capability = "lane.set-color"
+object = "Lane"
+activity = "Update"
+call = "Boards.editColumns"
+label = "planning.cmd.lane-set-color"
+access = "write"
+help = { topic = "planning-lane-set-color", text = { en = "Give a lane (record: its column id, on the board `board`) a colour: a hex colour such as #f00 or #ff0000, stored as the canonical text (#ff0000). Something that is not a hex colour is refused. Only the lane is written.", de = "Gibt einer Spur (record: ihre Spalten-Id, auf dem Board `board`) eine Farbe: eine Hex-Farbe wie #f00 oder #ff0000, gespeichert als kanonischer Text (#ff0000). Was keine Hex-Farbe ist, wird abgelehnt. Nur die Spur wird geschrieben." } }
+
+[[commands.params]]
+path = "board"
+type = "text"
+required = true
+label = "planning.param.board"
+group = "planning.group.lane"
+hint = "planning.hint.board"
+order = 1
+
+[[commands.params]]
+path = "color"
+type = "text"
+required = true
+label = "planning.param.lane-color"
+group = "planning.group.lane"
+hint = "planning.hint.lane-color"
+order = 2
+
+[[commands]]
+capability = "lane.clear-color"
+object = "Lane"
+activity = "Update"
+call = "Boards.editColumns"
+label = "planning.cmd.lane-clear-color"
+access = "write"
+help = { topic = "planning-lane-clear-color", text = { en = "Take the colour of a lane away (record: its column id, on the board `board`); the drawing keeps the colour of the style.", de = "Nimmt einer Spur die Farbe (record: ihre Spalten-Id, auf dem Board `board`); die Zeichnung behält die Farbe des Stils." } }
+
+[[commands.params]]
+path = "board"
+type = "text"
+required = true
+label = "planning.param.board"
+group = "planning.group.lane"
+hint = "planning.hint.board"
+order = 1

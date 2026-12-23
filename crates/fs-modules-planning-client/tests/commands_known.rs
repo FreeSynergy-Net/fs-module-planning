@@ -2,13 +2,16 @@
 //!
 //! Pattern: Contract test – the file is the declaration, `fs_interfaces::capabilities` (the list the host reads) is the
 //! contract. A key the list does not know makes the host refuse the module, so it turns red here, not at install time.
-//! `board.rename` and `board.delete` were pending until fs-interfaces 0.4.1; the list knows them now, so the pending list is empty
-//! and stays so: every key must be known.
+//! `board.rename` and `board.delete` were pending until fs-interfaces 0.4.1; the list knows them now, so the pending list held only
+//! the lane keys of the lane record slice (a card at fs-interfaces); every other key must be known.
 
 use fs_interfaces::capabilities::{is_known, is_well_formed};
 use fs_module_planning_client::Catalog;
 
-const PENDING: [&str; 0] = [];
+/// `lane.set-color` and `lane.clear-color` are not on the capability list of fs-interfaces 0.7.x yet (a change of THAT repo; the host drops a
+/// command it does not know, so the module does not ship before the list has them). The test is red as soon as the list knows one:
+/// this list is cut then, never widened.
+const PENDING: [&str; 2] = ["lane.clear-color", "lane.set-color"];
 
 #[test]
 fn every_command_key_is_on_the_capability_list() {

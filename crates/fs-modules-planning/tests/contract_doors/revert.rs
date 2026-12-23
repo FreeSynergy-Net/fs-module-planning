@@ -54,9 +54,13 @@ async fn a_call_of_several_keys_leaves_a_change_nobody_takes_back() {
             id.set_hi(hi);
             id.set_lo(lo);
             request.get().set_revision(board.revision().get());
-            let mut column = request.get().init_columns(1).get(0);
-            column.set_id("only");
-            column.set_name("only");
+            // the four columns stay (a lane that holds cards is not taken away); the call renames one
+            let mut columns = request.get().init_columns(4);
+            for (at, id) in (0u32..).zip(["todo", "doing", "done", "closed"]) {
+                let mut column = columns.reborrow().get(at);
+                column.set_id(id);
+                column.set_name(if id == "todo" { "renamed" } else { id });
+            }
             request.send().promise.await.unwrap();
             let several = newest(&world).await;
             assert_ne!(several, one, "the call wrote a change");

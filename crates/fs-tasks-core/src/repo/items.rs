@@ -259,6 +259,8 @@ fn capabilities() -> Capabilities {
         "board.delete",
         "column.create",
         "column.limit",
+        "lane.set-color",
+        "lane.clear-color",
         "card.move",
     ] {
         caps.supported(id);

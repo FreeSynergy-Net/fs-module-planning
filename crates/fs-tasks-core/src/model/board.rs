@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use super::Place;
+use super::{LaneLimits, Place};
 
 /// One column of a board.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -24,6 +24,14 @@ pub struct Column {
     /// The `progress` values whose tasks stand in this column unless they were placed elsewhere.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub progress: Vec<String>,
+    /// The colour of the lane: the canonical text of an `fs_types::Color` (`#rrggbb`), parsed once at the edge; none = the
+    /// drawing keeps the style colour. Appended field: an old board has none (no migration).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+    /// The order key of the lane (text of an `fs_lib_rank::Key`): the ONE stored truth of the order of the columns; `before`,
+    /// `after` and the position are derived from it (`lane.rs`). Empty = never keyed: the first write keys it by position.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub rank: String,
 }
 
 impl Column {
@@ -34,6 +42,8 @@ impl Column {
             name: name.into(),
             wip_limit: None,
             progress: progress.iter().map(ToString::to_string).collect(),
+            color: None,
+            rank: String::new(),
         }
     }
 }
@@ -89,7 +99,7 @@ pub struct Layout {
 impl Board {
     /// The usual four columns: to do, in progress, done, closed (failed and cancelled).
     pub fn standard(name: &str) -> Self {
-        Self {
+        let mut board = Self {
             name: name.into(),
             label: None,
             columns: vec![
@@ -100,7 +110,9 @@ impl Board {
             ],
             place: BTreeMap::new(),
             lanes: BTreeMap::new(),
-        }
+        };
+        board.keyed(&LaneLimits::default());
+        board
     }
 
     /// What is wrong with the board, if anything: no column, a column id twice or empty, a limit of 0, a place in a
@@ -116,6 +128,9 @@ impl Board {
         for c in &self.columns {
             if c.id.trim().is_empty() || !ids.insert(c.id.as_str()) {
                 return Some(format!("column id {:?} is empty or used twice", c.id));
+            }
+            if let Some(why) = c.color_problem() {
+                return Some(why);
             }
             if c.wip_limit == Some(0) {
                 return Some(format!(

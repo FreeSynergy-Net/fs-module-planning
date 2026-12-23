@@ -61,7 +61,14 @@
     "fields": {
       "label": "text",
       "order": "number",
-      "axis": "text"
+      "axis": "text",
+      "color": "color",
+      "after": "reference",
+      "before": "reference",
+      "limit": "number",
+      "count": "number",
+      "over-limit": "bool",
+      "note": "text"
     }
   },
   {

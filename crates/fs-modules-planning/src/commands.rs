@@ -8,6 +8,7 @@ use fs_rpc::Underway;
 use crate::args::Pairs;
 use crate::board_cmds::{create_board, delete_board, rename_board};
 use crate::edit::edit_task;
+use crate::lane_cmds::{clear_color, set_color};
 use crate::write::{Failure, Ran, UNKNOWN_COMMAND, boxed, create_task, delete_task, move_card};
 
 /// Run `command` for `record` with `args` (read strictly here); `expect` is the `rev` the caller saw. Rights are not asked here.
@@ -27,6 +28,8 @@ pub(crate) async fn dispatch(
         "board.create" => create_board(underway, repo, &record, args).await,
         "board.rename" => rename_board(underway, repo, &record, args).await,
         "board.delete" => delete_board(underway, repo, &record, args).await,
+        "lane.set-color" => set_color(underway, repo, &record, args).await,
+        "lane.clear-color" => clear_color(underway, repo, &record, args).await,
         other => Err(boxed(UNKNOWN_COMMAND, format!("no command {other:?}"), 404)),
     }
 }
