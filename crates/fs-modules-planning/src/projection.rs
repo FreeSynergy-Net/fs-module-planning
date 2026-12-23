@@ -50,13 +50,14 @@ pub(crate) trait Projection: Sync {
 /// Every form of the module and the object that draws it.
 /// Built for each call: the library keeps no static (`tests/core_takes_nothing.rs`).
 pub(crate) fn forms() -> FormTable<&'static dyn Projection> {
-    let entries: [(&str, &'static dyn Projection); 7] = [
+    let entries: [(&str, &'static dyn Projection); 8] = [
         ("cards-in-columns@1.0", &Cards),
         ("cards-in-columns@1.1", &Cards),
         ("cards-in-columns@1.2", &Cards),
         ("cards-in-columns@1.3", &Cards),
         ("cards-in-columns@1.4", &Cards),
         ("rows@1.0", &Rows),
+        ("rows@1.1", &Rows),
         ("bars-in-time@1.1", &Bars),
     ];
     let mut table = FormTable::new();
@@ -125,7 +126,7 @@ impl Projection for Cards {
     }
 }
 
-/// `rows@1.0.0`: the tasks, the boards or the lanes, as the scope says.
+/// `rows@1.1.0`: the tasks, the boards or the lanes, as the scope says.
 struct Rows;
 
 #[async_trait(?Send)]

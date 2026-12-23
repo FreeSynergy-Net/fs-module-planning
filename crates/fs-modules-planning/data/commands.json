@@ -32,7 +32,7 @@
           "path": "column",
           "required": true,
           "source": {
-            "form": "rows@1.0.0",
+            "form": "rows@1.1.0",
             "scope": "lanes:column:{board}"
           },
           "type": "text"
@@ -95,7 +95,7 @@
           "order": 3,
           "path": "column",
           "source": {
-            "form": "rows@1.0.0",
+            "form": "rows@1.1.0",
             "scope": "lanes:column:{board}"
           },
           "type": "text"

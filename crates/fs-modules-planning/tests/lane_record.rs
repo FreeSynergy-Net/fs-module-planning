@@ -2,7 +2,7 @@
 //! from the order keys), `limit`, and the computed `count` (subtasks included, a cycle reported) and `over-limit`; the commands
 //! `lane.set-color` and `lane.clear-color`; a lane that holds cards is not taken away.
 //!
-//! Pattern: Contract test (the fields of `rows@1.0.0` type `Lane` by their names; the rows of the cut CUT-lane-object-color-2026-12-23).
+//! Pattern: Contract test (the fields of `rows@1.1.0` type `Lane` by their names; the rows of the cut CUT-lane-object-color-2026-12-23).
 #![cfg(unix)]
 
 mod common;
@@ -13,7 +13,7 @@ use fs_module_planning_tasks_core::model::Relation;
 use fs_module_planning_tasks_core::{Boards, Task, TaskItems};
 use tokio::task::LocalSet;
 
-const ROWS: &str = "rows@1.0.0";
+const ROWS: &str = "rows@1.1.0";
 const SCOPE: &str = "lanes:column:work";
 
 type Rows = Vec<(String, String, Vec<(String, String)>)>;
@@ -318,6 +318,47 @@ async fn a_write_through_the_contract_door_keeps_the_colour_and_the_order_keys()
             assert_eq!(after.board.columns[2].color.as_deref(), Some("#0a0b0c"));
             let kept: Vec<String> = after.board.columns.iter().map(|c| c.rank.clone()).collect();
             assert_eq!(kept, ranks, "no key is rewritten");
+        }))
+        .await;
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_board_name_two_boards_share_is_refused_as_ambiguous_with_the_count_only() {
+    let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
+    LocalSet::new()
+        .run_until(Box::pin(async {
+            let (_keep, source, repo) = world(dir.path()).await;
+            let second = repo.board_create("work", None).await.unwrap();
+            let args = [("board", "work"), ("color", "#f00")];
+            let (kind, why) = call(&source, "lane.set-color", "todo", &args)
+                .await
+                .unwrap_err();
+            assert_eq!(kind, "form-source-unknown-scope", "{why}");
+            assert!(why.contains("2 boards"), "{why}");
+            assert!(
+                !why.contains(&second.id.to_string()),
+                "no id of another board: {why}"
+            );
+            for entry in repo.boards().await.unwrap() {
+                assert!(
+                    entry.board.columns.iter().all(|c| c.color.is_none()),
+                    "nothing was written"
+                );
+            }
+            // the id of one board is not ambiguous
+            let second_id = second.id.to_string();
+            let args = [("board", second_id.as_str()), ("color", "#f00")];
+            call(&source, "lane.set-color", "todo", &args)
+                .await
+                .unwrap();
+            let colored = repo
+                .boards()
+                .await
+                .unwrap()
+                .iter()
+                .filter(|e| e.board.columns[0].color.is_some())
+                .count();
+            assert_eq!(colored, 1);
         }))
         .await;
 }

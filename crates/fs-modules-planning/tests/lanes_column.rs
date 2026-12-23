@@ -1,4 +1,4 @@
-//! The axis `column` of `lanes:<axis>[:<board>]` (`rows@1.0.0`, type `Lane`): the columns of one board in layout order, named by their
+//! The axis `column` of `lanes:<axis>[:<board>]` (`rows@1.1.0`, type `Lane`): the columns of one board in layout order, named by their
 //! NAME, also the empty ones; no board is refused; `card.move` into an unknown column is refused like `task.create`.
 //!
 //! Pattern: Projection (the layout of the board as records; the frontend turns them into a choice).
@@ -12,7 +12,7 @@ use fs_interfaces::tasks_capnp::tasks;
 use fs_module_planning_tasks_core::Boards;
 use tokio::task::LocalSet;
 
-const ROWS: &str = "rows@1.0.0";
+const ROWS: &str = "rows@1.1.0";
 
 async fn add_board(socket: &std::path::Path, name: &str) {
     let tasks = fs_rpc::connect::<tasks::Client>(socket).await.unwrap();

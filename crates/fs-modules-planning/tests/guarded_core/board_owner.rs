@@ -31,7 +31,7 @@ async fn only_the_owner_may_delete_a_board() {
                 } else {
                     assert!(a.failed && a.kind == "form-source-forbidden", "{a:?}");
                     // and the board is still there
-                    let rows = super::common::page(&client, "rows@1.0.0", "boards")
+                    let rows = super::common::page(&client, "rows@1.1.0", "boards")
                         .await
                         .unwrap();
                     assert!(

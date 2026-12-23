@@ -1,4 +1,4 @@
-//! `rows@1.0.0` of the planning module: the lanes of a swim-lane view (type `Lane`, scope `lanes:<axis>[:<board>]`, also the empty
+//! `rows@1.1.0` of the planning module: the lanes of a swim-lane view (type `Lane`, scope `lanes:<axis>[:<board>]`, also the empty
 //! ones stored at the board) and the tasks as rows with typed columns (type `Task`, the classic list).
 //!
 //! Pattern: Projection (the module lists the lanes and the values of the standard; the frontend groups and names them).
@@ -13,7 +13,7 @@ use fs_module_planning_tasks_core::model::ActorType;
 use fs_module_planning_tasks_core::{Boards, Task};
 use tokio::task::LocalSet;
 
-const ROWS: &str = "rows@1.0.0";
+const ROWS: &str = "rows@1.1.0";
 const ADA: &str = "freesynergy.net:person:ada";
 const BOB: &str = "freesynergy.net:person:bob";
 const ZED: &str = "freesynergy.net:person:zed";

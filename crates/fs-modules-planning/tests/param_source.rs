@@ -36,7 +36,7 @@ fn column_of_task_create_and_card_move_has_the_source_of_the_columns_of_the_boar
             .unwrap_or_else(|| panic!("{key}: no source"));
         assert_eq!(
             (s.form.as_str(), s.scope.as_str()),
-            ("rows@1.0.0", "lanes:column:{board}"),
+            ("rows@1.1.0", "lanes:column:{board}"),
             "{key}"
         );
     }

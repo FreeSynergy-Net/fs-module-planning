@@ -1,8 +1,8 @@
-//! The tasks and the lanes as records of the form `rows@1.0.0`: one row per task with typed columns (type `Task`, the list of the
+//! The tasks and the lanes as records of the form `rows@1.1.0`: one row per task with typed columns (type `Task`, the list of the
 //! classic frontend), or one row per lane (type `Lane`, scope `lanes:<axis>[:<board>]`, see `lanes.rs`).
 //!
 //! Pattern: Projection (the same tasks as the cards, as rows: the module sends the values of the standard, the frontend chooses the
-//! columns); the scope decides the type, as the form `rows@1.0.0` leaves its meaning to the module.
+//! columns); the scope decides the type, as the form `rows@1.1.0` leaves its meaning to the module.
 
 use fs_module_planning_tasks_core::TaskItems;
 
@@ -25,7 +25,7 @@ const TASK_STATUS: [&str; 6] = [
     "FAILED",
 ];
 
-/// The fields of the type `Task` of `rows@1.0.0` that are sent (`catalog/forms.json`: `label`, `order`, the columns): a value of the
+/// The fields of the type `Task` of `rows@1.1.0` that are sent (`catalog/forms.json`: `label`, `order`, the columns): a value of the
 /// shared set (`cards::shared`) that is not one of them stays out.
 const TASK_FIELDS: [&str; 14] = [
     "title",
@@ -45,7 +45,7 @@ const TASK_FIELDS: [&str; 14] = [
 ];
 
 impl Reading {
-    /// One page of `rows@1.0.0` in `scope`: the boards for `boards`, the lanes for `lanes:...`, else the tasks of the board (empty = every board). Returns the
+    /// One page of `rows@1.1.0` in `scope`: the boards for `boards`, the lanes for `lanes:...`, else the tasks of the board (empty = every board). Returns the
     /// total and the rows from `skip`, at most `limit`.
     pub(crate) async fn list_page(
         &self,
@@ -89,7 +89,7 @@ impl Reading {
         );
         // `recurrenceRule` is not sent yet: it comes as soon as fs-jscalendar has the conversion wire form -> typed rule (then
         // `to_rrule_in(zone)`, UNTIL in UTC); no text is written or guessed here (fail-closed).
-        // `relatedTo`: the contract (`rows@1.0.0`) has no `repeats: relatedTo` yet, so at most ONE value (the first) is sent until
+        // `relatedTo`: the contract (`rows@1.1.0`) has no `repeats: relatedTo` yet, so at most ONE value (the first) is sent until
         // the addition of the contract (fs-interfaces) lands.
         row.extend(
             task.related_to

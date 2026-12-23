@@ -59,8 +59,8 @@ impl FormSourceFixture for Planning {
         };
         vec![
             in_scope(FORM, "work", names(&forms[0])),
-            // the boards: the form `rows@1.0.0` of the type `Board`, scope `boards`; the commands of a board are offered there
-            in_scope("rows@1.0.0", "boards", names(boards)),
+            // the boards: the form `rows@1.1.0` of the type `Board`, scope `boards`; the commands of a board are offered there
+            in_scope("rows@1.1.0", "boards", names(boards)),
             // the due dates; of the cards of the board only the seeded one has a due
             in_scope(BARS, "work", names(declared("name", "bars-in-time"))),
         ]
@@ -132,7 +132,7 @@ impl FormSourceFixture for Planning {
                 true,
                 value("assignee", "freesynergy.net:person:ada"),
             ),
-            // the boards: read back by the form `rows@1.0.0` scope `boards` in `tests/boards.rs`; here the suite sees that they run
+            // the boards: read back by the form `rows@1.1.0` scope `boards` in `tests/boards.rs`; here the suite sees that they run
             call(
                 "board.create",
                 "",

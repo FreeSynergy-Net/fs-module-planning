@@ -57,7 +57,7 @@ async fn follows_admits_the_changes_of_the_resolved_board_only() {
             let sink = heard.clone();
             core.feed(Box::new(move |c| sink.borrow_mut().push(c.clone())));
             let cx = cx();
-            let bad = core.follows(&cx, "rows@1.0.0", "").unwrap_err();
+            let bad = core.follows(&cx, "rows@1.1.0", "").unwrap_err();
             assert_eq!(
                 (bad.kind().key(), bad.status().code()),
                 ("unknown-form", 404)

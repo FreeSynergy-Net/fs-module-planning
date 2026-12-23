@@ -1,5 +1,5 @@
 //! The commands of a board over a real service with an EMPTY store: `board.create` makes the first board, `board.rename` renames it,
-//! `board.delete` removes it (its tasks stay), and the list `rows@1.0.0` scope `boards` shows what is there.
+//! `board.delete` removes it (its tasks stay), and the list `rows@1.1.0` scope `boards` shows what is there.
 //!
 //! Pattern: Scenario test (given a store without a board, when the commands run, then the list and the cards say it).
 #![cfg(unix)]
@@ -11,7 +11,7 @@ use fs_interfaces::formsource_capnp::form_source;
 use fs_module_planning_tasks_core::TaskItems as _;
 use tokio::task::LocalSet;
 
-const BOARDS: &str = "rows@1.0.0";
+const BOARDS: &str = "rows@1.1.0";
 
 async fn names(source: &form_source::Client) -> Vec<(String, String)> {
     let rows = page(source, BOARDS, "boards").await.unwrap();

@@ -1,8 +1,8 @@
-//! The lanes of a board as records of the form `rows@1.0.0` (type `Lane`): which lanes a swim-lane view has, also the empty ones.
+//! The lanes of a board as records of the form `rows@1.1.0` (type `Lane`): which lanes a swim-lane view has, also the empty ones.
 //!
 //! Pattern: Projection (a second source over the same data as the cards: the module lists the lanes of an axis in the values of the
 //! standard, grouping and naming are the frontend's). The scope is `lanes:<axis>` or `lanes:<axis>:<board>`; its meaning belongs to the
-//! module (`FormSource.page`), so `rows@1.0.0` stays as it is.
+//! module (`FormSource.page`), so `rows@1.1.0` stays as it is.
 //!
 //! The axes: `column` (the columns of ONE board in the order of its layout, also the empty ones; the id is the id of the column, the label
 //! its name; without a board the scope is refused), `state` (the five words of RFC 8984 5.2.5 in the order of the RFC, then the vendor words the tasks in scope carry),
@@ -20,7 +20,7 @@ use crate::forms::Reading;
 use crate::lane_rows::StoredLane;
 use crate::write::{UNKNOWN_SCOPE, board_named, problem};
 
-/// The scope prefix that selects the lane list of `rows@1.0.0`.
+/// The scope prefix that selects the lane list of `rows@1.1.0`.
 pub(crate) const LANES: &str = "lanes:";
 
 /// What the lanes of a list are grouped by.

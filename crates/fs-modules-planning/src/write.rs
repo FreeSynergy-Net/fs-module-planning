@@ -137,14 +137,18 @@ pub(crate) fn board_named<'a>(
     if let Some(b) = boards.iter().find(|b| b.id.to_string() == scope) {
         return Ok(b);
     }
-    let mut named = boards.iter().filter(|b| b.board.name == scope);
-    match (named.next(), named.next()) {
-        (Some(b), None) => Ok(b),
-        (Some(_), Some(_)) => {
-            let why = format!("more than one board is named {scope:?}, use its id");
+    let named: Vec<&BoardEntry> = boards.iter().filter(|b| b.board.name == scope).collect();
+    match named.as_slice() {
+        [one] => Ok(one),
+        [] => Err(boxed(UNKNOWN_SCOPE, format!("no board {scope:?}"), 404)),
+        many => {
+            // ambiguous: the count only, never the ids of the other boards; the caller uses the id it knows
+            let why = format!(
+                "{} boards are named {scope:?}, use the id of the board",
+                many.len()
+            );
             Err(boxed(UNKNOWN_SCOPE, why, 409))
         }
-        _ => Err(boxed(UNKNOWN_SCOPE, format!("no board {scope:?}"), 404)),
     }
 }
 

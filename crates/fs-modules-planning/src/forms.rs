@@ -28,8 +28,8 @@ pub const FORM_CARDS: &str = "cards-in-columns@1.4.0";
 /// of writing the key (`x.y`, `x.y.z`) are taken, the patch does not count.
 pub const FORM_NAME: &str = "cards-in-columns";
 
-/// The second form: `rows@1.0.0`, with the type `Task` (the tasks as rows) or `Lane` (the lanes of a swim-lane view, scope `lanes:<axis>[:<board>]`).
-pub const FORM_ROWS: &str = "rows@1.0.0";
+/// The second form: `rows@1.1.0`, with the type `Task` (the tasks as rows) or `Lane` (the lanes of a swim-lane view, scope `lanes:<axis>[:<board>]`).
+pub const FORM_ROWS: &str = "rows@1.1.0";
 
 /// The third form: `bars-in-time@1.1.0`, the due dates of the tasks (read only, `bars.rs`; scope = a board, empty = every board).
 pub const FORM_BARS: &str = "bars-in-time@1.1.0";
