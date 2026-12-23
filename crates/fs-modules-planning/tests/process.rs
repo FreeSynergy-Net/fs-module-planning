@@ -15,7 +15,7 @@ use fs_interfaces::tasks_capnp::tasks;
 use tokio::task::LocalSet;
 
 /// The capability ids of the contract `tasks.capnp` (fs-interfaces schema/tasks.capnp), what the service must report: no prefix.
-const CONTRACT_IDS: [&str; 18] = [
+const CONTRACT_IDS: [&str; 19] = [
     "task.create",
     "task.edit",
     "task.read",
@@ -32,6 +32,7 @@ const CONTRACT_IDS: [&str; 18] = [
     "lane.move",
     "lane.set-measure",
     "lane.clear-measure",
+    "lane.delete",
     "card.move",
     "board.layout",
 ];

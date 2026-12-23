@@ -10,6 +10,7 @@ use crate::board_cmds::{create_board, delete_board, rename_board};
 use crate::edit::edit_task;
 use crate::lane_cmds::{clear_color, set_color};
 use crate::lane_cost_cmds::{clear_measure, set_measure};
+use crate::lane_delete_cmd::delete_lane;
 use crate::lane_order_cmds::{add_lane, move_lane};
 use crate::task_cmds::{create_task, delete_task, move_card};
 use crate::write::{Failure, Ran, UNKNOWN_COMMAND, boxed};
@@ -37,6 +38,7 @@ pub(crate) async fn dispatch(
         "lane.move" => move_lane(underway, repo, &record, args).await,
         "lane.set-measure" => set_measure(underway, repo, &record, args).await,
         "lane.clear-measure" => clear_measure(underway, repo, &record, args).await,
+        "lane.delete" => delete_lane(underway, repo, &record, args).await,
         other => Err(boxed(UNKNOWN_COMMAND, format!("no command {other:?}"), 404)),
     }
 }

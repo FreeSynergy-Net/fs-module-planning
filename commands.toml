@@ -4,7 +4,7 @@ module = "planning"
 contract = "planning"
 scope = "own-contract"
 form_source_level = 2
-contract_version = "0.1.7"
+contract_version = "0.1.8"
 requires = [{ module = "person", required = true, at_least = "0.5.0" }]
 
 [[commands]]
@@ -407,4 +407,32 @@ required = true
 label = "planning.param.lane-field"
 group = "planning.group.lane"
 hint = "planning.hint.lane-field"
+order = 2
+
+[[commands]]
+capability = "lane.delete"
+object = "Lane"
+activity = "Delete"
+call = "Boards.editColumns"
+label = "planning.cmd.lane-delete"
+access = "delete"
+question = "planning.ask.lane-delete"
+help = { topic = "planning-lane-delete", text = { en = "Delete a lane (record: its column id, on the board `board`). An empty lane goes. A lane that holds cards is refused with the number of cards and nothing else, unless `move_to` names another lane of the board: the cards then move to the end of that lane in the same order, in the same write, and the lane goes. The last lane of a board stays. The other lanes keep their order.", de = "Löscht eine Spur (record: ihre Spalten-Id, auf dem Board `board`). Eine leere Spur wird gelöscht. Eine Spur mit Karten wird mit der Zahl der Karten abgelehnt, sonst nichts, außer `move_to` nennt eine andere Spur des Boards: die Karten gehen dann in derselben Reihenfolge ans Ende dieser Spur, im selben Schreibvorgang, und die Spur wird gelöscht. Die letzte Spur eines Boards bleibt. Die anderen Spuren behalten ihre Reihenfolge." } }
+
+[[commands.params]]
+path = "board"
+type = "text"
+required = true
+label = "planning.param.board"
+group = "planning.group.lane"
+hint = "planning.hint.board"
+order = 1
+
+[[commands.params]]
+path = "move_to"
+type = "reference"
+source = { form = "rows@1.1.0", scope = "lanes:column:{board}" }
+label = "planning.param.move-to-lane"
+group = "planning.group.lane"
+hint = "planning.hint.move-to-lane"
 order = 2

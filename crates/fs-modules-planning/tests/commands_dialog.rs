@@ -9,8 +9,8 @@ use std::collections::BTreeSet;
 use fs_module::{Access, CommandKind, ParamKind, read_commands};
 use fs_module_planning::{
     BOARD_CREATE_ARGS, BOARD_RENAME_ARGS, CREATE_ARGS, EDIT_ARGS, LANE_ADD_ARGS,
-    LANE_CLEAR_COLOR_ARGS, LANE_CLEAR_MEASURE_ARGS, LANE_MOVE_ARGS, LANE_SET_COLOR_ARGS,
-    LANE_SET_MEASURE_ARGS, MOVE_ARGS,
+    LANE_CLEAR_COLOR_ARGS, LANE_CLEAR_MEASURE_ARGS, LANE_DELETE_ARGS, LANE_MOVE_ARGS,
+    LANE_SET_COLOR_ARGS, LANE_SET_MEASURE_ARGS, MOVE_ARGS,
 };
 use fs_types::CheckedName as _;
 
@@ -50,6 +50,7 @@ fn every_command_has_a_title_and_the_access_it_really_has() {
         ("lane.move", Access::Write),
         ("lane.set-measure", Access::Write),
         ("lane.clear-measure", Access::Write),
+        ("lane.delete", Access::Delete),
     ];
     let keys: Vec<_> = read.iter().map(|c| c.key.as_str()).collect();
     assert_eq!(keys, want.clone().map(|(k, _)| k));
@@ -96,6 +97,7 @@ fn the_parameters_are_the_arguments_the_service_takes() {
     same("lane.clear-color", &LANE_CLEAR_COLOR_ARGS);
     same("lane.add", &LANE_ADD_ARGS);
     same("lane.move", &LANE_MOVE_ARGS);
+    same("lane.delete", &LANE_DELETE_ARGS);
     same("lane.set-measure", &LANE_SET_MEASURE_ARGS);
     same("lane.clear-measure", &LANE_CLEAR_MEASURE_ARGS);
     assert_eq!(names("board.delete"), Vec::<&str>::new());
@@ -112,7 +114,7 @@ fn the_parameters_are_the_arguments_the_service_takes() {
             "task.create" => &["title"],
             "board.create" | "board.rename" => &["name"],
             "lane.set-color" => &["board", "color"],
-            "lane.clear-color" | "lane.move" => &["board"],
+            "lane.clear-color" | "lane.move" | "lane.delete" => &["board"],
             "lane.add" | "lane.clear-measure" => &["board", "name"],
             "lane.set-measure" => &["board", "name", "measure"],
             _ => &[],
@@ -156,7 +158,7 @@ fn types_and_limits_are_the_ones_the_service_checks() {
                     p.name
                 );
             }
-            let want = if matches!(p.name.as_str(), "after" | "before" | "assignee") {
+            let want = if matches!(p.name.as_str(), "after" | "before" | "assignee" | "move_to") {
                 "reference"
             } else if p.name == "progress" {
                 "choice"

@@ -31,6 +31,7 @@ pub(super) fn valid(key: &str) -> Vec<(&'static str, &'static str)> {
         "lane.set-color" => vec![("board", "work"), ("color", "#f00")],
         "lane.clear-color" => vec![("board", "work")],
         "lane.add" => vec![("board", "work"), ("name", "Review"), ("after", "")],
+        "lane.delete" => vec![("board", "work"), ("move_to", "")],
         "lane.move" => vec![("board", "work"), ("after", "")],
         "lane.set-measure" => vec![
             ("board", "work"),
@@ -49,6 +50,8 @@ pub(super) fn record_of(key: &str, uid: &str) -> String {
         "extra".to_owned()
     } else if key == "board.delete" {
         "renamed".to_owned()
+    } else if key == "lane.delete" {
+        "closed".to_owned()
     } else if key.starts_with("lane.") {
         "todo".to_owned()
     } else {

@@ -77,3 +77,7 @@ planning.param.lane-field = Feld
 planning.hint.lane-field = multiplier, value oder time
 planning.param.lane-measure = Maß
 planning.hint.lane-measure = Zahl und Einheit, zum Beispiel 1.5 ucum:1 oder 2 ucum:h
+planning.cmd.lane-delete = Spur löschen
+planning.ask.lane-delete = Die Spur „{$name}“ löschen? Eine Spur mit Karten wird abgelehnt, wenn keine Spur zum Verschieben genannt wird.
+planning.param.move-to-lane = Karten verschieben nach
+planning.hint.move-to-lane = Die Spur, die die Karten dieser Spur übernimmt; leer, wenn die Spur keine hat

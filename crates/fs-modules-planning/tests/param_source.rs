@@ -63,8 +63,8 @@ fn every_source_has_a_scope_and_names_only_parameters_of_its_own_command() {
         }
     }
     assert_eq!(
-        seen, 4,
-        "task.create and card.move (column), lane.add and lane.move (after)"
+        seen, 5,
+        "task.create and card.move (column), lane.add and lane.move (after), lane.delete (move_to)"
     );
 }
 

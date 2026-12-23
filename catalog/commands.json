@@ -528,10 +528,49 @@
           "type": "text"
         }
       ]
+    },
+    {
+      "access": "delete",
+      "activity": "Delete",
+      "call": "Boards.editColumns",
+      "capability": "lane.delete",
+      "help": {
+        "text": {
+          "de": "Löscht eine Spur (record: ihre Spalten-Id, auf dem Board `board`). Eine leere Spur wird gelöscht. Eine Spur mit Karten wird mit der Zahl der Karten abgelehnt, sonst nichts, außer `move_to` nennt eine andere Spur des Boards: die Karten gehen dann in derselben Reihenfolge ans Ende dieser Spur, im selben Schreibvorgang, und die Spur wird gelöscht. Die letzte Spur eines Boards bleibt. Die anderen Spuren behalten ihre Reihenfolge.",
+          "en": "Delete a lane (record: its column id, on the board `board`). An empty lane goes. A lane that holds cards is refused with the number of cards and nothing else, unless `move_to` names another lane of the board: the cards then move to the end of that lane in the same order, in the same write, and the lane goes. The last lane of a board stays. The other lanes keep their order."
+        },
+        "topic": "planning-lane-delete"
+      },
+      "label": "planning.cmd.lane-delete",
+      "object": "Lane",
+      "params": [
+        {
+          "group": "planning.group.lane",
+          "hint": "planning.hint.board",
+          "label": "planning.param.board",
+          "order": 1,
+          "path": "board",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "group": "planning.group.lane",
+          "hint": "planning.hint.move-to-lane",
+          "label": "planning.param.move-to-lane",
+          "order": 2,
+          "path": "move_to",
+          "source": {
+            "form": "rows@1.1.0",
+            "scope": "lanes:column:{board}"
+          },
+          "type": "reference"
+        }
+      ],
+      "question": "planning.ask.lane-delete"
     }
   ],
   "contract": "planning",
-  "contract_version": "0.1.7",
+  "contract_version": "0.1.8",
   "form_source_level": 2,
   "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
   "module": "planning",

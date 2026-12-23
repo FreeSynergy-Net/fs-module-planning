@@ -45,6 +45,7 @@ mod forms;
 mod items;
 mod lane_cmds;
 mod lane_cost_cmds;
+mod lane_delete_cmd;
 mod lane_order_cmds;
 mod lane_rows;
 mod lanes;
@@ -82,6 +83,7 @@ pub use edit::EDIT_ARGS;
 pub use forms::{FORM_BARS, FORM_CARDS, FORM_NAME, FORM_ROWS, LEVEL, PROVIDER};
 pub use lane_cmds::{LANE_CLEAR_COLOR_ARGS, LANE_SET_COLOR_ARGS};
 pub use lane_cost_cmds::{LANE_CLEAR_MEASURE_ARGS, LANE_SET_MEASURE_ARGS};
+pub use lane_delete_cmd::LANE_DELETE_ARGS;
 pub use lane_order_cmds::{LANE_ADD_ARGS, LANE_MOVE_ARGS};
 #[cfg(feature = "maker")]
 pub use maker::{PlanningMaker, maker};

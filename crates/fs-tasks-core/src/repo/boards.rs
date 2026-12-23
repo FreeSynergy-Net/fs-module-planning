@@ -183,11 +183,20 @@ impl TaskRepo {
             .iter()
             .filter(|c| gone.contains(&c.column.id.as_str()))
         {
-            if !column.cards.is_empty() {
+            // a card that `new` placed in a lane that stays is moved, not lost: only the cards that stay behind block
+            let staying = column
+                .cards
+                .iter()
+                .filter(|uid| {
+                    new.place
+                        .get(*uid)
+                        .is_none_or(|p| !new.columns.iter().any(|c| c.id == p.column))
+                })
+                .count();
+            if staying > 0 {
                 return Err(Error::Rejected(format!(
-                    "the lane {:?} is not empty: {} card(s); move them first",
+                    "the lane {:?} is not empty: {staying} card(s); move them first",
                     column.column.id,
-                    column.cards.len()
                 )));
             }
         }

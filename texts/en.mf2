@@ -77,3 +77,7 @@ planning.param.lane-field = Field
 planning.hint.lane-field = multiplier, value or time
 planning.param.lane-measure = Measure
 planning.hint.lane-measure = Number and unit, for example 1.5 ucum:1 or 2 ucum:h
+planning.cmd.lane-delete = Delete lane
+planning.ask.lane-delete = Delete the lane “{$name}”? A lane with cards is refused unless you name a lane to move them to.
+planning.param.move-to-lane = Move the cards to
+planning.hint.move-to-lane = The lane that takes the cards of this lane; empty if the lane holds none
