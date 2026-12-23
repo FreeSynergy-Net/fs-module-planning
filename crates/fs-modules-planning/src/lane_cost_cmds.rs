@@ -55,6 +55,17 @@ pub(crate) async fn set_measure(
         );
         return Err(boxed(BAD_ARGS, why, 400));
     }
+    // a multiplier is a factor (`ucum:1`) or a rate in a currency (`iso4217:EUR`); a rate of any other unit has nothing to multiply with yet
+    if field == LaneCostField::Multiplier
+        && measure.unit.canonical() != "ucum:1"
+        && !measure.unit.is_currency()
+    {
+        let why = format!(
+            "`measure` {text:?}: a multiplier counts in `ucum:1` (a factor) or in a currency (`iso4217:...`), not in {}",
+            measure.unit.canonical()
+        );
+        return Err(boxed(BAD_ARGS, why, 400));
+    }
     let board = take(&mut got, "board")?;
     change_board(underway, repo, &board, "lane-measured", |stored| {
         lane_of(stored, record, &board)?.set_measure(field, Some(&measure));

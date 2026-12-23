@@ -187,3 +187,73 @@ async fn the_rollup_counts_subtasks_times_the_multiplier_and_says_what_it_could_
         }))
         .await;
 }
+
+async fn stored(
+    repo: &std::sync::Arc<fs_module_planning_tasks_core::TaskRepo>,
+    id: &str,
+) -> fs_module_planning_tasks_core::model::Column {
+    let board = repo.boards().await.unwrap().remove(0).board;
+    board.columns.into_iter().find(|c| c.id == id).unwrap()
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn each_sign_and_unit_rule_refuses_alone_leaving_the_lane_as_it_was_and_the_edges_pass() {
+    use fs_module_planning_tasks_core::model::LaneCostField as F;
+    let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
+    LocalSet::new()
+        .run_until(Box::pin(async {
+            let (socket, _stop, repo) = serve_repo(dir.path()).await;
+            let source = fs_rpc::connect::<form_source::Client>(&socket)
+                .await
+                .unwrap();
+            repo.board_create("work", None).await.unwrap();
+            let s = &source.client;
+            let set = |name: &'static str, measure: &'static str| async move {
+                let args = [("board", "work"), ("name", name), ("measure", measure)];
+                call(s, "lane.set-measure", "doing", &args).await
+            };
+            set("multiplier", "2 ucum:1").await.unwrap();
+            let kept = stored(&repo, "doing").await;
+            // one rule at a time: zero multiplier, negative multiplier, negative value, negative time, a multiplier in a unit that is no factor and no currency
+            let refused = [
+                ("multiplier", "0 ucum:1"),
+                ("multiplier", "-0.5 ucum:1"),
+                ("value", "-1 iso4217:EUR"),
+                ("time", "-1 ucum:h"),
+                ("multiplier", "2 ucum:h"),
+                ("multiplier", "2 rec20:KGM"),
+            ];
+            for (name, measure) in refused {
+                let (kind, why) = set(name, measure).await.unwrap_err();
+                assert_eq!(kind, "form-source-bad-arguments", "{name} {measure}: {why}");
+                assert_eq!(
+                    stored(&repo, "doing").await,
+                    kept,
+                    "{name} {measure}: the lane changed"
+                );
+            }
+            // the edges pass: zero value, zero time, a small positive factor, a rate in a currency
+            set("value", "0 iso4217:EUR").await.unwrap();
+            set("time", "0 ucum:h").await.unwrap();
+            set("multiplier", "0.01 ucum:1").await.unwrap();
+            let lane = stored(&repo, "doing").await;
+            assert_eq!(
+                lane.measure_text(F::Value).as_deref(),
+                Some("0 iso4217:EUR")
+            );
+            assert_eq!(lane.measure_text(F::Time).as_deref(), Some("0 ucum:h"));
+            assert_eq!(
+                lane.measure_text(F::Multiplier).as_deref(),
+                Some("0.01 ucum:1")
+            );
+            set("multiplier", "40 iso4217:EUR").await.unwrap();
+            assert_eq!(
+                stored(&repo, "doing")
+                    .await
+                    .measure_text(F::Multiplier)
+                    .as_deref(),
+                Some("40 iso4217:EUR")
+            );
+        }))
+        .await;
+}

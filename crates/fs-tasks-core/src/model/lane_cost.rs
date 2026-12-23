@@ -4,7 +4,8 @@
 //! pure functions. The rollup is the sum of the estimates (`estimatedDuration`, exact seconds) of the lane's tasks (subtasks included)
 //! times the lane multiplier; a missing multiplier is exactly 1. What it cannot plan it SAYS (`note`): a task without an estimate, a
 //! multiplier that is a rate (the calculator for rates, LN-7, is not built), a count that met a cycle; it is never a silent zero.
-//! The share and the actor multiplier of the cut are not here (LN-5/LN-6).
+//! Parent and subtask estimates are ADDED (each task once): a parent whose estimate already includes its subtasks is counted twice, and nothing here
+//! guesses which was meant. The share and the actor multiplier of the cut are not here (LN-5/LN-6).
 
 use std::collections::BTreeMap;
 
