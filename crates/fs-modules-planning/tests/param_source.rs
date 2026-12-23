@@ -62,7 +62,10 @@ fn every_source_has_a_scope_and_names_only_parameters_of_its_own_command() {
             }
         }
     }
-    assert_eq!(seen, 2, "task.create and card.move");
+    assert_eq!(
+        seen, 4,
+        "task.create and card.move (column), lane.add and lane.move (after)"
+    );
 }
 
 #[tokio::test(flavor = "current_thread")]

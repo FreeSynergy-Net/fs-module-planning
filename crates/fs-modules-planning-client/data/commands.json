@@ -364,10 +364,95 @@
           "type": "text"
         }
       ]
+    },
+    {
+      "access": "write",
+      "activity": "Create",
+      "call": "Boards.editColumns",
+      "capability": "lane.add",
+      "help": {
+        "text": {
+          "de": "Fügt einem Board (board: Name oder Id) eine Spur hinzu, direkt hinter der Spur `after` (leer: an erster Stelle). Ihre Id wird aus dem Namen gemacht; die Antwort ist die Id. Nur die neue Spur wird geschrieben.",
+          "en": "Add a lane to a board (board: name or id), right after the lane `after` (empty: first). Its id is made from the name; the answer is the id. Only the new lane is written."
+        },
+        "topic": "planning-lane-add"
+      },
+      "label": "planning.cmd.lane-add",
+      "object": "Lane",
+      "params": [
+        {
+          "group": "planning.group.lane",
+          "hint": "planning.hint.board",
+          "label": "planning.param.board",
+          "order": 1,
+          "path": "board",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "group": "planning.group.lane",
+          "hint": "planning.hint.lane-name",
+          "label": "planning.param.lane-name",
+          "order": 2,
+          "path": "name",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "group": "planning.group.place",
+          "hint": "planning.hint.after-lane",
+          "label": "planning.param.after-lane",
+          "order": 3,
+          "path": "after",
+          "source": {
+            "form": "rows@1.1.0",
+            "scope": "lanes:column:{board}"
+          },
+          "type": "reference"
+        }
+      ]
+    },
+    {
+      "access": "write",
+      "activity": "Move",
+      "call": "Boards.editColumns",
+      "capability": "lane.move",
+      "help": {
+        "text": {
+          "de": "Verschiebt eine Spur (record: ihre Spalten-Id, auf dem Board `board`) direkt hinter die Spur `after` (leer: an erste Stelle). Der Platz wird durch den Nachbarn angegeben, nie durch eine Zahl; nur der Schlüssel dieser Spur wird geschrieben.",
+          "en": "Move a lane (record: its column id, on the board `board`) right after the lane `after` (empty: first). The place is given by the neighbour, never by a number; only the key of this lane is written."
+        },
+        "topic": "planning-lane-move"
+      },
+      "label": "planning.cmd.lane-move",
+      "object": "Lane",
+      "params": [
+        {
+          "group": "planning.group.lane",
+          "hint": "planning.hint.board",
+          "label": "planning.param.board",
+          "order": 1,
+          "path": "board",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "group": "planning.group.place",
+          "hint": "planning.hint.after-lane",
+          "label": "planning.param.after-lane",
+          "order": 2,
+          "path": "after",
+          "source": {
+            "form": "rows@1.1.0",
+            "scope": "lanes:column:{board}"
+          },
+          "type": "reference"
+        }
+      ]
     }
   ],
   "contract": "planning",
-  "contract_version": "0.1.5",
+  "contract_version": "0.1.6",
   "form_source_level": 2,
   "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
   "module": "planning",

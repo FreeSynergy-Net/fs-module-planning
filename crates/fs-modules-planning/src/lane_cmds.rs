@@ -5,6 +5,7 @@
 //! the board comes as the argument `board` (name or id), because a column id is only unique inside its board. The id is never also an
 //! argument. Only the lane is written (one board write with the revision that was read: a change by someone else in between is a conflict).
 
+use fs_module_planning_tasks_core::model::{Board, Column};
 use fs_module_planning_tasks_core::{Boards, TaskRepo};
 use fs_rpc::Underway;
 use fs_types::{BasicValue, Color};
@@ -15,7 +16,16 @@ use crate::write::{
 };
 
 /// The commands of a lane record, keys of the contract.
-pub(crate) const LANE_COMMANDS: [&str; 2] = ["lane.set-color", "lane.clear-color"];
+pub(crate) const LANE_COMMANDS: [&str; 4] = [
+    "lane.set-color",
+    "lane.clear-color",
+    "lane.add",
+    "lane.move",
+];
+/// The commands on ONE lane record, and on the SET of lanes (a new lane).
+pub(crate) const LANE_RECORD_COMMANDS: [&str; 3] =
+    ["lane.set-color", "lane.clear-color", "lane.move"];
+pub(crate) const LANE_SET_COMMANDS: [&str; 1] = ["lane.add"];
 /// The arguments `lane.set-color` takes.
 pub const LANE_SET_COLOR_ARGS: [&str; 2] = ["board", "color"];
 /// The arguments `lane.clear-color` takes.
@@ -62,18 +72,50 @@ async fn edit(
     text: &'static str,
 ) -> Result<Ran, Failure> {
     check_uid(record)?;
+    change_board(underway, repo, board, text, |stored| {
+        let column = lane_of(stored, record, board)?;
+        column.set_color(color);
+        Ok(record.to_owned())
+    })
+    .await
+}
+
+/// The lane `record` of `stored`; one that is not there is `unknown-record` 404.
+pub(crate) fn lane_of<'a>(
+    stored: &'a mut Board,
+    record: &str,
+    board: &str,
+) -> Result<&'a mut Column, Failure> {
+    stored
+        .columns
+        .iter_mut()
+        .find(|c| c.id == record)
+        .ok_or_else(|| {
+            boxed(
+                UNKNOWN_RECORD,
+                format!("no lane {record:?} on the board {board:?}"),
+                404,
+            )
+        })
+}
+
+/// Read the board `board` (name or id), let `change` change it (it answers the record), and write it back in ONE write with the revision that was
+/// read: a change by someone else in between is a conflict. Every lane command is this.
+pub(crate) async fn change_board<F>(
+    underway: &Underway,
+    repo: &TaskRepo,
+    board: &str,
+    text: &'static str,
+    change: F,
+) -> Result<Ran, Failure>
+where
+    F: FnOnce(&mut Board) -> Result<String, Failure>,
+{
     let boards = repo.boards().await.map_err(to_problem)?;
     let entry = board_named(&boards, board)?.clone();
     let (id, read) = (entry.id, entry.revision());
     let mut stored = entry.board;
-    let Some(column) = stored.columns.iter_mut().find(|c| c.id == record) else {
-        return Err(boxed(
-            UNKNOWN_RECORD,
-            format!("no lane {record:?} on the board {board:?}"),
-            404,
-        ));
-    };
-    column.set_color(color);
+    let record = change(&mut stored)?;
     let repo = repo.clone();
     underway
         .run_to_end(async move { repo.board_edit(id, read, stored).await })
@@ -81,7 +123,7 @@ async fn edit(
         .map_err(|e| boxed(INTERNAL, e.to_string(), 500))?
         .map_err(to_problem)?;
     Ok(Ran::Done(Done {
-        record: record.to_owned(),
+        record,
         text,
         head: None,
     }))

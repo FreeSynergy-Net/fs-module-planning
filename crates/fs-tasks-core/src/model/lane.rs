@@ -47,6 +47,18 @@ impl Column {
         self.color = color.map(|c| c.canonical());
     }
 
+    /// The id a lane of this `name` gets: lower case letters and digits, any run of other characters one `-`; none if nothing is left.
+    #[must_use]
+    pub fn id_of(name: &str) -> Option<String> {
+        let words: Vec<String> = name
+            .to_lowercase()
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .map(str::to_owned)
+            .collect();
+        (!words.is_empty()).then(|| words.join("-"))
+    }
+
     /// What is wrong with the stored colour, if anything: it must be the canonical text of a colour.
     pub(super) fn color_problem(&self) -> Option<String> {
         let text = self.color.as_deref()?;

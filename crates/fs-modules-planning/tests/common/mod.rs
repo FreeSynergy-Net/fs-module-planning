@@ -284,10 +284,11 @@ pub async fn seed_channels(socket: &std::path::Path) {
     add.send().promise.await.unwrap();
 }
 /// The commands that run once only: a second run would find the record changed or gone, or make the same name twice.
-pub const ONCE: [&str; 5] = [
+pub const ONCE: [&str; 6] = [
     "task.delete",
     "task.edit",
     "board.create",
     "board.rename",
     "board.delete",
+    "lane.add",
 ];

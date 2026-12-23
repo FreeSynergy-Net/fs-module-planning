@@ -30,12 +30,14 @@ pub(super) fn valid(key: &str) -> Vec<(&'static str, &'static str)> {
         "board.rename" => vec![("name", "renamed")],
         "lane.set-color" => vec![("board", "work"), ("color", "#f00")],
         "lane.clear-color" => vec![("board", "work")],
+        "lane.add" => vec![("board", "work"), ("name", "Review"), ("after", "")],
+        "lane.move" => vec![("board", "work"), ("after", "")],
         _ => vec![],
     }
 }
 
 pub(super) fn record_of(key: &str, uid: &str) -> String {
-    if key == "task.create" || key == "board.create" {
+    if key == "task.create" || key == "board.create" || key == "lane.add" {
         String::new()
     } else if key == "board.rename" {
         "extra".to_owned()
