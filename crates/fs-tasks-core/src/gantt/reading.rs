@@ -1,8 +1,8 @@
 //! Pattern: Adapter (a tree of nodes to [`Task`]s) - reads the input convention written in the module doc. Nothing is
 //! guessed: a value that is not given, empty or not readable is missing, and `plan_of` turns that into a doubt.
 
-use fs_interfaces::module::{Refusal, kinds};
-use fs_interfaces::object::Node;
+use fs_kernel_interfaces::module::{Refusal, kinds};
+use fs_kernel_interfaces::object::Node;
 
 use crate::model::{OUTCOME_KEY, Relation};
 use crate::{TASK_TYPE, Task};

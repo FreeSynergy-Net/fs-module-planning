@@ -23,22 +23,23 @@ use std::rc::Rc;
 use capnp::capability::FromClientHook;
 use common::suite::Planning;
 use fixture::{FORM, World, world};
-use fs_interfaces::Capabilities;
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{
+use fs_kernel_decision::{Decide, Ruling};
+use fs_kernel_interfaces::Capabilities;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::{
     Actor, Allowed, Applied, Ask, Blob, Caller, ChangeFeed, ChangePage, ChangesQuery,
     ClearedRevert, Context, Declaration, Denied, FeedBreak, Follow, HiddenReason, Invocation,
     ModuleCore, ModuleRead, Page, PageQuery, Refusal, RightsRules, StepRef,
 };
-use fs_interfaces::object::{Command, Stamped};
-pub(crate) use fs_interfaces::owner::fake::person;
-use fs_kernel_decision::{Decide, Ruling};
-use fs_module::conformance::run_conformance;
+use fs_kernel_interfaces::object::{Command, Stamped};
+pub(crate) use fs_kernel_interfaces::owner::fake::person;
+use fs_kernel_module::conformance::run_conformance;
+use fs_kernel_types::CheckedName as _;
+use fs_kernel_types::Utc;
+use fs_kernel_types::contract_name::{CommandKey, KindName};
+use fs_kernel_way::Caller as Peer;
 use fs_module_planning::{PlanningCore, PlanningRules};
-use fs_rpc::{Caller as Peer, Guarded, PerConnection, Ports};
-use fs_types::CheckedName as _;
-use fs_types::Utc;
-use fs_types::contract_name::{CommandKey, KindName};
+use fs_rpc::{Guarded, PerConnection, Ports};
 use tokio::task::LocalSet;
 
 pub(crate) const OWNER: &str = "urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01";
@@ -46,7 +47,7 @@ pub(crate) const OWNER: &str = "urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01";
 /// The skips that are right by design (the same reasons as `tests/conformance.rs`): "11 forbidden" (no rights per person: nothing is
 /// locked in planning), "L2-9 gone" (the contract has no redaction), "20 blob" (planning has no image field), "9 board." and "9 lane." (rule 9 asks the
 /// FIRST form only; the commands of a board are offered at the board list `rows@1.1.0` scope `boards`, their arguments are held strict by `tests/strict.rs`), "W1-W10", "TC1-TC6", "23" (no filter, tree or kinds declared).
-const ALLOWED_SKIPS: [&str; 10] = [
+const ALLOWED_SKIPS: [&str; 11] = [
     // kit 0.6.17: no form of planning names its type yet
     "T source type",
     "11 forbidden",
@@ -57,6 +58,8 @@ const ALLOWED_SKIPS: [&str; 10] = [
     "W1-W10",
     "TC1-TC6",
     "23 function sets",
+    // the function set narrowToAi is not declared by planning
+    "NA1-NA5",
     // no command of planning is human only: no fixture for the people-only rows
     "HR",
 ];
@@ -66,7 +69,7 @@ fn ports() -> Ports {
 }
 
 fn open<M: ModuleCore>(g: &mut Guarded<M>) -> form_source::Client {
-    FromClientHook::new(g.bootstrap(&Peer::new("1000", None)).hook)
+    FromClientHook::new(g.bootstrap(&Peer::made_up("1000", None)).hook)
 }
 
 /// Pattern: Strategy (the wrong variant of `RightsRules`) - says yes to everything.
@@ -248,10 +251,7 @@ async fn the_page_offers_only_what_the_provider_supports() {
 }
 
 fn cx() -> Context {
-    let who = Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
+    let who = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
     Context::from_connection(who, Actor::Person, person(OWNER))
 }
 
@@ -261,7 +261,7 @@ fn inv(command: &str, record: &str, args: &[(&str, &str)]) -> Invocation {
     i.record = (!record.is_empty()).then(|| record.to_owned());
     i.args = args
         .iter()
-        .map(|(p, t)| fs_interfaces::module::Value::new(p, t))
+        .map(|(p, t)| fs_kernel_interfaces::module::Value::new(p, t))
         .collect();
     i
 }

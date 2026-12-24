@@ -1,10 +1,12 @@
 //! Pattern: Value Object (the typed kinds of the contract, resolved once) + Factory for its nodes - the only place that makes a
 //! node of the `gantt` vocabulary, so a kind, a path or a word the contract does not declare cannot be emitted.
 
-use fs_interfaces::decision::{Decide, Ruling};
-use fs_interfaces::module::Value;
-use fs_interfaces::object::Node;
-use fs_interfaces::object::renderer_contract::{ContractProblem, GanttKind, GanttPath, ValueWord};
+use fs_kernel_interfaces::decision::{Decide, Ruling};
+use fs_kernel_interfaces::module::Value;
+use fs_kernel_interfaces::object::Node;
+use fs_kernel_interfaces::object::renderer_contract::{
+    ContractProblem, GanttKind, GanttPath, ValueWord,
+};
 
 /// The kinds of the vocabulary this renderer emits (parsed from the contract's names, which are the only spelling here).
 pub(super) struct Vocabulary {

@@ -5,7 +5,7 @@
 
 use super::fixture::world;
 use super::{cx, inv};
-use fs_interfaces::module::{ModuleCore, RevisionToken};
+use fs_kernel_interfaces::module::{ModuleCore, RevisionToken};
 use fs_module_planning::PlanningCore;
 use fs_module_planning_tasks_core::TaskItems;
 use tokio::task::LocalSet;

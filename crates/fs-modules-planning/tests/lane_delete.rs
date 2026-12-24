@@ -7,7 +7,7 @@
 mod common;
 
 use common::{call, page, serve_repo};
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_module_planning_tasks_core::{Boards, Task, TaskItems, TaskRepo};
 use tokio::task::LocalSet;
 

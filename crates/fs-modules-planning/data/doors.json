@@ -1,6 +1,29 @@
 {
+  "catalog_version": "1.0.0",
+  "contract": "planning",
+  "contract_version": "0.1.8",
+  "form_source_level": 2,
+  "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
+  "module": "planning",
+  "requires": [
+    {
+      "at_least": "0.5.0",
+      "module": "person",
+      "required": true
+    }
+  ],
+  "scope": "own-contract",
+  "version": "0.7.3",
   "commands": [
-    { "capability": "column.create", "object": "Board", "activity": "Add" },
-    { "capability": "column.limit", "object": "Board", "activity": "Update" }
+    {
+      "capability": "column.create",
+      "object": "Board",
+      "activity": "Add"
+    },
+    {
+      "capability": "column.limit",
+      "object": "Board",
+      "activity": "Update"
+    }
   ]
 }

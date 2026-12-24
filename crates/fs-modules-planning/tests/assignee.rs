@@ -7,7 +7,7 @@
 mod common;
 
 use common::{board_with, call, field, page, serve_repo};
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_module_planning::FORM_CARDS;
 use fs_module_planning_tasks_core::model::{ACTOR_KEY, actor_type_of, assignee_iri};
 use fs_module_planning_tasks_core::{Participant, Task, TaskItems, TaskRepo};

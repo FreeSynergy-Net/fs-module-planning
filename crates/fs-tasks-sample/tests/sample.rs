@@ -4,12 +4,12 @@
 //! milestone must fail it, proven below) and Golden comparison against the sample itself (parity, derived).
 
 use chrono::{Duration, NaiveDateTime};
+use fs_kernel_person_directory::{sample_address, sample_name, sample_ref};
+use fs_kernel_types::BasicValue;
 use fs_module_planning_tasks_core::model::{BoardTask, Task};
 use fs_module_planning_tasks_core::plan::{Edge, EdgeKind, edges_of};
 use fs_module_planning_tasks_core::validate;
 use fs_module_planning_tasks_sample::{coverage, mini_plan, plan_uid, sample, three_tasks, uid_of};
-use fs_person_directory::{sample_address, sample_name, sample_ref};
-use fs_types::BasicValue;
 
 fn local(text: &str) -> NaiveDateTime {
     NaiveDateTime::parse_from_str(text, "%Y-%m-%dT%H:%M:%S").expect("a local time")

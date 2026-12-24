@@ -8,7 +8,7 @@ mod calls;
 mod revert;
 mod world;
 
-use fs_interfaces::tasks_capnp::tasks;
+use fs_kernel_interfaces::tasks_capnp::tasks;
 use tokio::task::LocalSet;
 
 use calls::{DOORS, call, refused};

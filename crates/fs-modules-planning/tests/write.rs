@@ -5,8 +5,8 @@
 mod common;
 
 use common::{board_with, call, invoke, serve, titles};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::tasks_capnp::tasks;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::tasks_capnp::tasks;
 use tokio::task::LocalSet;
 
 /// The arguments of a `task.create` into `todo` of `work`, with the neighbours `near`.
@@ -23,7 +23,7 @@ fn to<'a>(column: &'a str, near: &[(&'a str, &'a str)]) -> Vec<(&'a str, &'a str
     args
 }
 
-async fn count_tasks(socket: &std::path::Path) -> usize {
+async fn count_tasks(socket: &fs_rpc::Reach) -> usize {
     let tasks = fs_rpc::connect::<tasks::Client>(socket).await.unwrap();
     let items = tasks.client.items_request().send().pipeline.get_items();
     let list = items.list_request().send().promise.await.unwrap();

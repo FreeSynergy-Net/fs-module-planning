@@ -12,11 +12,11 @@ publish = ["freesynergy"]
 contract = ["dep:capnp"]
 
 [dependencies]
-fs-objects = { version = "0.2", registry = "freesynergy" }
+fs-objects = { version = "0.5.1", registry = "freesynergy" }
 # The hand order of the cards of a board: a rank key per card (fractional index), never a position number.
 fs-lib-rank = { version = "0.1.0", registry = "freesynergy" }
 # Shared JSCalendar types (time, rule, participants, upgrade, validation, iCalendar); Task itself is ours (ADR 0050).
-fs-jscalendar = { version = "0.1", registry = "freesynergy" }
+fs-jscalendar = { version = "0.2.1", registry = "freesynergy" }
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -27,14 +27,15 @@ async-trait = "0.1"
 tokio = { version = "1", features = ["sync"] }
 capnp = { version = "0.27", optional = true }
 # The contract and the provider rule (ADR 0045). The generated code is re-exported with feature `contract`.
-fs-interfaces = { version = "0.7.2", registry = "freesynergy" }
+fs-kernel-interfaces = { version = "0.9.0", registry = "freesynergy" }
 # The checked names of the contract (`CommandKey`): a command is named by an object, never by a bare text.
-fs-types = { version = "0.1", registry = "freesynergy" }
-fs-kernel-decision = { version = "0.7.2", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
+fs-kernel-decision = { version = "0.8.8", registry = "freesynergy" }
 
 [dev-dependencies]
-fs-interfaces = { version = "0.7.2", registry = "freesynergy", features = ["fake", "conformance"] }
+fs-kernel-way = { version = "0.15.1", registry = "freesynergy", features = ["fake"] }
+fs-kernel-interfaces = { version = "0.9.0", registry = "freesynergy", features = ["fake", "conformance"] }
 tokio = { version = "1", features = ["full"] }
 tempfile = "3"
 # a store owner for the tests (`testing::owner()`, `testing::options()`)
-fs-objects = { version = "0.2", registry = "freesynergy", features = ["testing"] }
+fs-objects = { version = "0.5.1", registry = "freesynergy", features = ["testing"] }

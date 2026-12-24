@@ -2,7 +2,7 @@
 //!
 //! Pattern: Contract test (the rows of the cut CUT-lane-object-color-2026-12-23).
 
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_module_planning_tasks_core::Boards;
 use tokio::task::LocalSet;
 
@@ -11,7 +11,7 @@ use super::world;
 
 #[tokio::test(flavor = "current_thread")]
 async fn a_write_through_the_contract_door_keeps_the_colour_and_the_order_keys() {
-    use fs_interfaces::tasks_capnp::tasks;
+    use fs_kernel_interfaces::tasks_capnp::tasks;
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
     LocalSet::new()
         .run_until(Box::pin(async {

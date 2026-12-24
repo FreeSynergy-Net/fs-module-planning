@@ -252,7 +252,7 @@ impl TaskRepo {
 }
 
 fn no_store() -> Error {
-    Error::Unsupported(fs_interfaces::Unsupported::new(
+    Error::Unsupported(fs_kernel_interfaces::Unsupported::new(
         "change",
         "this handle has no whole store behind it",
     ))

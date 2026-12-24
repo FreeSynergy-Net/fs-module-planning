@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use fs_interfaces::tasks_capnp::{board, board_column, board_layout, boards, placement};
+use fs_kernel_interfaces::tasks_capnp::{board, board_column, board_layout, boards, placement};
 use fs_rpc::write_envelope;
 
 use fs_module_planning_tasks_core::model::{Board, Column, Layout};

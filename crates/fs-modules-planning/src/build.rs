@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use fs_module_planning_tasks_core::{TaskRepo, Zone};
 use fs_objects::{OpenOptions, Store, TursoStore};
-use fs_rpc::{Start, prepare_data_dir};
+use fs_rpc::Start;
 
 use crate::core::PlanningCore;
 use crate::root::Planning;
@@ -36,9 +36,9 @@ pub async fn open(start: &Start) -> io::Result<TaskRepo> {
         .owner()
         .cloned()
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "the start value has no owner"))?;
-    let data = prepare_data_dir(start.data())?;
+    let data = start.data();
     let options = OpenOptions::default().with_owner(owner.clone());
-    let store = TursoStore::open_with(data.join("objects.db"), options)
+    let store = TursoStore::open_with(data.path().join("objects.db"), options)
         .await
         .map_err(io::Error::other)?;
     let store: Arc<dyn Store> = Arc::new(store);

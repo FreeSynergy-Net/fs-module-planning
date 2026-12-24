@@ -2,7 +2,7 @@
 //!
 //! Pattern: Command table (a name picks one call of the contract).
 
-use fs_interfaces::tasks_capnp::{boards, items, tasks};
+use fs_kernel_interfaces::tasks_capnp::{boards, items, tasks};
 use fs_module_planning_tasks_core::Task;
 
 use crate::world::World;
@@ -25,7 +25,7 @@ pub const DOORS: [(&str, &[&str]); 11] = [
     ("boards.moveCard", &["card.move"]),
 ];
 
-fn set_id(mut out: fs_interfaces::common_capnp::uuid::Builder<'_>, id: uuid::Uuid) {
+fn set_id(mut out: fs_kernel_interfaces::common_capnp::uuid::Builder<'_>, id: uuid::Uuid) {
     let (hi, lo) = id.as_u64_pair();
     out.set_hi(hi);
     out.set_lo(lo);

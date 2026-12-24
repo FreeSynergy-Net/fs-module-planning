@@ -14,8 +14,8 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use common::{board_with, call, serve};
-use fs_interfaces::common_capnp::cursor;
-use fs_interfaces::formsource_capnp::{change_ref, change_sink, form_source};
+use fs_kernel_interfaces::common_capnp::cursor;
+use fs_kernel_interfaces::formsource_capnp::{change_ref, change_sink, form_source};
 use tokio::task::LocalSet;
 
 struct Heard(Rc<RefCell<Vec<(String, String)>>>);

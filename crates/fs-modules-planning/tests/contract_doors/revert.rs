@@ -3,7 +3,7 @@
 //! Pattern: Scenario test (given a call of one key and a call of several, when their changes are taken back, then only the first is
 //! let in).
 
-use fs_interfaces::module::{Actor, Caller, Context, ModuleCore, admit_revert};
+use fs_kernel_interfaces::module::{Actor, Caller, Context, ModuleCore, admit_revert};
 use fs_module_planning::PlanningCore;
 use fs_module_planning_tasks_core::Boards as _;
 use tokio::task::LocalSet;
@@ -21,10 +21,7 @@ async fn newest(world: &World) -> String {
 }
 
 fn cx(world: &World) -> Context {
-    let who = Caller::Connection {
-        system_id: "owner".into(),
-        system_name: None,
-    };
+    let who = Caller::Connection(fs_kernel_way::Caller::made_up("owner", None));
     Context::from_connection(who, Actor::Person, world.repo.owner().clone())
 }
 

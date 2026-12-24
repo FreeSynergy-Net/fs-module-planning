@@ -7,8 +7,8 @@
 mod common;
 
 use common::{field, may_of, page, serve_repo};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::tasks_capnp::tasks;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::tasks_capnp::tasks;
 use fs_module_planning_tasks_core::model::ActorType;
 use fs_module_planning_tasks_core::{Boards, Task};
 use tokio::task::LocalSet;

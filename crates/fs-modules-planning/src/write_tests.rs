@@ -3,7 +3,7 @@
 //! Pattern: table test (a fake `Capabilities` per row).
 
 use crate::write::{RECORD_COMMANDS, SET_COMMANDS, may};
-use fs_interfaces::Capabilities;
+use fs_kernel_interfaces::Capabilities;
 
 fn caps(supported: &[&str]) -> Capabilities {
     let mut c = Capabilities::new("test");

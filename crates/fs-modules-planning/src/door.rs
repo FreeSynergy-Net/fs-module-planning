@@ -11,12 +11,12 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use fs_interfaces::module::{Ask, Refusal};
 use fs_kernel_decision::{Decide as _, Ruling};
+use fs_kernel_interfaces::module::{Ask, Refusal};
+use fs_kernel_types::CheckedName as _;
+use fs_kernel_types::contract_name::CommandKey;
 use fs_module_planning_tasks_core::TaskRepo;
 use fs_rpc::{Ports, Problem, READ_COMMAND, Seat};
-use fs_types::CheckedName as _;
-use fs_types::contract_name::CommandKey;
 
 use crate::backing::Backing;
 
@@ -53,7 +53,7 @@ impl Door {
             .ok_or_else(|| refused(Refusal::forbidden("no-person")))?;
         let who = seat.context();
         for command in commands {
-            let at = (self.ports.clock)();
+            let at = self.ports.clock.now();
             // reading is a word of the wrapper; every other key is one the module declares
             let cleared = if *command == READ_COMMAND {
                 self.ports.clears(seat, command, at).await

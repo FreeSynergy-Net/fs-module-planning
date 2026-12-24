@@ -1,11 +1,11 @@
 //! Every command key of `catalog/commands.json` is on the capability list of fs-interfaces, except the pending ones.
 //!
-//! Pattern: Contract test – the file is the declaration, `fs_interfaces::capabilities` (the list the host reads) is the
+//! Pattern: Contract test – the file is the declaration, `fs_kernel_interfaces::capabilities` (the list the host reads) is the
 //! contract. A key the list does not know makes the host refuse the module, so it turns red here, not at install time.
 //! `board.rename` and `board.delete` were pending until fs-interfaces 0.4.1; the list knows them now, so the pending list held only
 //! the lane keys of the lane record slice (a card at fs-interfaces); every other key must be known.
 
-use fs_interfaces::capabilities::{is_known, is_well_formed};
+use fs_kernel_interfaces::capabilities::{is_known, is_well_formed};
 use fs_module_planning_client::Catalog;
 
 /// `lane.set-color`, `lane.clear-color`, `lane.add` and `lane.move` are not on the capability list of fs-interfaces 0.7.x yet (a change of THAT repo; the host drops a

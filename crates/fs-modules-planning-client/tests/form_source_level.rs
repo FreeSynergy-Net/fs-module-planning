@@ -1,7 +1,7 @@
 //! The form source level and the version of the required module in `catalog/commands.json`.
 //!
 //! Pattern: Contract test – the file is the declaration (it becomes `Requires: freesynergy-form-source >= N` and
-//! `Requires: fs-module-person >= x.y.z`), `fs_interfaces::forms::FORM_SOURCE_LEVEL` is the contract. The packager cannot
+//! `Requires: fs-module-person >= x.y.z`), `fs_kernel_interfaces::forms::FORM_SOURCE_LEVEL` is the contract. The packager cannot
 //! compare the level with the constant, so this test does; it also keeps `at_least` in the shape the packager demands.
 
 use serde_json::Value;
@@ -17,7 +17,10 @@ fn declared_form_source_level_is_the_level_of_the_contract() {
         .as_u64()
         .expect("`form_source_level` is not a whole number");
     assert!(declared >= 1, "the level must be >= 1");
-    assert_eq!(declared, u64::from(fs_interfaces::forms::FORM_SOURCE_LEVEL));
+    assert_eq!(
+        declared,
+        u64::from(fs_kernel_interfaces::forms::FORM_SOURCE_LEVEL)
+    );
 }
 
 #[test]

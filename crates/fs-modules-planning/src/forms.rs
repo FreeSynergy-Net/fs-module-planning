@@ -16,7 +16,7 @@ use crate::write::{BAD_ARGS, problem};
 pub const PROVIDER: &str = "planning";
 
 /// The level of `FormSource` this service speaks (`hello`): 2 = compare-and-set, undo, `introduce`, `changes` and `watch`. It is its OWN number, not
-/// `fs_interfaces::forms::FORM_SOURCE_LEVEL`: levels are cumulative and that constant rises with the host, but this service says what it does.
+/// `fs_kernel_interfaces::forms::FORM_SOURCE_LEVEL`: levels are cumulative and that constant rises with the host, but this service says what it does.
 pub const LEVEL: u32 = 2;
 
 /// The form this module draws and writes, as `name@x.y.z` (a key of `schema/forms.txt`): `cards-in-columns@1.4.0` has the channels (as 1.3.0, 1.2.0) `order`

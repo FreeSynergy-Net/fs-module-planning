@@ -9,7 +9,7 @@
 mod common;
 
 use common::{board_with, call, invoke, serve_for, serve_repo, titles};
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_module_planning_tasks_core::{TaskItems, TaskRepo};
 use tokio::task::LocalSet;
 

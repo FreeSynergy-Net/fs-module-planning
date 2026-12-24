@@ -5,8 +5,8 @@
 
 use std::collections::BTreeMap;
 
-use fs_interfaces::common_capnp::uuid;
-use fs_interfaces::tasks_capnp::{board, board_layout, boards, task};
+use fs_kernel_interfaces::common_capnp::uuid;
+use fs_kernel_interfaces::tasks_capnp::{board, board_layout, boards, task};
 
 use crate::model::{Card, Column};
 

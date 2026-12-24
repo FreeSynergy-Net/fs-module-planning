@@ -7,7 +7,7 @@
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
-use fs_interfaces::tasks_capnp::tasks;
+use fs_kernel_interfaces::tasks_capnp::tasks;
 use fs_rpc::{CommandStarter, Expected, SingleTimes, ensure_single};
 
 use crate::model::{Error, Kind};
@@ -18,10 +18,13 @@ pub const SERVICE_PROGRAM: &str = "fs-modules-planning";
 /// The name of the module: the socket program (`$XDG_RUNTIME_DIR/freesynergy/planning.sock`), the folder `modules/planning`, the `module` of `catalog/commands.json`. The service uses this very constant.
 pub const SOCKET_PROGRAM: &str = "planning";
 
-/// The socket of the service for this person, if the system has a place for it.
+/// The place of the service for this person on `way`, if the system has one (the way makes the address; no path is built here).
 #[must_use]
-pub fn default_socket() -> Option<PathBuf> {
-    fs_rpc::default_socket(SOCKET_PROGRAM)
+pub fn default_socket(way: fs_rpc::SharedWay) -> Option<fs_rpc::Reach> {
+    let program =
+        <fs_kernel_types::ProviderName as fs_kernel_types::CheckedName>::parse(SOCKET_PROGRAM)
+            .ok()?;
+    fs_rpc::Reach::default_of(way, &program)
 }
 
 /// Where the service program is: next to `running`, then in `usr_bin`; `None` if there is no regular file in either.
@@ -46,19 +49,23 @@ pub fn find_service_program(running: &Path, usr_bin: &Path) -> Option<PathBuf> {
 /// # Errors
 /// [`Kind::Unreachable`]; the text names the socket and the cause (`no-server` when there is no program file to start).
 pub fn ensure_service(
-    socket: &Path,
+    socket: &fs_rpc::Reach,
     expected: &Expected,
     program: &Path,
     times: &SingleTimes,
 ) -> Result<(), Error> {
-    let unreachable =
-        |cause: &str| Error::new(Kind::Unreachable, format!("{}: {cause}", socket.display()));
+    let unreachable = |cause: &str| {
+        Error::new(
+            Kind::Unreachable,
+            format!("{}: {cause}", socket.path().display()),
+        )
+    };
     let starter = CommandStarter::new(
         program,
         [
             OsStr::new("serve"),
             OsStr::new("--socket"),
-            socket.as_os_str(),
+            socket.path().as_os_str(),
         ],
     );
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -79,7 +86,7 @@ pub fn ensure_service(
 /// # Errors
 /// As for [`ensure_service`].
 pub fn ensure_service_found(
-    socket: &Path,
+    socket: &fs_rpc::Reach,
     expected: &Expected,
     running: &Path,
     times: &SingleTimes,
@@ -93,7 +100,7 @@ pub fn ensure_service_found(
         Some(program) => ensure_service(socket, expected, &program, times),
         None => Err(Error::new(
             Kind::Unreachable,
-            format!("{}: no-server", socket.display()),
+            format!("{}: no-server", socket.path().display()),
         )),
     }
 }

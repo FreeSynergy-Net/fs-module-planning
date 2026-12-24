@@ -1,21 +1,18 @@
 //! Task outcomes as data: the two percents, the facts an ending needs, readiness through the entries (CUT-tasks-views-sync T1-T3, T9, T10).
 
-use fs_interfaces::module::{Actor, Caller, Context};
-use fs_interfaces::object::{Command, Stamped};
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::module::{Actor, Caller, Context};
+use fs_kernel_interfaces::object::{Command, Stamped};
+use fs_kernel_interfaces::owner::fake::person;
+use fs_kernel_types::CheckedName as _;
+use fs_kernel_types::Utc;
+use fs_kernel_types::contract_name::{CommandKey, KindName};
 use fs_module_planning_tasks_core::model::{
     Completion, OutcomeFacts, OutcomeProblem, Reason, Relation, Station, Task, TaskOutcomes,
 };
 use fs_module_planning_tasks_core::plan::{Readiness, readiness_with};
-use fs_types::CheckedName as _;
-use fs_types::Utc;
-use fs_types::contract_name::{CommandKey, KindName};
 
 fn stamp() -> Stamped {
-    let who = Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
+    let who = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
     let cx = Context::from_connection(
         who,
         Actor::Person,

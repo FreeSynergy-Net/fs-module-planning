@@ -3,8 +3,8 @@
 //! Pattern: Adapter — `ObjectId` and `TaskEntry` between Rust and `common.capnp` / `tasks.capnp`. The JSCalendar JSON stays
 //! authoritative for the content. Envelopes and ids are written by fs-rpc (one fs-objects for the core and fs-rpc).
 
-use fs_interfaces::common_capnp::uuid;
-use fs_interfaces::tasks_capnp::task;
+use fs_kernel_interfaces::common_capnp::uuid;
+use fs_kernel_interfaces::tasks_capnp::task;
 use fs_objects::ObjectId;
 use fs_rpc::{check_intake, read_uuid, write_envelope};
 

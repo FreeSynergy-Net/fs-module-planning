@@ -11,8 +11,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use fs_kernel_types::{BasicValue, Color};
 use fs_lib_rank::Key;
-use fs_types::{BasicValue, Color};
 
 use super::{Board, Column};
 

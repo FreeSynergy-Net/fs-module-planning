@@ -1,13 +1,13 @@
-//! The values of the module contract (`fs_interfaces::module`) from what the store and the commands say.
+//! The values of the module contract (`fs_kernel_interfaces::module`) from what the store and the commands say.
 //!
 //! Pattern: Adapter (log entry -> `ChangeRef`, problem -> `Refusal`, outcome -> `Applied`); no behaviour of its own.
 
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     Applied, ChangeKind, ChangeRef, Conflict, FieldClash, Origin, Refusal, kinds,
 };
+use fs_kernel_types::{BasicValue as _, Utc};
 use fs_objects::Activity;
 use fs_rpc::Problem;
-use fs_types::{BasicValue as _, Utc};
 
 use crate::changes::Seen;
 use crate::write::Done;

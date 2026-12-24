@@ -3,8 +3,8 @@
 //! Pattern: Command (in-memory) – the task applies the ending to itself; the outcome refuses a missing fact; who and when
 //! come from the stamped command.
 
-use fs_interfaces::object::Stamped;
-use fs_types::BasicValue as _;
+use fs_kernel_interfaces::object::Stamped;
+use fs_kernel_types::BasicValue as _;
 use serde_json::{Value, json};
 
 use super::entry::TaskOutcome;

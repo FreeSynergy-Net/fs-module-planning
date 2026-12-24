@@ -7,8 +7,8 @@
 //! Only the fields of the task that the service really serves (the facts of `cards-in-columns`) and writes are described;
 //! the board, column and place of the card are not fields of the task.
 
+use fs_kernel_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
 use fs_module_planning_tasks_core::model::Progress;
-use fs_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
 
 /// The name of the type in the catalog (the JSCalendar type of what is stored).
 pub const TASK: &str = "Task";

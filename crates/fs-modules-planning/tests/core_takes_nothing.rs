@@ -96,8 +96,12 @@ fn the_check_sees_what_a_composition_root_does() {
     let read = |name: &str| found(&std::fs::read_to_string(src.join(name)).unwrap());
     assert!(read("main.rs").contains(&"process"));
     assert!(read("main.rs").contains(&"env"));
-    // the start is the shell's now (`serve_late`); the root still names the person service it asks for "me"
-    assert!(read("main.rs").contains(&"fs_person_service"));
+    // the start is the shell's now (`serve_late`); the root still names the owner source it asks for "me" (the shell's `installation_source`)
+    assert!(
+        std::fs::read_to_string(src.join("main.rs"))
+            .unwrap()
+            .contains("installation_source")
+    );
     for planted in [
         "static X: u8 = 0;",
         "let h = std::env::var(\"HOME\");",

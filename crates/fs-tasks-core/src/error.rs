@@ -8,7 +8,7 @@ use fs_objects::ObjectId;
 
 /// Largest task: its JSON plus the name in its envelope, as an answer carries both and the title counts
 /// twice. With the rest of the envelope that always fits a page of the contract
-/// (`fs_interfaces::rpc::MAX_INTAKE_BYTES`, half of `MAX_PAGE_BYTES`).
+/// (`fs_kernel_interfaces::rpc::MAX_INTAKE_BYTES`, half of `MAX_PAGE_BYTES`).
 pub const MAX_TASK_BYTES: usize = 16 * 1024 * 1024;
 
 /// Result of every fallible operation of this crate.
@@ -40,7 +40,7 @@ pub enum Error {
     Json(#[from] serde_json::Error),
     /// The explicit "not possible" of a provider (ADR 0045).
     #[error(transparent)]
-    Unsupported(#[from] fs_interfaces::Unsupported),
+    Unsupported(#[from] fs_kernel_interfaces::Unsupported),
     /// The task would be too large to come back in one answer (`MAX_TASK_BYTES`).
     #[error("the task and its name have {0} bytes, at most {MAX_TASK_BYTES} are possible")]
     TooLarge(usize),

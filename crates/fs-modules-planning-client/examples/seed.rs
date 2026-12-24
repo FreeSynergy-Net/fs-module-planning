@@ -4,7 +4,7 @@
 //!
 //! Pattern: Object Mother (fixed sample data, the same on every run). The contract has no call for the lanes stored at a board
 //! (`Board::lanes`, `editColumns` carries columns and places only), so the stored empty lane of a person is not seeded here.
-use fs_interfaces::tasks_capnp::tasks;
+use fs_kernel_interfaces::tasks_capnp::tasks;
 use fs_module_planning_client::Planning;
 use fs_module_planning_tasks_core::Task;
 use fs_module_planning_tasks_core::model::ActorType;
@@ -164,7 +164,8 @@ pub async fn seed(conn: &tasks::Client, p: &mut Planning) {
 async fn main() {
     let mut a = std::env::args().skip(1);
     let mode = a.next().expect("mode seed|dump");
-    let socket = std::path::PathBuf::from(a.next().expect("socket"));
+    let way: fs_rpc::SharedWay = std::sync::Arc::new(fs_os_unix_way::UnixWay);
+    let socket = fs_rpc::Reach::named(way, &a.next().expect("socket"));
     tokio::task::LocalSet::new()
         .run_until(async move {
             let conn = fs_rpc::connect::<tasks::Client>(&socket)

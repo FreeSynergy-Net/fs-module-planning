@@ -8,8 +8,8 @@ mod common;
 
 use std::collections::BTreeSet;
 
-use fs_interfaces::object::Keyed;
-use fs_interfaces::tasks_capnp::tasks;
+use fs_kernel_interfaces::object::Keyed;
+use fs_kernel_interfaces::tasks_capnp::tasks;
 use fs_module_planning::{PROVIDER, PlanningMaker, build};
 use fs_rpc::{AllBots, Maker, OsUserIsPerson, PerConnection as _, Start, Underway};
 use tokio::task::LocalSet;
@@ -18,23 +18,30 @@ fn dir() -> tempfile::TempDir {
     tempfile::Builder::new().prefix("fs").tempdir().unwrap()
 }
 
+/// A private data folder as the door hands it to a maker (a test makes it by the same preparation).
+fn private(path: &std::path::Path) -> fs_rpc::PrivateDataDir {
+    fs_rpc::PrivateDataDir::prepare(path).expect("a private folder")
+}
+
 #[tokio::test(flavor = "current_thread")]
 async fn without_an_owner_nothing_is_made() {
     let dir = dir();
     let data = dir.path().join("planning");
-    let made = PlanningMaker.make(Start::new(&data, OsUserIsPerson)).await;
+    let made = PlanningMaker
+        .make(Start::new(private(&data), OsUserIsPerson))
+        .await;
     assert_eq!(made.err().unwrap().kind(), std::io::ErrorKind::NotFound);
-    assert!(!data.exists());
+    // the door prepares the folder now; the maker opens no store without an owner
+    assert!(!data.join("objects.db").exists());
 }
 
-#[tokio::test(flavor = "current_thread")]
-async fn a_data_folder_that_cannot_be_made_makes_no_module() {
+/// A data folder that cannot be made is refused where it is prepared (the door), so no `Start` and no module exists for it.
+#[test]
+fn a_data_folder_that_cannot_be_made_makes_no_start() {
     let dir = dir();
     let file = dir.path().join("file");
     std::fs::write(&file, b"x").unwrap();
-    let start =
-        Start::new(file.join("below"), OsUserIsPerson).with_owner(fs_objects::testing::owner());
-    assert!(PlanningMaker.make(start).await.is_err());
+    assert!(fs_rpc::PrivateDataDir::prepare(&file.join("below")).is_err());
 }
 
 /// A write of a contract door is handed to the work under way of the start value: once the root is finishing, it does not begin.
@@ -45,13 +52,13 @@ async fn writes_run_in_the_work_under_way_of_the_start_value() {
         .run_until(async {
             let underway = Underway::new();
             let start = Start::new(
-                dir.path().join("planning"),
-                fs_rpc::FixedActor(fs_interfaces::module::Actor::Person),
+                private(&dir.path().join("planning")),
+                fs_rpc::FixedActor(fs_kernel_interfaces::module::Actor::Person),
             )
             .with_owner(fs_objects::testing::owner())
             .with_ending(fs_rpc::Stop::new(), underway.clone());
             let mut planning = build(&start).await.unwrap();
-            let client = planning.bootstrap(&fs_rpc::Caller::new("1000", None));
+            let client = planning.bootstrap(&fs_kernel_way::Caller::made_up("1000", None));
             let tasks = tasks::Client { client };
             let boards = tasks.boards_request().send().pipeline.get_boards();
             let create = |name: &str| {
@@ -83,10 +90,10 @@ async fn a_root_without_a_person_source_gets_bots_only() {
     let dir = dir();
     LocalSet::new()
         .run_until(async {
-            let start = Start::new(dir.path().join("planning"), AllBots)
+            let start = Start::new(private(&dir.path().join("planning")), AllBots)
                 .with_owner(fs_objects::testing::owner());
             let mut planning = build(&start).await.unwrap();
-            let client = planning.bootstrap(&fs_rpc::Caller::new("in-process", None));
+            let client = planning.bootstrap(&fs_kernel_way::Caller::made_up("in-process", None));
             let tasks = tasks::Client { client };
             let boards = tasks.boards_request().send().pipeline.get_boards();
             let mut r = boards.create_request();
@@ -100,7 +107,7 @@ async fn a_root_without_a_person_source_gets_bots_only() {
 #[test]
 fn the_catalog_of_the_maker_is_the_installed_one() {
     assert_eq!(PlanningMaker.key(), PROVIDER);
-    assert_eq!(PlanningMaker.needs(), [fs_person_service::PROVIDER]);
+    assert_eq!(PlanningMaker.needs(), ["person"]);
     let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../catalog");
     let installed: BTreeSet<String> = std::fs::read_dir(&folder)
         .unwrap()

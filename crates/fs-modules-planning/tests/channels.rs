@@ -7,7 +7,7 @@
 mod common;
 
 use common::{board_with, field, page, seed_channels, serve};
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_module_planning::FORM_CARDS;
 use tokio::task::LocalSet;
 

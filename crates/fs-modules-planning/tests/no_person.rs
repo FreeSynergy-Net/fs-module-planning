@@ -7,7 +7,7 @@
 mod common;
 
 use common::{call, page, serve_for};
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use tokio::task::LocalSet;
 
 const FORM: &str = "cards-in-columns@1.4.0";

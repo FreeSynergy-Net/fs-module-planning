@@ -7,7 +7,7 @@
 
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
-use fs_interfaces::{Capabilities, Unsupported};
+use fs_kernel_interfaces::{Capabilities, Unsupported};
 use fs_objects::{ObjectId, StoreId};
 
 use super::page::{Place, TaskPage};

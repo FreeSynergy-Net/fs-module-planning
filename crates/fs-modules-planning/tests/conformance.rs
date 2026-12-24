@@ -9,8 +9,8 @@
 mod common;
 
 use common::{board_with, call, field, page, seed_channels, serve};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_module::conformance::run_conformance;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_module::conformance::run_conformance;
 use tokio::task::LocalSet;
 
 use common::suite::{FORM, Planning};
@@ -54,6 +54,8 @@ async fn the_suite_of_module_v1_passes_on_the_planning_service() {
                     || s.starts_with("W1-W10")
                     || s.starts_with("TC1-TC6")
                     || s.starts_with("23 function sets")
+                    // the function set narrowToAi is not declared by planning
+                    || s.starts_with("NA1-NA5")
                     // no command of planning is human only, so the kit has no fixture for the people-only rows
                     || s.starts_with("HR")),
                 "{:#?}",

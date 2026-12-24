@@ -2,9 +2,9 @@
 //!
 //! Pattern: Example-based tests over a Strategy (the renderer of key `gantt`).
 
-use fs_interfaces::module::{Refusal, Value, kinds};
-use fs_interfaces::object::renderer_contract::{gantt, run_renderer_contract};
-use fs_interfaces::object::{Node, Renderer};
+use fs_kernel_interfaces::module::{Refusal, Value, kinds};
+use fs_kernel_interfaces::object::renderer_contract::{gantt, run_renderer_contract};
+use fs_kernel_interfaces::object::{Node, Renderer};
 use fs_module_planning_tasks_core::gantt::GanttRenderer;
 use fs_module_planning_tasks_core::{TASK_TYPE, Zone};
 

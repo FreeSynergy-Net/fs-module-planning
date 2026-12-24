@@ -6,12 +6,11 @@
 //! at run time replaces that, ADR 0104). Everything runs on a `tokio::task::LocalSet` (capnp-rpc).
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
 
-use fs_interfaces::tasks_capnp::{boards, items, tasks};
+use fs_kernel_interfaces::tasks_capnp::{boards, items, tasks};
+use fs_kernel_types::CheckedName as _;
+use fs_kernel_types::contract_name::CommandKey;
 use fs_rpc::Connection;
-use fs_types::CheckedName as _;
-use fs_types::contract_name::CommandKey;
 
 use crate::catalog::Catalog;
 use crate::columns::{column, unused_id};
@@ -39,10 +38,15 @@ impl Planning {
     ///
     /// # Errors
     /// [`Kind::Unreachable`]: nothing listens there or it is served by another user; otherwise what the service said.
-    pub async fn connect(socket: &Path) -> Result<Self, Error> {
+    pub async fn connect(socket: &fs_rpc::Reach) -> Result<Self, Error> {
         let connection = fs_rpc::connect::<tasks::Client>(socket)
             .await
-            .map_err(|e| Error::new(Kind::Unreachable, format!("{}: {e}", socket.display())))?;
+            .map_err(|e| {
+                Error::new(
+                    Kind::Unreachable,
+                    format!("{}: {e}", socket.path().display()),
+                )
+            })?;
         let mut planning = Self::over(connection.client.clone()).await?;
         planning.connection = Some(connection);
         Ok(planning)

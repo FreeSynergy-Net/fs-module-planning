@@ -5,10 +5,11 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use fs_interfaces::module::Actor;
+use fs_kernel_interfaces::module::Actor;
+use fs_kernel_way::Caller;
 use fs_module_planning_tasks_core::TaskRepo;
 use fs_objects::{Store, TursoStore};
-use fs_rpc::{Caller, Ports};
+use fs_rpc::Ports;
 
 use crate::core::PlanningCore;
 use crate::door::Door;
@@ -27,7 +28,9 @@ async fn a_call_that_names_no_command_gets_no_store() {
         |_: &Caller| Actor::Person,
         move |_: &Caller| Some(owner.clone()),
     ));
-    let seat = ports.seat(&Caller::new("owner", None), None).map(Rc::new);
+    let seat = ports
+        .seat(&Caller::made_up("owner", None), None)
+        .map(Rc::new);
     let door = Door {
         backing: PlanningCore::new(Arc::new(repo)).backing.clone(),
         ports,

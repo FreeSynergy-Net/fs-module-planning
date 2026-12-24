@@ -2,9 +2,9 @@
 
 mod common;
 
+use fs_kernel_types::CheckedName as _;
+use fs_kernel_types::contract_name::CommandKey;
 use fs_module_planning_client::{Kind, Operation, Planning};
-use fs_types::CheckedName as _;
-use fs_types::contract_name::CommandKey;
 use tokio::task::LocalSet;
 
 fn ids(columns: &[fs_module_planning_client::Column]) -> Vec<&str> {
@@ -148,7 +148,8 @@ async fn an_empty_column_name_and_an_unknown_column_are_refused() {
 #[tokio::test(flavor = "current_thread")]
 async fn nothing_listens_is_unreachable() {
     let dir = tempfile::tempdir().unwrap();
-    let missing = dir.path().join("none.sock");
+    let way: fs_rpc::SharedWay = std::sync::Arc::new(fs_os_unix_way::UnixWay);
+    let missing = fs_rpc::Reach::named(way, &dir.path().join("none.sock").to_string_lossy());
     LocalSet::new()
         .run_until(async {
             let e = Planning::connect(&missing).await.err().unwrap();

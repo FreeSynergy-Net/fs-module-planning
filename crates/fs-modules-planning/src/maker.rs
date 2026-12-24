@@ -9,7 +9,7 @@
 use std::io;
 use std::pin::Pin;
 
-use fs_interfaces::object::Keyed;
+use fs_kernel_interfaces::object::Keyed;
 use fs_rpc::{CatalogFile, Made, Maker, Start};
 
 use crate::build::{build_over, open};

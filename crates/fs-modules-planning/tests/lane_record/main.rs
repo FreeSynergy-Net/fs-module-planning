@@ -10,7 +10,7 @@ mod common;
 mod doors;
 
 use common::{call, field, page, serve_repo};
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_module_planning_tasks_core::model::Relation;
 use fs_module_planning_tasks_core::{Boards, Task, TaskItems};
 use tokio::task::LocalSet;

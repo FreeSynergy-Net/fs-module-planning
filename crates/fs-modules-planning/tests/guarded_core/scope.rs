@@ -11,8 +11,8 @@ use std::time::Duration;
 
 use super::fixture::{FORM, World, empty, world};
 use super::{open, ports};
-use fs_interfaces::common_capnp::cursor;
-use fs_interfaces::formsource_capnp::{change_ref, change_sink, form_source};
+use fs_kernel_interfaces::common_capnp::cursor;
+use fs_kernel_interfaces::formsource_capnp::{change_ref, change_sink, form_source};
 use fs_module_planning::PlanningCore;
 use fs_module_planning_tasks_core::{Boards, Task, TaskItems};
 use fs_rpc::Guarded;

@@ -5,8 +5,8 @@
 
 use std::collections::BTreeMap;
 
+use fs_kernel_types::{BasicValue, Color};
 use fs_module_planning_tasks_core::model::{Board, Column, LaneCount, LaneLimits};
-use fs_types::{BasicValue, Color};
 
 fn ids(b: &Board) -> Vec<&str> {
     b.columns.iter().map(|c| c.id.as_str()).collect()

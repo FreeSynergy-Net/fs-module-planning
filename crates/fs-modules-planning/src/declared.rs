@@ -4,8 +4,8 @@
 //! installed catalog; `data/doors.json`), never filled by hand. `data/doors.json` names the two keys only `Boards.editColumns`
 //! needs: they are no commands of the form door, so the catalog does not offer them.
 
-use fs_interfaces::module::Declaration;
-use fs_module::{CommandKind, declaration, read_commands};
+use fs_kernel_interfaces::module::Declaration;
+use fs_kernel_module::{CommandKind, ModuleCatalog, declaration};
 
 const COMMANDS: &str = include_str!("../data/commands.json");
 const DOORS: &str = include_str!("../data/doors.json");
@@ -15,7 +15,9 @@ fn read(files: &[&str]) -> Declaration {
     let commands: Vec<_> = files
         .iter()
         .flat_map(|text| {
-            read_commands(text, |_| CommandKind::Set).expect("an embedded command file reads")
+            ModuleCatalog::parse(text)
+                .expect("an embedded command file reads")
+                .declared_commands(|_| CommandKind::Set)
         })
         .collect();
     declaration(&commands).expect("the embedded command files declare every command completely")

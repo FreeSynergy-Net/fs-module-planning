@@ -4,11 +4,12 @@
 //! Pattern: Strategy (`PlanningRules` is the Strategy under test; the wrapper only asks). There are no rights per person yet (only the
 //! owner reaches the socket), so another person gets what the rules say: the same as the owner. Rights per person
 //! replace the Strategy later and change this test then.
-use fs_interfaces::Capabilities;
-use fs_interfaces::module::Actor;
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::Capabilities;
+use fs_kernel_interfaces::module::Actor;
+use fs_kernel_interfaces::owner::fake::person;
+use fs_kernel_way::Caller as Peer;
 use fs_module_planning::{PlanningCore, PlanningRules};
-use fs_rpc::{Caller as Peer, Guarded, Ports};
+use fs_rpc::{Guarded, Ports};
 use tokio::task::LocalSet;
 
 use super::fixture::{FORM, World, world};

@@ -1,7 +1,6 @@
 //! A planning service inside the test, on a socket in a temporary folder (never the user's runtime folder).
 #![allow(dead_code)]
 
-use std::path::PathBuf;
 use std::sync::Arc;
 
 use fs_module_planning::Planning;
@@ -14,7 +13,7 @@ pub const STORE_ACTOR: &str = "https://local.invalid/users/owner";
 
 /// A running service; dropping it (or `stop`) ends it and removes the socket.
 pub struct Service {
-    pub socket: PathBuf,
+    pub socket: fs_rpc::Reach,
     stop: Option<oneshot::Sender<()>>,
     pub dir: tempfile::TempDir,
 }
@@ -46,8 +45,9 @@ pub async fn start() -> Service {
         STORE_ACTOR,
         fs_objects::testing::owner(),
     ));
-    let socket = dir.path().join("planning.sock");
-    let bound = fs_rpc::bind_socket(&socket).await.unwrap();
+    let way: fs_rpc::SharedWay = std::sync::Arc::new(fs_os_unix_way::UnixWay);
+    let socket = fs_rpc::Reach::named(way, &dir.path().join("planning.sock").to_string_lossy());
+    let bound = socket.listen().await.unwrap();
     let (stop, stopped) = oneshot::channel::<()>();
     tokio::task::spawn_local(async move {
         let _ = fs_rpc::serve_callers(

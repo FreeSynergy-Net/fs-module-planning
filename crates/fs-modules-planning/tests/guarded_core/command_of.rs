@@ -6,9 +6,9 @@ use std::rc::Rc;
 
 use super::fixture::world;
 use super::{cx, inv, stamped};
-use fs_interfaces::module::{ChangesQuery, ModuleCore, ModuleRead, StepRef, admit_revert};
+use fs_kernel_interfaces::module::{ChangesQuery, ModuleCore, ModuleRead, StepRef, admit_revert};
+use fs_kernel_types::Utc;
 use fs_module_planning::PlanningCore;
-use fs_types::Utc;
 use tokio::task::LocalSet;
 
 #[tokio::test(flavor = "current_thread")]

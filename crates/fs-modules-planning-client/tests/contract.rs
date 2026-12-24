@@ -2,7 +2,7 @@
 
 mod common;
 
-use fs_interfaces::tasks_capnp::{boards, items, tasks};
+use fs_kernel_interfaces::tasks_capnp::{boards, items, tasks};
 use tokio::task::LocalSet;
 
 async fn root(service: &common::Service) -> (fs_rpc::Connection<tasks::Client>, boards::Client) {
@@ -18,12 +18,12 @@ async fn root(service: &common::Service) -> (fs_rpc::Connection<tasks::Client>, 
     (connection, boards)
 }
 
-fn id_of(b: fs_interfaces::tasks_capnp::board::Reader<'_>) -> (u64, u64) {
+fn id_of(b: fs_kernel_interfaces::tasks_capnp::board::Reader<'_>) -> (u64, u64) {
     let id = b.get_envelope().unwrap().get_id().unwrap();
     (id.get_hi(), id.get_lo())
 }
 
-fn set_id(mut out: fs_interfaces::common_capnp::uuid::Builder<'_>, id: (u64, u64)) {
+fn set_id(mut out: fs_kernel_interfaces::common_capnp::uuid::Builder<'_>, id: (u64, u64)) {
     out.set_hi(id.0);
     out.set_lo(id.1);
 }

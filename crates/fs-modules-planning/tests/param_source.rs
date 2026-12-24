@@ -1,22 +1,24 @@
-//! The `source` of the parameter `column` in `catalog/commands.json` (`fs_module::ParamSource`): the catalog says it, the template names
+//! The `source` of the parameter `column` in `catalog/commands.json` (`fs_kernel_module::ParamSource`): the catalog says it, the template names
 //! parameters of the same command, and the expanded scope lists exactly the columns of the chosen board.
 //!
-//! Pattern: Contract test – the file is read by `fs_module::read_commands`; the form source of the service is the truth the scope must reach.
+//! Pattern: Contract test – the file is read by `fs_kernel_module::read_commands`; the form source of the service is the truth the scope must reach.
 #![cfg(unix)]
 
 mod common;
 
 use common::{field, page, serve_repo};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::tasks_capnp::tasks;
-use fs_module::{CommandKind, read_commands};
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::tasks_capnp::tasks;
+use fs_kernel_module::{CommandKind, ModuleCatalog};
+use fs_kernel_types::CheckedName as _;
 use fs_module_planning_tasks_core::Boards;
-use fs_types::CheckedName as _;
 use tokio::task::LocalSet;
 
 const FILE: &str = include_str!("../../../catalog/commands.json");
 
-fn kind_of(key: &str) -> CommandKind {
+fn kind_of(key: &fs_kernel_types::contract_name::CommandKey) -> CommandKind {
+    use fs_kernel_types::CheckedName as _;
+    let key = key.as_str();
     if key == "task.create" || key == "board.create" {
         CommandKind::Set
     } else {
@@ -26,7 +28,9 @@ fn kind_of(key: &str) -> CommandKind {
 
 #[test]
 fn column_of_task_create_and_card_move_has_the_source_of_the_columns_of_the_board() {
-    let read = read_commands(FILE, kind_of).unwrap();
+    let read = ModuleCatalog::parse(FILE)
+        .unwrap()
+        .declared_commands(kind_of);
     for key in ["task.create", "card.move"] {
         let c = read.iter().find(|c| c.key.as_str() == key).unwrap();
         let p = c.params.iter().find(|p| p.name == "column").unwrap();
@@ -44,7 +48,9 @@ fn column_of_task_create_and_card_move_has_the_source_of_the_columns_of_the_boar
 
 #[test]
 fn every_source_has_a_scope_and_names_only_parameters_of_its_own_command() {
-    let read = read_commands(FILE, kind_of).unwrap();
+    let read = ModuleCatalog::parse(FILE)
+        .unwrap()
+        .declared_commands(kind_of);
     let mut seen = 0;
     for c in &read {
         for p in &c.params {
@@ -70,7 +76,9 @@ fn every_source_has_a_scope_and_names_only_parameters_of_its_own_command() {
 
 #[tokio::test(flavor = "current_thread")]
 async fn the_expanded_scope_lists_exactly_the_columns_of_the_chosen_board() {
-    let read = read_commands(FILE, kind_of).unwrap();
+    let read = ModuleCatalog::parse(FILE)
+        .unwrap()
+        .declared_commands(kind_of);
     let source = read
         .iter()
         .find(|c| c.key.as_str() == "card.move")

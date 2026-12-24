@@ -1,14 +1,14 @@
 //! The two commands of a lane record: `lane.set-color` and `lane.clear-color`.
 //!
-//! Pattern: Command (one function per command over the core) + Parse once at the edge (the text of the person becomes an `fs_types::Color`
+//! Pattern: Command (one function per command over the core) + Parse once at the edge (the text of the person becomes an `fs_kernel_types::Color`
 //! here, and only its canonical text is stored). The lane is the RECORD of the command (its column id, as for `card.move` the card is);
 //! the board comes as the argument `board` (name or id), because a column id is only unique inside its board. The id is never also an
 //! argument. Only the lane is written (one board write with the revision that was read: a change by someone else in between is a conflict).
 
+use fs_kernel_types::{BasicValue, Color};
 use fs_module_planning_tasks_core::model::{Board, Column};
 use fs_module_planning_tasks_core::{Boards, TaskRepo};
 use fs_rpc::Underway;
-use fs_types::{BasicValue, Color};
 
 use crate::args::{Pairs, check_uid, take, text_args};
 use crate::write::{

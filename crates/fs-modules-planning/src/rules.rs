@@ -11,11 +11,11 @@
 //! `board.delete` is for the owner of the store only (`with_owner`): another person is `not-owner` (403, `apply` never runs); the
 //! owner is what `PlanningCore::new` takes from the repo (`TaskRepo::owner`), the person of the connection is `Ask::who.person`.
 
-use fs_interfaces::Capabilities;
-use fs_interfaces::module::{Allowed, Ask, Denied, HiddenReason, RightsRules};
 use fs_kernel_decision::{Decide, Ruling};
+use fs_kernel_interfaces::Capabilities;
+use fs_kernel_interfaces::module::{Allowed, Ask, Denied, HiddenReason, RightsRules};
+use fs_kernel_types::PersonRef;
 use fs_rpc::{READ_COMMAND, REVERT_COMMAND, WATCH_COMMAND};
-use fs_types::PersonRef;
 
 use crate::write::is_known;
 
@@ -62,7 +62,7 @@ impl Decide<Ask<'_>> for PlanningRules {
 impl RightsRules for PlanningRules {
     fn hidden(
         &self,
-        _who: &fs_interfaces::module::Context,
+        _who: &fs_kernel_interfaces::module::Context,
         _record: &str,
         _field: &str,
     ) -> Option<HiddenReason> {

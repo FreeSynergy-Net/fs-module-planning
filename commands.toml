@@ -14,7 +14,7 @@ activity = "Move"
 call = "Boards.moveCard"
 label = "planning.cmd.card-move"
 access = "write"
-help = { topic = "planning-card-move", text = { en = "Move a card to another column or between two cards (after, before: the neighbours; never a number).", de = "Verschiebt eine Karte in eine andere Spalte oder zwischen zwei Karten (after, before: die Nachbarn; nie eine Zahl)." } }
+help = { topic = "planning-card-move", text = "planning.help.card-move" }
 
 [[commands.params]]
 path = "board"
@@ -58,7 +58,7 @@ activity = "Create"
 call = "Items.create"
 label = "planning.cmd.task-create"
 access = "write"
-help = { topic = "planning-task-create", text = { en = "Create a task and put its card into a column (without column: the first column of the board), between two cards of the column (after, before). On a board with a label the task gets that label. Without board the only board is meant; with none or several it is refused with the reason.", de = "Legt eine Aufgabe an und stellt ihre Karte in eine Spalte (ohne column: die erste Spalte des Boards), zwischen zwei Karten der Spalte (after, before). Auf einem Board mit Label bekommt die Aufgabe dieses Label. Ohne board gilt das einzige Board, bei keinem oder mehreren gibt es einen Fehler mit Grund." } }
+help = { topic = "planning-task-create", text = "planning.help.task-create" }
 
 [[commands.params]]
 path = "title"
@@ -110,7 +110,7 @@ activity = "Update"
 call = "Items.edit"
 label = "planning.cmd.task-edit"
 access = "write"
-help = { topic = "planning-task-edit", text = { en = "Change a task: the fields that are given are set, the others stay (title, description, due as a local date-time such as 2026-12-01T09:00:00, priority as a whole number from 0 to 9, assignee as the IRI of each person in charge, replacing who was in charge, progress as completed to mark it done or needs-action to take that back). An empty description, due, priority, assignee or progress removes it; a title cannot be empty. At least one field is needed. The card stays where it is. A wrong value is refused and nothing is written.", de = "Ändert eine Aufgabe: die genannten Felder werden gesetzt, die anderen bleiben (Titel, Beschreibung, Fälligkeit als lokale Zeit wie 2026-12-01T09:00:00, Priorität als ganze Zahl von 0 bis 9, Zuständige als IRI je Person; sie ersetzen die bisherigen, Fortschritt als completed für erledigt oder needs-action für wieder offen). Eine leere Beschreibung, Fälligkeit, Priorität, Zuständigkeit oder Fortschritt entfernt sie; ein Titel darf nicht leer sein. Mindestens ein Feld ist nötig. Die Karte bleibt, wo sie ist. Ein falscher Wert wird abgelehnt und nichts wird geschrieben." } }
+help = { topic = "planning-task-edit", text = "planning.help.task-edit" }
 
 [[commands.params]]
 path = "title"
@@ -180,7 +180,7 @@ call = "Items.delete"
 label = "planning.cmd.task-delete"
 access = "delete"
 question = "planning.ask.task-delete"
-help = { topic = "planning-task-delete", text = { en = "Delete a task and its card.", de = "Löscht eine Aufgabe und ihre Karte." } }
+help = { topic = "planning-task-delete", text = "planning.help.task-delete" }
 params = []
 
 [[commands]]
@@ -190,7 +190,7 @@ activity = "Create"
 call = "Boards.create"
 label = "planning.cmd.board-create"
 access = "write"
-help = { topic = "planning-board-create", text = { en = "Create a board with the standard columns (also when there is no board yet). label is optional: the board then shows the tasks that carry it (empty: every task). The answer is the id of the board.", de = "Legt ein Board mit den Standardspalten an (auch wenn es noch kein Board gibt). label ist optional: das Board zeigt dann die Aufgaben mit diesem Label (leer: alle Aufgaben). Die Antwort ist die Id des Boards." } }
+help = { topic = "planning-board-create", text = "planning.help.board-create" }
 
 [[commands.params]]
 path = "name"
@@ -216,7 +216,7 @@ activity = "Update"
 call = "Boards.rename"
 label = "planning.cmd.board-rename"
 access = "write"
-help = { topic = "planning-board-rename", text = { en = "Give a board a new name (record: its id or its name). Columns, cards and label stay; a change by someone else in between is a conflict, nothing is lost.", de = "Gibt einem Board einen neuen Namen (record: seine Id oder sein Name). Spalten, Karten und Label bleiben; eine Änderung eines anderen dazwischen ist ein Konflikt, nichts geht verloren." } }
+help = { topic = "planning-board-rename", text = "planning.help.board-rename" }
 
 [[commands.params]]
 path = "name"
@@ -235,7 +235,7 @@ call = "Boards.delete"
 label = "planning.cmd.board-delete"
 access = "delete"
 question = "planning.ask.board-delete"
-help = { topic = "planning-board-delete", text = { en = "Delete a board (record: its id or its name); its tasks stay. Only the owner of the store may do it, and the host asks first.", de = "Löscht ein Board (record: seine Id oder sein Name); seine Aufgaben bleiben. Nur der Besitzer des Speichers darf es, und der Host fragt vorher." } }
+help = { topic = "planning-board-delete", text = "planning.help.board-delete" }
 params = []
 
 [[commands]]
@@ -245,7 +245,7 @@ activity = "Update"
 call = "Boards.editColumns"
 label = "planning.cmd.lane-set-color"
 access = "write"
-help = { topic = "planning-lane-set-color", text = { en = "Give a lane (record: its column id, on the board `board`) a colour: a hex colour such as #f00 or #ff0000, stored as the canonical text (#ff0000). Something that is not a hex colour is refused. Only the lane is written.", de = "Gibt einer Spur (record: ihre Spalten-Id, auf dem Board `board`) eine Farbe: eine Hex-Farbe wie #f00 oder #ff0000, gespeichert als kanonischer Text (#ff0000). Was keine Hex-Farbe ist, wird abgelehnt. Nur die Spur wird geschrieben." } }
+help = { topic = "planning-lane-set-color", text = "planning.help.lane-set-color" }
 
 [[commands.params]]
 path = "board"
@@ -272,7 +272,7 @@ activity = "Update"
 call = "Boards.editColumns"
 label = "planning.cmd.lane-clear-color"
 access = "write"
-help = { topic = "planning-lane-clear-color", text = { en = "Take the colour of a lane away (record: its column id, on the board `board`); the drawing keeps the colour of the style.", de = "Nimmt einer Spur die Farbe (record: ihre Spalten-Id, auf dem Board `board`); die Zeichnung behält die Farbe des Stils." } }
+help = { topic = "planning-lane-clear-color", text = "planning.help.lane-clear-color" }
 
 [[commands.params]]
 path = "board"
@@ -290,7 +290,7 @@ activity = "Create"
 call = "Boards.editColumns"
 label = "planning.cmd.lane-add"
 access = "write"
-help = { topic = "planning-lane-add", text = { en = "Add a lane to a board (board: name or id), right after the lane `after` (empty: first). Its id is made from the name; the answer is the id. Only the new lane is written.", de = "Fügt einem Board (board: Name oder Id) eine Spur hinzu, direkt hinter der Spur `after` (leer: an erster Stelle). Ihre Id wird aus dem Namen gemacht; die Antwort ist die Id. Nur die neue Spur wird geschrieben." } }
+help = { topic = "planning-lane-add", text = "planning.help.lane-add" }
 
 [[commands.params]]
 path = "board"
@@ -326,7 +326,7 @@ activity = "Move"
 call = "Boards.editColumns"
 label = "planning.cmd.lane-move"
 access = "write"
-help = { topic = "planning-lane-move", text = { en = "Move a lane (record: its column id, on the board `board`) right after the lane `after` (empty: first). The place is given by the neighbour, never by a number; only the key of this lane is written.", de = "Verschiebt eine Spur (record: ihre Spalten-Id, auf dem Board `board`) direkt hinter die Spur `after` (leer: an erste Stelle). Der Platz wird durch den Nachbarn angegeben, nie durch eine Zahl; nur der Schlüssel dieser Spur wird geschrieben." } }
+help = { topic = "planning-lane-move", text = "planning.help.lane-move" }
 
 [[commands.params]]
 path = "board"
@@ -353,7 +353,7 @@ activity = "Update"
 call = "Boards.editColumns"
 label = "planning.cmd.lane-set-measure"
 access = "write"
-help = { topic = "planning-lane-set-measure", text = { en = "Give a lane (record: its column id, on the board `board`) a cost field: name is multiplier, value or time, measure is `<number> <unit>`, for example `1.5 ucum:1` (a factor), `2 ucum:h` or `40 iso4217:EUR`. A multiplier must be above zero, a value or a time not below. Only the lane is written.", de = "Gibt einer Spur (record: ihre Spalten-Id, auf dem Board `board`) ein Kostenfeld: name ist multiplier, value oder time, measure ist `<Zahl> <Einheit>`, zum Beispiel `1.5 ucum:1` (ein Faktor), `2 ucum:h` oder `40 iso4217:EUR`. Ein multiplier muss über null liegen, ein value oder time nicht darunter. Nur die Spur wird geschrieben." } }
+help = { topic = "planning-lane-set-measure", text = "planning.help.lane-set-measure" }
 
 [[commands.params]]
 path = "board"
@@ -389,7 +389,7 @@ activity = "Update"
 call = "Boards.editColumns"
 label = "planning.cmd.lane-clear-measure"
 access = "write"
-help = { topic = "planning-lane-clear-measure", text = { en = "Take a cost field away from a lane (record: its column id, on the board `board`; name: multiplier, value or time). A lane without a multiplier multiplies by exactly 1.", de = "Nimmt einer Spur ein Kostenfeld (record: ihre Spalten-Id, auf dem Board `board`; name: multiplier, value oder time). Eine Spur ohne multiplier multipliziert mit genau 1." } }
+help = { topic = "planning-lane-clear-measure", text = "planning.help.lane-clear-measure" }
 
 [[commands.params]]
 path = "board"
@@ -417,7 +417,7 @@ call = "Boards.editColumns"
 label = "planning.cmd.lane-delete"
 access = "delete"
 question = "planning.ask.lane-delete"
-help = { topic = "planning-lane-delete", text = { en = "Delete a lane (record: its column id, on the board `board`). An empty lane goes. A lane that holds cards is refused with the number of cards and nothing else, unless `move_to` names another lane of the board: the cards then move to the end of that lane in the same order, in the same write, and the lane goes. The last lane of a board stays. The other lanes keep their order.", de = "Löscht eine Spur (record: ihre Spalten-Id, auf dem Board `board`). Eine leere Spur wird gelöscht. Eine Spur mit Karten wird mit der Zahl der Karten abgelehnt, sonst nichts, außer `move_to` nennt eine andere Spur des Boards: die Karten gehen dann in derselben Reihenfolge ans Ende dieser Spur, im selben Schreibvorgang, und die Spur wird gelöscht. Die letzte Spur eines Boards bleibt. Die anderen Spuren behalten ihre Reihenfolge." } }
+help = { topic = "planning-lane-delete", text = "planning.help.lane-delete" }
 
 [[commands.params]]
 path = "board"

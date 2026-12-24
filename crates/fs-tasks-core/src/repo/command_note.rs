@@ -4,9 +4,9 @@
 //! log-only entry (`Add`, no state change, no unit of change of its own) written right after the unit. A note that is missing (written
 //! before this version, or the program ended between the two) leaves the command unknown, and an unknown command is never taken back.
 
+use fs_kernel_types::CheckedName as _;
+use fs_kernel_types::contract_name::CommandKey;
 use fs_objects::{Activity, ActivityFilter, ActivityKind};
-use fs_types::CheckedName as _;
-use fs_types::contract_name::CommandKey;
 use serde_json::json;
 
 use super::handle::TaskRepo;

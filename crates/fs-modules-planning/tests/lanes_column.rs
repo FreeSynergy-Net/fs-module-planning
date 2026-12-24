@@ -7,14 +7,14 @@
 mod common;
 
 use common::{call, field, page, serve, serve_repo};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::tasks_capnp::tasks;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::tasks_capnp::tasks;
 use fs_module_planning_tasks_core::Boards;
 use tokio::task::LocalSet;
 
 const ROWS: &str = "rows@1.1.0";
 
-async fn add_board(socket: &std::path::Path, name: &str) {
+async fn add_board(socket: &fs_rpc::Reach, name: &str) {
     let tasks = fs_rpc::connect::<tasks::Client>(socket).await.unwrap();
     let boards = tasks.client.boards_request().send().pipeline.get_boards();
     let mut create = boards.create_request();

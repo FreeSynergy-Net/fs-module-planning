@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use fs_interfaces::module::{Caller, Context, Declaration, Refusal};
+use fs_kernel_interfaces::module::{Caller, Context, Declaration, Refusal};
 use fs_module_planning_tasks_core::TaskRepo;
 use fs_objects::Origin;
 use fs_rpc::Underway;
@@ -42,12 +42,15 @@ impl Backing {
         step: Option<&(String, String)>,
         request: &[u8],
     ) -> Result<TaskRepo, Refusal> {
-        let Caller::Connection { system_id, .. } = cx.caller() else {
+        let Caller::Connection(measured) = cx.caller() else {
             return Err(Refusal::forbidden("no-connection"));
         };
         let claimed = cx.claimed();
         let origin = Origin::new(&claimed.program, &claimed.instance, &claimed.device);
-        let mut repo = self.repo.as_actor(actor_iri(system_id)).with_origin(origin);
+        let mut repo = self
+            .repo
+            .as_actor(actor_iri(measured.id()))
+            .with_origin(origin);
         if let Some((run, step)) = step {
             repo = repo.with_step_for(run, step, request);
         }

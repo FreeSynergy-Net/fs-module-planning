@@ -7,11 +7,11 @@
 
 use std::collections::BTreeMap;
 
+use fs_kernel_types::BasicValue;
 use fs_module_planning_tasks_core::model::{
     LaneCostField, LaneCount, LaneLimits, LaneRollup, Relation, parse_gap,
 };
 use fs_module_planning_tasks_core::{BoardEntry, Boards, TaskItems};
-use fs_types::BasicValue;
 
 use crate::errors::rpc_error;
 use crate::forms::Reading;

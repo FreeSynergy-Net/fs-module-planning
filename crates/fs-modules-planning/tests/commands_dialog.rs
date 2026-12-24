@@ -1,24 +1,26 @@
 //! `catalog/commands.json` as the dialog reads it: title, access, the fields of each parameter, and that it says what the service does.
 //!
-//! Pattern: Contract test – the file is read by `fs_module::read_commands` (the reader of the host; names and types as in the
+//! Pattern: Contract test – the file is read by `fs_kernel_module::read_commands` (the reader of the host; names and types as in the
 //! contract of fs-interfaces `fs-module`); the argument lists of the service (`MOVE_ARGS`, `CREATE_ARGS`, `EDIT_ARGS`) and the words of `texts/` are
 //! the truth it must agree with.
 
 use std::collections::BTreeSet;
 
-use fs_module::{Access, CommandKind, ParamKind, read_commands};
+use fs_kernel_module::{Access, CommandKind, ModuleCatalog, ParamKind};
+use fs_kernel_types::CheckedName as _;
 use fs_module_planning::{
     BOARD_CREATE_ARGS, BOARD_RENAME_ARGS, CREATE_ARGS, EDIT_ARGS, LANE_ADD_ARGS,
     LANE_CLEAR_COLOR_ARGS, LANE_CLEAR_MEASURE_ARGS, LANE_DELETE_ARGS, LANE_MOVE_ARGS,
     LANE_SET_COLOR_ARGS, LANE_SET_MEASURE_ARGS, MOVE_ARGS,
 };
-use fs_types::CheckedName as _;
 
 const EN: &str = include_str!("../../../texts/en.mf2");
 const DE: &str = include_str!("../../../texts/de.mf2");
 const FILE: &str = include_str!("../../../catalog/commands.json");
 
-fn kind_of(key: &str) -> CommandKind {
+fn kind_of(key: &fs_kernel_types::contract_name::CommandKey) -> CommandKind {
+    use fs_kernel_types::CheckedName as _;
+    let key = key.as_str();
     if key == "task.create" || key == "board.create" || key == "lane.add" {
         CommandKind::Set
     } else {
@@ -35,7 +37,9 @@ fn ids(text: &str) -> BTreeSet<&str> {
 
 #[test]
 fn every_command_has_a_title_and_the_access_it_really_has() {
-    let read = read_commands(FILE, kind_of).unwrap();
+    let read = ModuleCatalog::parse(FILE)
+        .unwrap()
+        .declared_commands(kind_of);
     let want = [
         ("card.move", Access::Write),
         ("task.create", Access::Write),
@@ -69,7 +73,9 @@ fn every_command_has_a_title_and_the_access_it_really_has() {
 
 #[test]
 fn the_parameters_are_the_arguments_the_service_takes() {
-    let read = read_commands(FILE, kind_of).unwrap();
+    let read = ModuleCatalog::parse(FILE)
+        .unwrap()
+        .declared_commands(kind_of);
     let names = |key: &str| -> Vec<&str> {
         read.iter()
             .find(|c| c.key.as_str() == key)
@@ -125,7 +131,9 @@ fn the_parameters_are_the_arguments_the_service_takes() {
 
 #[test]
 fn types_and_limits_are_the_ones_the_service_checks() {
-    let read = read_commands(FILE, kind_of).unwrap();
+    let read = ModuleCatalog::parse(FILE)
+        .unwrap()
+        .declared_commands(kind_of);
     let edit = read.iter().find(|c| c.key.as_str() == "task.edit").unwrap();
     let param = |n: &str| edit.params.iter().find(|p| p.name == n).unwrap();
     // `priority` is a whole number 0 to 9: the service refuses 10 and -1 (tests/edit.rs), so the dialog may say so
@@ -175,7 +183,10 @@ fn types_and_limits_are_the_ones_the_service_checks() {
 #[test]
 fn order_rises_groups_are_one_run_and_every_word_exists_in_both_languages() {
     let (en, de) = (ids(EN), ids(DE));
-    for c in read_commands(FILE, kind_of).unwrap() {
+    for c in ModuleCatalog::parse(FILE)
+        .unwrap()
+        .declared_commands(kind_of)
+    {
         let w = c.label.as_deref().unwrap();
         assert!(en.contains(w) && de.contains(w), "{w}");
         let (mut last, mut group, mut seen) = (0.0, None::<&str>, BTreeSet::new());
@@ -205,7 +216,10 @@ fn word<'a>(text: &'a str, id: &str) -> Option<&'a str> {
 
 #[test]
 fn every_parameter_has_a_label_word_in_both_languages() {
-    for c in read_commands(FILE, kind_of).unwrap() {
+    for c in ModuleCatalog::parse(FILE)
+        .unwrap()
+        .declared_commands(kind_of)
+    {
         for p in &c.params {
             let w = p
                 .label
@@ -221,7 +235,10 @@ fn every_parameter_has_a_label_word_in_both_languages() {
 
 #[test]
 fn a_delete_without_revert_asks_with_the_name_in_both_languages() {
-    for c in read_commands(FILE, kind_of).unwrap() {
+    for c in ModuleCatalog::parse(FILE)
+        .unwrap()
+        .declared_commands(kind_of)
+    {
         let asks = c.access == Some(Access::Delete) && c.revert.is_none();
         assert_eq!(
             c.question.is_some(),
@@ -240,7 +257,9 @@ fn a_delete_without_revert_asks_with_the_name_in_both_languages() {
 
 #[test]
 fn only_the_board_of_task_create_is_bound_to_the_page_context() {
-    let read = read_commands(FILE, kind_of).unwrap();
+    let read = ModuleCatalog::parse(FILE)
+        .unwrap()
+        .declared_commands(kind_of);
     let mut bound = Vec::new();
     for c in &read {
         for p in &c.params {

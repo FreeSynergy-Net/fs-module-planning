@@ -24,7 +24,7 @@ pub struct Column {
     /// The `progress` values whose tasks stand in this column unless they were placed elsewhere.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub progress: Vec<String>,
-    /// The colour of the lane: the canonical text of an `fs_types::Color` (`#rrggbb`), parsed once at the edge; none = the
+    /// The colour of the lane: the canonical text of an `fs_kernel_types::Color` (`#rrggbb`), parsed once at the edge; none = the
     /// drawing keeps the style colour. Appended field: an old board has none (no migration).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,

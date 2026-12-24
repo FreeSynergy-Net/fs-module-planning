@@ -6,8 +6,8 @@
 
 use std::collections::BTreeSet;
 
+use fs_kernel_types::DescribesType as _;
 use fs_module_planning::TaskType;
-use fs_types::DescribesType as _;
 
 const EN: &str = include_str!("../../../texts/en.mf2");
 const DE: &str = include_str!("../../../texts/de.mf2");
@@ -19,7 +19,7 @@ fn ids(text: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// The words `catalog/commands.json` names: the title and the question of a command, the group, the hint and the label of a parameter.
+/// The words `catalog/commands.json` names: the title, the help text and the question of a command, the group, the hint and the label of a parameter.
 fn command_words() -> BTreeSet<String> {
     let v: serde_json::Value =
         serde_json::from_str(include_str!("../../../catalog/commands.json")).unwrap();
@@ -27,6 +27,7 @@ fn command_words() -> BTreeSet<String> {
     for c in v["commands"].as_array().unwrap() {
         out.extend(c["label"].as_str().map(str::to_owned));
         out.extend(c["question"].as_str().map(str::to_owned));
+        out.extend(c["help"]["text"].as_str().map(str::to_owned));
         for p in c["params"].as_array().unwrap() {
             for key in ["group", "hint", "label"] {
                 out.extend(p[key].as_str().map(str::to_owned));

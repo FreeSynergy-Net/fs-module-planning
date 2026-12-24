@@ -2,24 +2,21 @@
 //!
 //! Pattern: Example-based tests over a Strategy (the renderer of key `gantt`).
 
-use fs_interfaces::decision::Decide;
-use fs_interfaces::module::{Actor, Caller, Context, Value};
-use fs_interfaces::object::renderer_contract::{GanttKind, GanttPath, GanttRelation};
-use fs_interfaces::object::{Command, Node, Renderer, Stamped};
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::decision::Decide;
+use fs_kernel_interfaces::module::{Actor, Caller, Context, Value};
+use fs_kernel_interfaces::object::renderer_contract::{GanttKind, GanttPath, GanttRelation};
+use fs_kernel_interfaces::object::{Command, Node, Renderer, Stamped};
+use fs_kernel_interfaces::owner::fake::person;
+use fs_kernel_types::CheckedName as _;
+use fs_kernel_types::Utc;
+use fs_kernel_types::contract_name::{CommandKey, KindName};
 use fs_module_planning_tasks_core::TASK_TYPE;
 use fs_module_planning_tasks_core::gantt::GanttRenderer;
 use fs_module_planning_tasks_core::model::{OutcomeFacts, Reason, Station, Task, TaskOutcomes};
 use fs_module_planning_tasks_core::plan::{Doubt, EdgeKind};
-use fs_types::CheckedName as _;
-use fs_types::Utc;
-use fs_types::contract_name::{CommandKey, KindName};
 
 fn stamp() -> Stamped {
-    let who = Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
+    let who = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
     let cx = Context::from_connection(
         who,
         Actor::Person,
@@ -55,11 +52,10 @@ fn every_tie_and_every_doubt_is_a_word_of_the_contract() {
     ] {
         assert!(
             matches!(
-                what.rule()
-                    .decide(&fs_interfaces::object::renderer_contract::ValueWord::new(
-                        d.word()
-                    )),
-                fs_interfaces::decision::Ruling::Yes(_)
+                what.rule().decide(
+                    &fs_kernel_interfaces::object::renderer_contract::ValueWord::new(d.word())
+                ),
+                fs_kernel_interfaces::decision::Ruling::Yes(_)
             ),
             "{}",
             d.word()

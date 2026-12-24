@@ -1,4 +1,4 @@
-//! The cost fields of a lane (`multiplier`, `value`, `time`, each one `fs_types::Measure`, stored) and the rollup (computed, never stored).
+//! The cost fields of a lane (`multiplier`, `value`, `time`, each one `fs_kernel_types::Measure`, stored) and the rollup (computed, never stored).
 //!
 //! Pattern: Value object (parse once at the edge: the typed `<number> <unit>` becomes a `Measure`, only its canonical parts are stored) +
 //! pure functions. The rollup is the sum of the estimates (`estimatedDuration`, exact seconds) of the lane's tasks (subtasks included)
@@ -9,7 +9,7 @@
 
 use std::collections::BTreeMap;
 
-use fs_types::{BasicValue, Decimal, Measure, UnitRef};
+use fs_kernel_types::{BasicValue, Decimal, Measure, UnitRef};
 use serde::{Deserialize, Serialize};
 
 use super::Column;

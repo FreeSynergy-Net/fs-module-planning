@@ -1,14 +1,14 @@
 //! The two commands of the cost fields of a lane: `lane.set-measure` and `lane.clear-measure`.
 //!
 //! Pattern: Command (one function per command over the core) + Parse once at the edge (the typed `<number> <unit>` becomes an
-//! `fs_types::Measure` here; only its canonical parts are stored). `name` is one of the three fields (`multiplier`, `value`, `time`).
+//! `fs_kernel_types::Measure` here; only its canonical parts are stored). `name` is one of the three fields (`multiplier`, `value`, `time`).
 //! The lane is the RECORD (its column id), the board an argument, as for `lane.set-color`. A multiplier must be above zero, a value and a
 //! time may not be negative. A generic settings command replaces these two when the settings profile of a lane exists.
 
+use fs_kernel_types::{BasicValue, Measure};
 use fs_module_planning_tasks_core::TaskRepo;
 use fs_module_planning_tasks_core::model::LaneCostField;
 use fs_rpc::Underway;
-use fs_types::{BasicValue, Measure};
 
 use crate::args::{Pairs, check_uid, take, text_args};
 use crate::lane_cmds::{change_board, lane_of};

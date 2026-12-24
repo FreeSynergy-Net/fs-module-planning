@@ -10,8 +10,8 @@ use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
 use common::{invoke, titles};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::tasks_capnp::tasks;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::tasks_capnp::tasks;
 use tokio::task::LocalSet;
 
 /// The capability ids of the contract `tasks.capnp` (fs-interfaces schema/tasks.capnp), what the service must report: no prefix.
@@ -46,6 +46,12 @@ impl Drop for Running {
         let _ = self.0.kill();
         let _ = self.0.wait();
     }
+}
+
+/// The place of the socket on the OS way of the test platform (named here, never picked by a program).
+fn reach_of(socket: &Path) -> fs_rpc::Reach {
+    let way: fs_rpc::SharedWay = std::sync::Arc::new(fs_os_unix_way::UnixWay);
+    fs_rpc::Reach::named(way, &socket.to_string_lossy())
 }
 
 fn start(home: &Path, socket: &Path) -> Running {
@@ -83,7 +89,7 @@ async fn it_serves_keeps_its_data_below_xdg_and_runs_once() {
         .run_until(async {
             let deadline = Instant::now() + Duration::from_secs(20);
             let connection = loop {
-                match fs_rpc::connect::<tasks::Client>(&socket).await {
+                match fs_rpc::connect::<tasks::Client>(&reach_of(&socket)).await {
                     Ok(c) => break c,
                     Err(e) => {
                         assert!(
@@ -118,7 +124,7 @@ async fn it_serves_keeps_its_data_below_xdg_and_runs_once() {
             got.sort_unstable();
             assert_eq!(got, want);
             // the heartbeat of the service answers next to the socket (a duty of every module service)
-            fs_rpc::ask_beat(&socket, Duration::from_secs(2))
+            fs_rpc::ask_beat(&reach_of(&socket), Duration::from_secs(2))
                 .await
                 .expect("the heartbeat answers");
         })
@@ -172,7 +178,7 @@ async fn a_card_made_by_commands_is_still_there_after_a_restart() {
     let connect = || async {
         let deadline = Instant::now() + Duration::from_secs(20);
         loop {
-            match fs_rpc::connect::<form_source::Client>(&socket).await {
+            match fs_rpc::connect::<form_source::Client>(&reach_of(&socket)).await {
                 Ok(c) => return c,
                 Err(e) => {
                     assert!(
@@ -188,7 +194,9 @@ async fn a_card_made_by_commands_is_still_there_after_a_restart() {
     LocalSet::new()
         .run_until(async {
             let source = connect().await;
-            let tasks = fs_rpc::connect::<tasks::Client>(&socket).await.unwrap();
+            let tasks = fs_rpc::connect::<tasks::Client>(&reach_of(&socket))
+                .await
+                .unwrap();
             let boards = tasks.client.boards_request().send().pipeline.get_boards();
             let mut board = boards.create_request();
             board.get().set_name("work");

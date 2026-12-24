@@ -7,7 +7,7 @@ mod common;
 mod valid_args;
 
 use common::{ONCE, board_with, call, page, serve, titles};
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_module_planning::FORM_CARDS;
 use tokio::task::LocalSet;
 use valid_args::{record_of, valid};

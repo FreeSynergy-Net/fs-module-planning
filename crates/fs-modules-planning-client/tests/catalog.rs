@@ -154,7 +154,7 @@ fn the_file_keeps_the_duties_of_the_host() {
         assert!(!key.starts_with(&format!("{module}.")), "{key}: no prefix");
         // the key is in the one list of the contract (but the two pending ones), and its parts are words (the derived id `planning.<key>` has two or more)
         assert!(
-            fs_interfaces::capabilities::is_known(key) || PENDING.contains(&key),
+            fs_kernel_interfaces::capabilities::is_known(key) || PENDING.contains(&key),
             "{key}"
         );
         assert!(key.split('.').all(word), "{key}");
@@ -162,11 +162,8 @@ fn the_file_keeps_the_duties_of_the_host() {
             ["read", "write", "delete"].contains(&c["access"].as_str().unwrap()),
             "{key}"
         );
-        for key in [
-            &c["help"]["topic"],
-            &c["help"]["text"]["en"],
-            &c["help"]["text"]["de"],
-        ] {
+        // the help text is a text object name now (`planning.help.*`), the words are in texts/en.mf2 and de.mf2
+        for key in [&c["help"]["topic"], &c["help"]["text"]] {
             assert!(!key.as_str().unwrap_or("").is_empty(), "{key}");
         }
     }

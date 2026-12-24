@@ -5,17 +5,18 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use fs_interfaces::Capabilities;
-use fs_interfaces::module::{Actor, Refusal};
-use fs_interfaces::object::{Budget, Frame, Permit, Permits, ProfileRef, Reply, STEPS};
-use fs_interfaces::owner::fake::person;
-use fs_interfaces::tasks_capnp::tasks;
+use fs_kernel_interfaces::Capabilities;
+use fs_kernel_interfaces::module::{Actor, Refusal};
+use fs_kernel_interfaces::object::{Budget, Frame, Permit, Permits, ProfileRef, Reply, STEPS};
+use fs_kernel_interfaces::owner::fake::person;
+use fs_kernel_interfaces::tasks_capnp::tasks;
+use fs_kernel_types::contract_name::CommandKey;
+use fs_kernel_types::{CheckedName as _, Utc};
+use fs_kernel_way::Caller;
 use fs_module_planning::{Planning, PlanningCore, PlanningRules};
 use fs_module_planning_tasks_core::{Boards as _, Task, TaskItems as _, TaskRepo};
 use fs_objects::{Store, TursoStore};
-use fs_rpc::{Caller, PerConnection as _, Ports};
-use fs_types::contract_name::CommandKey;
-use fs_types::{CheckedName as _, Utc};
+use fs_rpc::{PerConnection as _, Ports};
 
 use crate::calls::DOORS;
 
@@ -113,13 +114,13 @@ fn tasks_of(client: capnp::capability::Client) -> tasks::Client {
 }
 
 pub fn plain(planning: &mut Planning, id: &str) -> tasks::Client {
-    tasks_of(planning.bootstrap(&Caller::new(id, None)))
+    tasks_of(planning.bootstrap(&Caller::made_up(id, None)))
 }
 
 /// A run under the profile `p`, started by the owner, and its connection.
 pub async fn run(planning: &Planning) -> tasks::Client {
     let ports = planning.ports().clone();
-    let caller = Caller::new("owner", None);
+    let caller = Caller::made_up("owner", None);
     let by = ports.seat(&caller, None).unwrap();
     let run = ports
         .start_run(

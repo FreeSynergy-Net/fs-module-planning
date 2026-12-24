@@ -1,8 +1,8 @@
 //! Pattern: Strategy - the renderer of key `gantt`: a tree of tasks to the vocabulary of the Gantt contract. Pure.
 
-use fs_interfaces::module::{Refusal, kinds};
-use fs_interfaces::object::renderer_contract::gantt;
-use fs_interfaces::object::{Keyed, Node, Renderer};
+use fs_kernel_interfaces::module::{Refusal, kinds};
+use fs_kernel_interfaces::object::renderer_contract::gantt;
+use fs_kernel_interfaces::object::{Keyed, Node, Renderer};
 
 use super::chart::ChartBuilder;
 use super::reading::TasksReading;

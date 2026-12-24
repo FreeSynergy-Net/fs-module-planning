@@ -5,7 +5,7 @@
 
 use std::rc::Rc;
 
-use fs_interfaces::tasks_capnp::items;
+use fs_kernel_interfaces::tasks_capnp::items;
 use fs_module_planning_tasks_core::TaskItems;
 use fs_rpc::check_answer;
 

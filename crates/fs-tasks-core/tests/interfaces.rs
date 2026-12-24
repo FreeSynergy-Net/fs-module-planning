@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
 use common::{repo, t};
-use fs_interfaces::Capabilities;
+use fs_kernel_interfaces::Capabilities;
 use fs_module_planning_tasks_core::{
     ImportReport, Place, Relation, Result, Task, TaskChange, TaskEntry, TaskFeed, TaskItems,
     TaskListener, TaskPage, TaskQuery,

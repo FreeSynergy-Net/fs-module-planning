@@ -3,11 +3,12 @@
 //!
 //! Pattern: Template Method (the rules are the suite's; this file is the fixture).
 
-use fs_interfaces::formsource_capnp::form_source;
-use fs_module::{
-    CommandKind, DeclaredCommand, DeclaredForm, FormSourceFixture, Ordered, Sample, ValueField,
-    Verify, read_commands,
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_module::{
+    CommandKind, DeclaredCommand, DeclaredForm, FormSourceFixture, ModuleCatalog, Ordered, Sample,
+    ValueField, Verify,
 };
+use fs_kernel_types::CheckedName as _;
 
 pub const FORM: &str = "cards-in-columns@1.4.0";
 const BARS: &str = "bars-in-time@1.1.0";
@@ -68,14 +69,15 @@ impl FormSourceFixture for Planning {
 
     fn commands(&self) -> Vec<DeclaredCommand> {
         // The reader of the host, so the suite sees what the host sees (labels, access, groups, hints).
-        read_commands(include_str!("../../../../catalog/commands.json"), |key| {
-            if key == "task.create" || key == "board.create" {
-                CommandKind::Set
-            } else {
-                CommandKind::Record
-            }
-        })
-        .unwrap()
+        ModuleCatalog::parse(include_str!("../../../../catalog/commands.json"))
+            .unwrap()
+            .declared_commands(|key| {
+                if key.as_str() == "task.create" || key.as_str() == "board.create" {
+                    CommandKind::Set
+                } else {
+                    CommandKind::Record
+                }
+            })
     }
 
     fn samples(&self) -> Vec<Sample> {

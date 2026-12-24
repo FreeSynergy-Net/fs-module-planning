@@ -4,8 +4,8 @@
 
 use std::collections::BTreeMap;
 
+use fs_kernel_types::{BasicValue, Measure};
 use fs_module_planning_tasks_core::model::{Board, Column, LaneCostField, LaneRollup};
-use fs_types::{BasicValue, Measure};
 
 fn measure(text: &str) -> Measure {
     Measure::parse(text).unwrap()

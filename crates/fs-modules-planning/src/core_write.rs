@@ -5,12 +5,12 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     Applied, ClearedRevert, Context, ModuleCore, Refusal, StepRef, Value, kinds,
 };
-use fs_interfaces::object::Stamped;
-use fs_types::contract_name::CommandKey;
-use fs_types::{CheckedName as _, Utc};
+use fs_kernel_interfaces::object::Stamped;
+use fs_kernel_types::contract_name::CommandKey;
+use fs_kernel_types::{CheckedName as _, Utc};
 
 use crate::args::{Pairs, parse_expect, parse_step};
 use crate::changes::{Reverted, UNKNOWN_CHANGE, command_made, revert_of, seen, seen_of_head};

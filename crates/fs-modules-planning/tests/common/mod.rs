@@ -5,16 +5,16 @@ pub mod suite;
 
 use std::sync::Arc;
 
-use fs_interfaces::common_capnp::cursor;
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::owner::LocalOwner as _;
-use fs_interfaces::owner::fake::FixedOwner;
+use fs_kernel_interfaces::common_capnp::cursor;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::owner::LocalOwner as _;
+use fs_kernel_interfaces::owner::fake::FixedOwner;
 use fs_module_planning::Planning;
 use fs_module_planning_tasks_core::TaskRepo;
 use fs_objects::{Store, TursoStore};
 use tokio::sync::oneshot;
 
-pub async fn serve(dir: &std::path::Path) -> (std::path::PathBuf, oneshot::Sender<()>) {
+pub async fn serve(dir: &std::path::Path) -> (fs_rpc::Reach, oneshot::Sender<()>) {
     let (socket, stop, _) = serve_repo(dir).await;
     (socket, stop)
 }
@@ -22,7 +22,7 @@ pub async fn serve(dir: &std::path::Path) -> (std::path::PathBuf, oneshot::Sende
 /// Like [`serve`], and the repository the service runs on (for what the contract cannot write, e.g. the stored lanes of a board).
 pub async fn serve_repo(
     dir: &std::path::Path,
-) -> (std::path::PathBuf, oneshot::Sender<()>, Arc<TaskRepo>) {
+) -> (fs_rpc::Reach, oneshot::Sender<()>, Arc<TaskRepo>) {
     serve_for(dir, true).await
 }
 
@@ -30,7 +30,7 @@ pub async fn serve_repo(
 pub async fn serve_for(
     dir: &std::path::Path,
     known: bool,
-) -> (std::path::PathBuf, oneshot::Sender<()>, Arc<TaskRepo>) {
+) -> (fs_rpc::Reach, oneshot::Sender<()>, Arc<TaskRepo>) {
     // the owner of the store comes from the source of the owner, as in `serve`
     let owner = FixedOwner(fs_objects::testing::owner()).owner().unwrap();
     let person = owner.clone();
@@ -44,8 +44,9 @@ pub async fn serve_for(
         "https://local.invalid/users/owner",
         owner,
     ));
-    let socket = dir.join("planning.sock");
-    let bound = fs_rpc::bind_socket(&socket).await.unwrap();
+    let way: fs_rpc::SharedWay = std::sync::Arc::new(fs_os_unix_way::UnixWay);
+    let socket = fs_rpc::Reach::named(way, &dir.join("planning.sock").to_string_lossy());
+    let bound = socket.listen().await.unwrap();
     let (stop, stopped) = oneshot::channel::<()>();
     let service = repo.clone();
     tokio::task::spawn_local(async move {
@@ -53,7 +54,7 @@ pub async fn serve_for(
             bound,
             Planning::with_ports(
                 service,
-                fs_rpc::Ports::new(fs_rpc::OsUserIsPerson, move |_: &fs_rpc::Caller| {
+                fs_rpc::Ports::new(fs_rpc::OsUserIsPerson, move |_: &fs_kernel_way::Caller| {
                     known.then(|| person.clone())
                 }),
                 |_| {},
@@ -197,11 +198,11 @@ pub async fn call(
 
 /// A board `work` with the given titles (standard columns, the cards in `todo` in that order); the uids of the cards.
 pub async fn board_with(
-    socket: &std::path::Path,
+    socket: &fs_rpc::Reach,
     source: &form_source::Client,
     titles: &[&str],
 ) -> Vec<String> {
-    use fs_interfaces::tasks_capnp::tasks;
+    use fs_kernel_interfaces::tasks_capnp::tasks;
     use fs_module_planning_tasks_core::Task;
     let tasks = fs_rpc::connect::<tasks::Client>(socket).await.unwrap();
     let boards = tasks.client.boards_request().send().pipeline.get_boards();
@@ -229,8 +230,8 @@ pub async fn titles(source: &form_source::Client) -> Vec<String> {
 
 /// Seed the own channels of `cards-in-columns@1.3.0` on the board `work`: a limit of 3 on its column `todo`, and one task
 /// `full` with `priority` 1, `color` `#ff8800`, `estimated` `PT1H30M`, a `description`, the zone `Europe/Berlin` and two people in charge.
-pub async fn seed_channels(socket: &std::path::Path) {
-    use fs_interfaces::tasks_capnp::tasks;
+pub async fn seed_channels(socket: &fs_rpc::Reach) {
+    use fs_kernel_interfaces::tasks_capnp::tasks;
     use fs_module_planning_tasks_core::Task;
     let tasks = fs_rpc::connect::<tasks::Client>(socket).await.unwrap();
     let boards = tasks.client.boards_request().send().pipeline.get_boards();

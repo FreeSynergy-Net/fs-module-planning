@@ -4,8 +4,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use chrono::{DateTime, Utc};
-use fs_interfaces::object::Node;
-use fs_interfaces::object::renderer_contract::{ContractProblem, GanttRelation};
+use fs_kernel_interfaces::object::Node;
+use fs_kernel_interfaces::object::renderer_contract::{ContractProblem, GanttRelation};
 
 use super::iso::Spelling;
 use super::vocabulary::Vocabulary;

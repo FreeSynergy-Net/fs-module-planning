@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use fs_interfaces::Capabilities;
+use fs_kernel_interfaces::Capabilities;
 use fs_objects::{ObjectId, StoreId};
 
 use super::handle::TaskRepo;

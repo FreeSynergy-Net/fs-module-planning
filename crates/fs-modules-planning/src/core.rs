@@ -2,7 +2,7 @@
 //!
 //! Pattern: Template Method (steps) - this delivers only the steps; check -> change -> record -> report stands once in
 //! `Guarded<PlanningCore>`. Adapter: the bodies read and write through the
-//! values of `fs_interfaces::module` (`forms.rs`, `page_data.rs`, `changes.rs`, `commands.rs`). Rights are NOT asked here (`rules.rs`). Who writes: the actor is the IRI of the system id of the
+//! values of `fs_kernel_interfaces::module` (`forms.rs`, `page_data.rs`, `changes.rs`, `commands.rs`). Rights are NOT asked here (`rules.rs`). Who writes: the actor is the IRI of the system id of the
 //! connection (`cx.caller()`, the same text as `actor_of`), the origin is what the program said of itself (`cx.claimed()`), the owner is
 //! the owner of the store (the repo says it); a module keeps no "current user".
 //!
@@ -14,7 +14,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Declaration, FeedBreak, FeedLoss, Follow,
     ModuleRead, Page, PageQuery, RecordView, Refusal, RightsRules, Value,
 };
