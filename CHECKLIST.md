@@ -159,93 +159,44 @@ These are the open items for this repo.
 ## Cards from the old central list (audit 23.12.2026; triage by the owner)
 
 ### Chain forms/scaffold (V0, 1)
-- [ ] K2: Finish B4 Host-Provider-Port (fs-forms) with the fs-forms lift; B2a and B2b are already done.
-- [ ] K2: Merge the b4 and k3c branches, then do the fs-starter lift (D1); the chain lift onto tags is done.
-- [ ] Build the tasks FormSource in fs-modules-planning (K2) against fs-interfaces v0.0.31, after the research inventory and the tag chain.
+- [x] 23.12. Build the tasks FormSource in fs-modules-planning (K2) against fs-interfaces v0.0.31, after the research inventory and the tag chain.
 - [ ] M2: Add planning commands `task.import` and `task.export` (text/calendar) on the existing `repo/transfer.rs`, with help texts in de and en, replacing the old transfer module.
-- [ ] M3: Add planning commands `task.list`, `task.claim`, `task.release`, `task.next`, `task.status` and `task.note` on `repo/claim.rs`, with a separate error code for conflicts and without `--cost`.
-- [ ] Add `board.rename` and `board.delete` to the planning capability list and the `tasks.capnp` contract for fs-interfaces 0.4.1, then trim the pending list in `commands_known.rs`.
-- [ ] KASKADE-05: Simplify the dead PENDING loop in test every_command_key_is_on_the_capability_list, and correct the CHANGELOG 0.1.2 note that names fs-module instead of fs-interfaces.
-- [ ] Fix task.edit so a repeated call is not reported twice, add the missing tests (revert, no feed event on repeat, second actor), and release 0.2.1.
-- [ ] KASKADE-05: Decide: whether the catalog `version` field gets wider ranges or a split host, before releasing planning and event, since real versions break fs-tasks and fs-calendars.
-- [ ] Implement the Param source `lanes:column:<board>` across fs-module, planning and fs-components (PARAM-SOURCE, plan column b).
-- [ ] KASKADE-05: Make the take_neighbour doc in args.rs general (it now reads board and column too) and remove the old "v0.1.3 has fs-interfaces v0.1.0" comment from planning Cargo.toml.
-- [ ] Fix lanes.rs to resolve the board once in the column branch, remove the dead Axis::Column arm, and correct the lanes_column.rs header to "Contract test".
+- [x] 23.12. Implement the Param source `lanes:column:<board>` across fs-module, planning and fs-components (PARAM-SOURCE, plan column b).
+- [x] 23.12. KASKADE-05: Make the take_neighbour doc in args.rs general (it now reads board and column too) and remove the old "v0.1.3 has fs-interfaces v0.1.0" comment from planning Cargo.toml.
 - [ ] Fix the revert rule in planning rules.rs:45 so a non-owner cannot undo the owner's board.create and remove the board, before V1.
-- [ ] Update stale texts in planning 0.1.0: the CHANGELOG "Lock aus git" paragraph, the README version lines (DE and EN), and the semver.yml comment saying "both packages".
-- [ ] Decide: whether a host running fs-interfaces 0.4.0 or 0.4.1 accepts the planning catalog with the pending board.rename/board.delete keys, before wiring planning into a host.
-- [ ] Fix the default board_delete in fs-tasks-core (interface/boards.rs:74), which still reports "board.create".
-- [ ] Cover the conformance rules of the removed fs-tasks-testdata (checklist, trash/purge, subtasks, alerts, leak, series, readonly rights) in fs-tasks-core and planning.
-- [ ] Keep one source for catalog/commands.json instead of two copies (repo root and the planning-client data folder), once a way a published crate can read it is found.
-- [ ] M9: Add sample data from the fs-tasks-app sample folder as planning test data, shown as sample data, after checking what -testdata already covers.
-- [ ] M12: Build the secret guard (off, warn, block; default block) as a kind-2 module with a component, after checking crates.io (noseyparker, ripsecrets) and the gitleaks licence; not before V1.
-- [ ] M13: Document the "execution fields" exception (conversation 2026-11-18) in planning fs-tasks-core/src/model/exec.rs, citing the source file.
+- [x] 23.12. M9: Add sample data from the fs-tasks-app sample folder as planning test data, shown as sample data, after checking what -testdata already covers.
 
 ### Checks before V1 (8b)
-- [ ] Before B4: resolve scopes to an ID on subscribe (unknown gives 404), signal lost or lagged feeds, and document LocalSet panics in the docs.
-- [ ] Ship stage 4 before B4 in order: fs-interfaces V1a/V1b (resolve_scope, ChangeRef.scopes, FeedLoss), fs-rpc V2, person pin V3, then planning B4a and B4b.
-- [ ] Fix planning B4 SOLL S6: the pump is O(boards × stored reads) per change in scope.rs:50-57; determine board membership once per change, later.
-- [ ] Fix planning B4 SOLL S9 (cosmetic): apply checks expect/step before known in core.rs:158-163, so an unknown command with a bad expect returns 400 not 404.
-- [ ] Close brute-force review items: log a 400-run release test, state the ghost-node cycle guarantee, correct the 'under 8 s' CHANGELOG claim, and fix asserts at REV_RUNS below 8.
-- [ ] Implement the calendar event module per decision §10: planning serves `bars-in-time` for tasks as a second calendar source (first version items 1 and 2).
-- [ ] Add `relation.create` and `relation.delete` to the planning catalog (RFC 9253 plus gap) after B4.
-- [ ] Add outline support in planning: a hierarchy via relation `parent`, WBS derived, and `task.create` with parent, after B4.
-- [ ] Expose the computed schedule (critical path from `plan::schedule`) as the bars-in-time scope `schedule` in planning.
-- [ ] Research working time (RFC 7953), baseline and cost (MSPDI, ISO 4217, EVM; check cpm-planner-core).
+- [x] 23.12. Before B4: resolve scopes to an ID on subscribe (unknown gives 404), signal lost or lagged feeds, and document LocalSet panics in the docs.
+- [x] 23.12. Implement the calendar event module per decision §10: planning serves `bars-in-time` for tasks as a second calendar source (first version items 1 and 2).
 - [ ] Decide: confirm the PM cut draft (SCHNITT.md, 30.11.) and answer the user questions F-A (own PM program?), F-B (write MSPDI?) and F-C (visibility of logged time).
-- [ ] Add planning kinds Baseline (memento), Risk and Collection (portfolio) for PM cut §4.3, §4.1 and §4.5, after K3.
-- [ ] Fix the planning CHANGELOG: the windows-sys contradiction in the fs-tasks-sample entry (0.61.2 vs 0.52.0), and name fs-lib-jscontact in the new entry.
-- [ ] Fix planning stage-1 review items S1–S4: drop due for broken task cards, handle UTC outside years 0000–9999, correct WP1c comments, align forms.json progress.
 - [ ] Harden the planning Gantt timeline before V1: fix the today-line crossing labels, label gap, cut-off month header, and text measuring.
-- [ ] Stop planning cards leaving the board on edit, make changes(scope) cheaper, drop the fake-owner release plan, and move the CSS3 colour-name list into fs-jscalendar as one source.
-- [ ] S3-6b: Add the error-path test for ChangeWatch::read_if_grew and wake the real window (rebuild_source) in image 2; share one Blinc flag across a process's windows.
 - [ ] S3-7b: Give serve_with a deadline, complete the requires catalog entry per ADR 0104 open item 7, and make the parser reject unknown keys.
-- [ ] Deliver lanes as a channel in planning (lane per status or owner), then add the attribute list and the cards-in-columns 1.4.0 contract or module update.
+- [x] 23.12. Deliver lanes as a channel in planning (lane per status or owner), then add the attribute list and the cards-in-columns 1.4.0 contract or module update.
 - [ ] Apply cards 19–21 to planning and fs-interfaces: lanes, timeZone as a cards-in-columns channel (Minor 1.4.0), and seed priority and estimate in planning.
-- [ ] Ship the cards-in-columns@1.4.0 bundle P1–P7: interfaces catalog and test, ValueKind, assignees and lanes, planning channels, lane rows and classic rows.
+- [x] 23.12. Ship the cards-in-columns@1.4.0 bundle P1–P7: interfaces catalog and test, ValueKind, assignees and lanes, planning channels, lane rows and classic rows.
 - [ ] Move the duplicated person_owner.rs into fs-modules-person as PersonServiceOwner::standard_or_unreachable, then re-pin both programs.
-- [ ] Fix the flaky planning test the_program_starts_and_serves_when_me_exists: raise the hard 2-second heartbeat limit or build the binary first, and find the root cause.
 - [ ] Correct the CHANGELOG entries of fs-modules-person and fs-modules-planning that name an fs-components commit not in the graph, and move a misplaced language line in fs-settings.
 
 ### Components (4)
 - [ ] Plan the full planning frontend after Calligra Plan from five unchecked drafts (P-F1 to P-F5); first closes the planning gaps (start, bars-in-time, dependencies, resources).
-- [ ] Add a module rule for the date-range scopes Demnaechst, Jederzeit and Irgendwann in FormSource.page, as in the tasks model; the Demnaechst agenda view exists.
 
 ### Converting every program (blueprint and forms, no own code)
-- [ ] Decide: start planning without a 'me' anchor or set it at install, so an empty database still starts and create, edit and delete work.
+- [x] 23.12. Decide: start planning without a 'me' anchor or set it at install, so an empty database still starts and create, edit and delete work.
 
 ### Inventory: objects instead of if (02.12.)
-- [ ] Teach task.edit the timeZone field (item 11c).
 - [ ] Fix the one-process build log and column-title issues on the card, including settings not linked and planning rows reported unavailable.
 - [ ] Push and land LS-6 (person) and LS-7 (planning), built locally but not pushed, together with the 0.6.0 jump once both reviews are positive.
 - [ ] Before LS-8, make the os-user:in-process attribution honest, mark board.delete as human_only, let doors.json editColumns remove columns, and cut the client dependency to one constant.
 
-### Later / parked (9)
-- [ ] Add weather dependence to outdoor tasks and appointments in planning: conditions such as frost, rain, wind and temperature give hints and warn in advance.
-
-### MCP and the capnp compiler (8)
-- [ ] Make planning watchable: support watching `rows@1.0.0`, and separate scope on watch for labelled boards, in the next planning wave with stage 4 B1.
-- [ ] Check fracindex for no_std and later move its rank code into fs-tasks-testdata (tasks_v1/rank.rs, without jitter); the flake itself is already fixed.
-
 ### New programs (composed of modules)
-- [ ] Add planning task.claim and task.release commands; 'by' comes from the connection's person, AI or bot gets Forbidden, offline claims become Offers.
 - [ ] Add scenario H5: one machine, one planning service, three persons (A claims, B gets Conflict, C sees it), labelled 'ohne Netz' (without network).
-- [ ] Remove `_by` from items.rs:108 in planning; H4 and H5 stay locked until the Opus support-list section is done, H0–H3 go on under conditions.
 
 ### Rules and decisions of 27.11. (8a)
 - [ ] Make planning start without a "me" anchor: the empty state reads, and the owner is fetched only at the first write, since me.create is idempotent.
-- [ ] Finish the crud bundle: rerun review round 2 for person and planning, and route planning Items.edit through PlanningRules as create and delete already do.
-- [ ] Apply the planning-no-anchor review items: test that undo and revert are refused in sample mode, shorten the no-owner test waits, and clarify the owner-unreachable message.
-- [ ] Add TaskFilter.linkedTo to planning, for the follow-up question "implements decision X".
-- [ ] Update fs-jscalendar consumers for the move to 0.1, including the planning words.rs match arms and the fs-tasks-core error.rs match arms.
 
 ### Scaffold and blueprint (2)
-- [ ] Raise planning's fs-module-person minimum version, currently 0.0.3, to match the 0.3.x person client it is built against.
-- [ ] After the tasks acceptance, implement WP2–WP5: planning task.create with parent, checklist@1.2.0 with parent, the features-abzug tool, and the per-program tree view.
+- [x] 23.12. Raise planning's fs-module-person minimum version, currently 0.0.3, to match the 0.3.x person client it is built against.
 - [ ] Clarify the board.create label hint in planning, add the value-from-other-field parameter type, and handle it in the menu field_of code; needs planning 0.2.1.
-- [ ] Set the Windows target windows-targets: x86_64 in the next fs-modules-planning tag, after the WIN-FINALIZE and MSI proof; the release note states the real status.
-- [ ] Add the Windows heartbeat in serve.rs (cfg windows, pipe test) to planning, then person, group and event; W2 before W4, socket security reviewed by Opus.
-- [ ] Give planning real per-person rights for `may` (today only the owner over the socket); this comes with multi-user, groups and Kanidm.
-- [ ] Finish planning REVIEW-b2 SOLL 4 (the page still loads all tasks before skip/limit) and SOLL 6 (description without Content-Type).
-- [ ] Make `board` optional in planning `task.create` so the component's create gesture is accepted, and add the strict test "required param gives the ! channel" from forms.txt.
-- [ ] Fix `Board::move_card_shown` and `Boards.moveCard` so the index counts like `invoke`, and add the test for moving down within the same column before tag 0.0.4.
+- [x] 23.12. Set the Windows target windows-targets: x86_64 in the next fs-modules-planning tag, after the WIN-FINALIZE and MSI proof; the release note states the real status.
+- [x] 23.12. Make `board` optional in planning `task.create` so the component's create gesture is accepted, and add the strict test "required param gives the ! channel" from forms.txt.
