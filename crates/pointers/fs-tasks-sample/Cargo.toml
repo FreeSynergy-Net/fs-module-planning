@@ -10,4 +10,4 @@ repository = "https://github.com/FreeSynergy-Net/fs-module-planning"
 publish = ["freesynergy"]
 
 [dependencies]
-fs-module-planning-tasks-sample = { path = "../../../crates/fs-tasks-sample", version = "0.7.3", registry = "freesynergy" }
+fs-module-planning-tasks-sample = { path = "../../../crates/fs-tasks-sample", version = "0.8.0", registry = "freesynergy" }

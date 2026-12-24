@@ -27,7 +27,7 @@ tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
 fs-os-unix-way = { version = "0.0.1", registry = "freesynergy" }
 # Path only (no version): cargo drops it when packaging. fs-modules-planning needs this crate, so a versioned line would be a cycle the registry cannot resolve.
 fs-module-planning = { path = "../fs-modules-planning" }
-fs-module-planning-tasks-core = { path = "../fs-tasks-core", version = "0.7.3", registry = "freesynergy" }
+fs-module-planning-tasks-core = { path = "../fs-tasks-core", version = "0.8.0", registry = "freesynergy" }
 fs-objects = { version = "0.5.1", registry = "freesynergy", features = ["testing"] }
 tempfile = "3"
 semver = "1"

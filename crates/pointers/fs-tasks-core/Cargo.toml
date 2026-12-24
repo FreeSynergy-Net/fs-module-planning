@@ -10,7 +10,7 @@ repository = "https://github.com/FreeSynergy-Net/fs-module-planning"
 publish = ["freesynergy"]
 
 [dependencies]
-fs-module-planning-tasks-core = { path = "../../../crates/fs-tasks-core", version = "0.7.3", registry = "freesynergy" }
+fs-module-planning-tasks-core = { path = "../../../crates/fs-tasks-core", version = "0.8.0", registry = "freesynergy" }
 
 [features]
 contract = ["fs-module-planning-tasks-core/contract"]

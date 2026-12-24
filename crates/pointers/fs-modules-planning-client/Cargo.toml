@@ -10,4 +10,4 @@ repository = "https://github.com/FreeSynergy-Net/fs-module-planning"
 publish = ["freesynergy"]
 
 [dependencies]
-fs-module-planning-client = { path = "../../../crates/fs-modules-planning-client", version = "0.7.3", registry = "freesynergy" }
+fs-module-planning-client = { path = "../../../crates/fs-modules-planning-client", version = "0.8.0", registry = "freesynergy" }
