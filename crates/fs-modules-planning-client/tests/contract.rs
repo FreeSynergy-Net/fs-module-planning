@@ -1,5 +1,8 @@
 //! The contract itself: who acts, compare-and-set, an object that is no board, an unknown board.
 
+// The test service listens on a Unix socket (the OS way of the test platform): Unix only, as the service tests of the other modules.
+#![cfg(unix)]
+
 mod common;
 
 use fs_kernel_interfaces::tasks_capnp::{boards, items, tasks};

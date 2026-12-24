@@ -164,8 +164,7 @@ pub async fn seed(conn: &tasks::Client, p: &mut Planning) {
 async fn main() {
     let mut a = std::env::args().skip(1);
     let mode = a.next().expect("mode seed|dump");
-    let way: fs_rpc::SharedWay = std::sync::Arc::new(fs_os_unix_way::UnixWay);
-    let socket = fs_rpc::Reach::named(way, &a.next().expect("socket"));
+    let socket = fs_rpc::Reach::named(unix_way(), &a.next().expect("socket"));
     tokio::task::LocalSet::new()
         .run_until(async move {
             let conn = fs_rpc::connect::<tasks::Client>(&socket)
@@ -183,4 +182,15 @@ async fn main() {
             }
         })
         .await;
+}
+
+/// The OS way of the test platform (named here, never picked by a program); the seed tool talks to a Unix socket.
+#[cfg(unix)]
+fn unix_way() -> fs_rpc::SharedWay {
+    std::sync::Arc::new(fs_os_unix_way::UnixWay)
+}
+
+#[cfg(not(unix))]
+fn unix_way() -> fs_rpc::SharedWay {
+    panic!("the seed tool needs a Unix socket")
 }

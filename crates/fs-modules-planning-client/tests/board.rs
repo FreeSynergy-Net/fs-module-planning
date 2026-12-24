@@ -1,5 +1,8 @@
 //! The host's view of the board over a real service: columns, cards, moves, new columns, limits, capabilities.
 
+// The test service listens on a Unix socket (the OS way of the test platform): Unix only, as the service tests of the other modules.
+#![cfg(unix)]
+
 mod common;
 
 use fs_kernel_types::CheckedName as _;

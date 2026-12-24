@@ -81,7 +81,6 @@ fs-kernel-types = { version = "0.2.6", registry = "freesynergy" }
 tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
 
 [dev-dependencies]
-fs-os-unix-way = { version = "0.0.1", registry = "freesynergy" }
 fs-kernel-way = { version = "0.15.1", registry = "freesynergy", features = ["fake"] }
 # tests/waits_for_me.rs: the rows of a module that waits for its owner (`kit::late_rows`).
 fs-kernel-service-shell = { version = "0.16.2", registry = "freesynergy", features = ["kit"] }
@@ -96,3 +95,6 @@ fs-kernel-module = { version = "0.9.0", registry = "freesynergy", features = ["c
 fs-objects = { version = "0.5.1", registry = "freesynergy", features = ["testing"] }
 tempfile = "3"
 tokio = { version = "1", features = ["rt", "net", "sync", "time", "macros"] }
+
+[target."cfg(unix)".dev-dependencies]
+fs-os-unix-way = { version = "0.0.1", registry = "freesynergy" }

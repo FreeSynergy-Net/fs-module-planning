@@ -3,6 +3,9 @@
 //!
 //! Pattern: Object Mother (the sample data of `examples/seed.rs`) with an end-to-end read.
 
+// The test service listens on a Unix socket (the OS way of the test platform): Unix only, as the service tests of the other modules.
+#![cfg(unix)]
+
 mod common;
 
 #[allow(dead_code)]
