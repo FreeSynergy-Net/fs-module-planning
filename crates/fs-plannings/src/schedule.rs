@@ -74,8 +74,9 @@ fn plan(items: &[Item], edges: &[Edge]) -> Result<Vec<Planned>, ScheduleError> {
         .iter()
         .filter(|e| by_uid.contains_key(&e.from) && by_uid.contains_key(&e.to))
         .collect();
-    let order = topological(items, &edges);
-    let early = forward(&order, &edges, &by_uid).ok_or(ScheduleError::OutOfRange)?;
+    let (into, out) = index(&edges);
+    let order = topological(items, &into, &out);
+    let early = forward(&order, &into, &by_uid).ok_or(ScheduleError::OutOfRange)?;
     let mut plan_end: Option<Instant> = None;
     for i in &order {
         if let Some(s) = early.get(&i.uid) {
@@ -87,7 +88,7 @@ fn plan(items: &[Item], edges: &[Edge]) -> Result<Vec<Planned>, ScheduleError> {
         return Ok(Vec::new());
     };
     let late =
-        backward(&order, &edges, &by_uid, &early, plan_end).ok_or(ScheduleError::OutOfRange)?;
+        backward(&order, &out, &by_uid, &early, plan_end).ok_or(ScheduleError::OutOfRange)?;
     let mut out = Vec::new();
     for i in &order {
         let (Some(&start), Some(&latest)) = (early.get(&i.uid), late.get(&i.uid)) else {
@@ -109,16 +110,29 @@ fn plan(items: &[Item], edges: &[Edge]) -> Result<Vec<Planned>, ScheduleError> {
     Ok(out)
 }
 
+/// Edges by the task they lead to and by the task they leave: built once, so no pass loops over all edges for every task.
+fn index<'e>(edges: &[&'e Edge]) -> (Edges<'e>, Edges<'e>) {
+    let mut into: Edges = BTreeMap::new();
+    let mut out: Edges = BTreeMap::new();
+    for &e in edges {
+        into.entry(&e.to).or_default().push(e);
+        out.entry(&e.from).or_default().push(e);
+    }
+    (into, out)
+}
+
+type Edges<'e> = BTreeMap<&'e TaskUid, Vec<&'e Edge>>;
+
 /// Earliest start of every placed task.
 fn forward<'a>(
     order: &[&'a Item],
-    edges: &[&Edge],
+    into: &Edges,
     by_uid: &BTreeMap<&TaskUid, &Item>,
 ) -> Option<BTreeMap<&'a TaskUid, Instant>> {
     let mut early: BTreeMap<&TaskUid, Instant> = BTreeMap::new();
     for item in order {
         let mut start = item.fixed_start;
-        for e in edges.iter().filter(|e| e.to == item.uid) {
+        for e in into.get(&item.uid).into_iter().flatten() {
             let (Some(&p_start), Some(p)) = (early.get(&e.from), by_uid.get(&e.from)) else {
                 continue;
             };
@@ -137,7 +151,7 @@ fn forward<'a>(
 /// Latest start that keeps every successor and the end of the plan.
 fn backward<'a>(
     order: &[&'a Item],
-    edges: &[&Edge],
+    out: &Edges,
     by_uid: &BTreeMap<&TaskUid, &Item>,
     early: &BTreeMap<&TaskUid, Instant>,
     plan_end: Instant,
@@ -148,7 +162,7 @@ fn backward<'a>(
             continue;
         }
         let mut latest = plan_end.checked_sub(item.duration)?;
-        for e in edges.iter().filter(|e| e.from == item.uid) {
+        for e in out.get(&item.uid).into_iter().flatten() {
             let (Some(&s_late), Some(s)) = (late.get(&e.to), by_uid.get(&e.to)) else {
                 continue;
             };

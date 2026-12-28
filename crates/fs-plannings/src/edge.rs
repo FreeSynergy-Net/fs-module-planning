@@ -28,6 +28,17 @@ impl EdgeKind {
         matches!(self, Self::FinishToStart | Self::StartToStart)
     }
 
+    /// Is the start of the successor free of this tie, when the predecessor has `started` or has `completed`? A finish-to-start tie is free when the predecessor
+    /// is completed, a start-to-start tie when it has started (or is completed); the ties that do not block the start are always free.
+    #[must_use]
+    pub const fn frees_start(self, started: bool, completed: bool) -> bool {
+        match self {
+            Self::FinishToStart => completed,
+            Self::StartToStart => started || completed,
+            Self::FinishToFinish | Self::StartToFinish => true,
+        }
+    }
+
     /// Does the tie hang on the END of the predecessor (else on its start)?
     const fn hangs_on_end(self) -> bool {
         matches!(self, Self::FinishToStart | Self::FinishToFinish)

@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::{Edge, EdgeKind, TaskUid, cycles};
+use crate::{Edge, TaskUid, cycles};
 
 /// Whether a task has begun.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -74,15 +74,6 @@ fn stage(standing: &Standing) -> Stage {
     }
 }
 
-/// Is a start-blocking tie of this kind free when its predecessor is at `stage`?
-fn frees(kind: EdgeKind, stage: Stage) -> bool {
-    match kind {
-        EdgeKind::FinishToStart => stage == Stage::Completed,
-        EdgeKind::StartToStart => matches!(stage, Stage::Started | Stage::Completed),
-        EdgeKind::FinishToFinish | EdgeKind::StartToFinish => true,
-    }
-}
-
 /// Readiness of every task of `standings` (by id), judged against the same set under `edges`.
 ///
 /// # Errors
@@ -142,7 +133,10 @@ fn judge(
         let at = stage(pred);
         if at == Stage::Stopped {
             stopped.push(edge.from.clone());
-        } else if !frees(edge.kind, at) {
+        } else if !edge
+            .kind
+            .frees_start(at == Stage::Started, at == Stage::Completed)
+        {
             waiting.push(edge.from.clone());
         }
     }
