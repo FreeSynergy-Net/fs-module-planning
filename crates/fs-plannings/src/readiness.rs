@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::{Edge, TaskUid, cycles};
+use crate::{Edge, Stage, TaskUid, cycles};
 
 /// Whether a task has begun.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -55,14 +55,6 @@ pub enum Readiness {
     Unknown(Vec<TaskUid>),
     /// The task is part of a dependency cycle (the `uid`s of the group, sorted).
     Conflict(Vec<TaskUid>),
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Stage {
-    NotStarted,
-    Started,
-    Completed,
-    Stopped,
 }
 
 fn stage(standing: &Standing) -> Stage {
@@ -133,10 +125,7 @@ fn judge(
         let at = stage(pred);
         if at == Stage::Stopped {
             stopped.push(edge.from.clone());
-        } else if !edge
-            .kind
-            .frees_start(at == Stage::Started, at == Stage::Completed)
-        {
+        } else if !edge.kind.frees_start(at) {
             waiting.push(edge.from.clone());
         }
     }

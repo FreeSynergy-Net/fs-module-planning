@@ -8,6 +8,19 @@ use std::collections::BTreeSet;
 
 use crate::{Instant, Span, TaskUid};
 
+/// How far a task is, as the ties need it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Stage {
+    /// Not begun.
+    NotStarted,
+    /// In process.
+    Started,
+    /// Ended in a way that frees the tasks that wait for it.
+    Completed,
+    /// Ended in a way that stops them (a person decides).
+    Stopped,
+}
+
 /// How the successor is tied to its predecessor (the four temporal relations of RFC 9253; `depends-on` is a finish-to-start edge).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum EdgeKind {
@@ -28,13 +41,13 @@ impl EdgeKind {
         matches!(self, Self::FinishToStart | Self::StartToStart)
     }
 
-    /// Is the start of the successor free of this tie, when the predecessor has `started` or has `completed`? A finish-to-start tie is free when the predecessor
-    /// is completed, a start-to-start tie when it has started (or is completed); the ties that do not block the start are always free.
+    /// Is the start of the successor free of this tie, when the predecessor is at `stage`? A finish-to-start tie is free when the predecessor is completed, a
+    /// start-to-start tie when it has started (or is completed); the ties that do not block the start are always free.
     #[must_use]
-    pub const fn frees_start(self, started: bool, completed: bool) -> bool {
+    pub const fn frees_start(self, stage: Stage) -> bool {
         match self {
-            Self::FinishToStart => completed,
-            Self::StartToStart => started || completed,
+            Self::FinishToStart => matches!(stage, Stage::Completed),
+            Self::StartToStart => matches!(stage, Stage::Started | Stage::Completed),
             Self::FinishToFinish | Self::StartToFinish => true,
         }
     }
