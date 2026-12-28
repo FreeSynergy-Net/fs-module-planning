@@ -29,12 +29,12 @@ impl EdgeKind {
     }
 
     /// Does the tie hang on the END of the predecessor (else on its start)?
-    const fn from_end(self) -> bool {
+    const fn hangs_on_end(self) -> bool {
         matches!(self, Self::FinishToStart | Self::FinishToFinish)
     }
 
     /// Does the tie bind the END of the successor (else its start)?
-    const fn to_end(self) -> bool {
+    const fn binds_end(self) -> bool {
         matches!(self, Self::FinishToFinish | Self::StartToFinish)
     }
 
@@ -48,12 +48,12 @@ impl EdgeKind {
         succ_length: Span,
         gap: Span,
     ) -> Option<Instant> {
-        let point = if self.from_end() {
+        let point = if self.hangs_on_end() {
             pred_start.checked_add(pred_length)?
         } else {
             pred_start
         };
-        let base = if self.to_end() {
+        let base = if self.binds_end() {
             point.checked_sub(succ_length)?
         } else {
             point
@@ -70,12 +70,12 @@ impl EdgeKind {
         pred_length: Span,
         gap: Span,
     ) -> Option<Instant> {
-        let point = if self.to_end() {
+        let point = if self.binds_end() {
             succ_latest.checked_add(succ_length)?
         } else {
             succ_latest
         };
-        let base = if self.from_end() {
+        let base = if self.hangs_on_end() {
             point.checked_sub(pred_length)?
         } else {
             point
@@ -86,8 +86,8 @@ impl EdgeKind {
     /// Does the tie put the successor exactly where it is? `pred` and `succ` are (start, end).
     #[must_use]
     pub fn fixes(self, pred: (Instant, Instant), succ: (Instant, Instant), gap: Span) -> bool {
-        let given = if self.from_end() { pred.1 } else { pred.0 };
-        let at = if self.to_end() { succ.1 } else { succ.0 };
+        let given = if self.hangs_on_end() { pred.1 } else { pred.0 };
+        let at = if self.binds_end() { succ.1 } else { succ.0 };
         given.checked_add(gap) == Some(at)
     }
 }

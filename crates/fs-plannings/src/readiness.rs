@@ -83,8 +83,10 @@ fn frees(kind: EdgeKind, stage: Stage) -> bool {
     }
 }
 
-/// Readiness of every task of `standings` (by `uid`), judged against the same set under `edges`.
-#[must_use]
+/// Readiness of every task of `standings` (by id), judged against the same set under `edges`.
+///
+/// # Errors
+/// [`DuplicateUid`] when two standings carry one id.
 pub fn readiness_of(
     standings: &[Standing],
     edges: &[Edge],

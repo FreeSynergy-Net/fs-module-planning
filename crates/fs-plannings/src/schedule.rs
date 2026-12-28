@@ -69,38 +69,40 @@ pub fn schedule(items: &[Item], edges: &[Edge]) -> Result<Vec<Planned>, Schedule
 
 /// The forward and the backward pass.
 fn plan(items: &[Item], edges: &[Edge]) -> Result<Vec<Planned>, ScheduleError> {
-    let range = ScheduleError::OutOfRange;
     let by_uid: BTreeMap<&TaskUid, &Item> = items.iter().map(|i| (&i.uid, i)).collect();
     let edges: Vec<&Edge> = edges
         .iter()
         .filter(|e| by_uid.contains_key(&e.from) && by_uid.contains_key(&e.to))
         .collect();
     let order = topological(items, &edges);
-    let early = forward(&order, &edges, &by_uid).ok_or(range.clone())?;
+    let early = forward(&order, &edges, &by_uid).ok_or(ScheduleError::OutOfRange)?;
     let mut plan_end: Option<Instant> = None;
     for i in &order {
         if let Some(s) = early.get(&i.uid) {
-            let end = s.checked_add(i.duration).ok_or(range.clone())?;
+            let end = s.checked_add(i.duration).ok_or(ScheduleError::OutOfRange)?;
             plan_end = Some(plan_end.map_or(end, |m| m.max(end)));
         }
     }
     let Some(plan_end) = plan_end else {
         return Ok(Vec::new());
     };
-    let late = backward(&order, &edges, &by_uid, &early, plan_end).ok_or(range.clone())?;
+    let late =
+        backward(&order, &edges, &by_uid, &early, plan_end).ok_or(ScheduleError::OutOfRange)?;
     let mut out = Vec::new();
     for i in &order {
         let (Some(&start), Some(&latest)) = (early.get(&i.uid), late.get(&i.uid)) else {
             continue;
         };
-        let slack = latest.since(start).ok_or(range.clone())?;
+        let slack = latest.since(start).ok_or(ScheduleError::OutOfRange)?;
         if slack.millis() < 0 {
             return Err(ScheduleError::Infeasible(i.uid.clone()));
         }
         out.push(Planned {
             uid: i.uid.clone(),
             start,
-            end: start.checked_add(i.duration).ok_or(range.clone())?,
+            end: start
+                .checked_add(i.duration)
+                .ok_or(ScheduleError::OutOfRange)?,
             slack,
         });
     }
