@@ -4,10 +4,15 @@
 
 #![allow(dead_code)]
 
-use fs_plannings::{Dependency, Edge, EdgeKind, Instant, Item, Relation, Span};
+use fs_plannings::{Dependency, Edge, EdgeKind, Instant, Item, Relation, Span, TaskUid};
 
 pub const HOUR: i64 = 3_600_000;
 pub const DAY: i64 = 24 * HOUR;
+
+/// The id of a task in the rows; the rows use only valid ones.
+pub fn u(text: &str) -> TaskUid {
+    TaskUid::parse(text).expect("a valid task id")
+}
 
 pub fn hours(n: i64) -> Span {
     Span::from_millis(n * HOUR)
@@ -24,8 +29,8 @@ pub fn at(n: i64) -> Instant {
 
 pub fn edge(from: &str, to: &str, kind: EdgeKind) -> Edge {
     Edge {
-        from: from.into(),
-        to: to.into(),
+        from: u(from),
+        to: u(to),
         kind,
         gap: Span::ZERO,
     }
@@ -33,7 +38,7 @@ pub fn edge(from: &str, to: &str, kind: EdgeKind) -> Edge {
 
 pub fn item(uid: &str, hours_long: i64, fixed: Option<i64>) -> Item {
     Item {
-        uid: uid.into(),
+        uid: u(uid),
         duration: hours(hours_long),
         fixed_start: fixed.map(at),
     }
@@ -41,8 +46,8 @@ pub fn item(uid: &str, hours_long: i64, fixed: Option<i64>) -> Item {
 
 pub fn row(holder: &str, other: &str, relation: Relation) -> Dependency {
     Dependency {
-        holder: holder.into(),
-        other: other.into(),
+        holder: u(holder),
+        other: u(other),
         relation,
         gap: Span::ZERO,
     }

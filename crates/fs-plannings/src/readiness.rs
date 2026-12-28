@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::{Edge, EdgeKind, cycles};
+use crate::{Edge, EdgeKind, TaskUid, cycles};
 
 /// Whether a task has begun.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -29,12 +29,16 @@ pub enum End {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Standing {
     /// The task's `uid`.
-    pub uid: String,
+    pub uid: TaskUid,
     /// Whether it has begun.
     pub start: Start,
     /// How it ended, if it did.
     pub end: Option<End>,
 }
+
+/// Two standings carry this id: the readiness would silently judge only one of them, so it is refused.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DuplicateUid(pub TaskUid);
 
 /// The state of a task as far as its dependencies say.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -42,15 +46,15 @@ pub enum Readiness {
     /// Nothing keeps the task from starting.
     Ready,
     /// Waiting for these tasks (`uid`s); a person has nothing to decide, the order resolves it.
-    Blocked(Vec<String>),
+    Blocked(Vec<TaskUid>),
     /// A task it waits for ended with a stopping outcome: never freed automatically, a person decides.
-    DependencyCancelled(Vec<String>),
+    DependencyCancelled(Vec<TaskUid>),
     /// The task has ended: nothing is left to wait for.
     Done,
     /// A dependency names a task this set does not hold (`uid`s): shown, never guessed.
-    Unknown(Vec<String>),
+    Unknown(Vec<TaskUid>),
     /// The task is part of a dependency cycle (the `uid`s of the group, sorted).
-    Conflict(Vec<String>),
+    Conflict(Vec<TaskUid>),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -81,13 +85,22 @@ fn frees(kind: EdgeKind, stage: Stage) -> bool {
 
 /// Readiness of every task of `standings` (by `uid`), judged against the same set under `edges`.
 #[must_use]
-pub fn readiness_of(standings: &[Standing], edges: &[Edge]) -> BTreeMap<String, Readiness> {
-    let by_uid: BTreeMap<&str, &Standing> = standings.iter().map(|s| (s.uid.as_str(), s)).collect();
-    let mut incoming: BTreeMap<&str, Vec<&Edge>> = BTreeMap::new();
-    for edge in edges.iter().filter(|e| e.kind.blocks_start()) {
-        incoming.entry(edge.to.as_str()).or_default().push(edge);
+pub fn readiness_of(
+    standings: &[Standing],
+    edges: &[Edge],
+) -> Result<BTreeMap<TaskUid, Readiness>, DuplicateUid> {
+    let mut seen = std::collections::BTreeSet::new();
+    for s in standings {
+        if !seen.insert(&s.uid) {
+            return Err(DuplicateUid(s.uid.clone()));
+        }
     }
-    let in_cycle: BTreeMap<String, Vec<String>> = cycles(edges)
+    let by_uid: BTreeMap<&TaskUid, &Standing> = standings.iter().map(|s| (&s.uid, s)).collect();
+    let mut incoming: BTreeMap<&TaskUid, Vec<&Edge>> = BTreeMap::new();
+    for edge in edges.iter().filter(|e| e.kind.blocks_start()) {
+        incoming.entry(&edge.to).or_default().push(edge);
+    }
+    let in_cycle: BTreeMap<TaskUid, Vec<TaskUid>> = cycles(edges)
         .into_iter()
         .flat_map(|group| {
             group
@@ -97,20 +110,20 @@ pub fn readiness_of(standings: &[Standing], edges: &[Edge]) -> BTreeMap<String, 
                 .collect::<Vec<_>>()
         })
         .collect();
-    standings
+    Ok(standings
         .iter()
         .map(|s| {
-            let own = incoming.get(s.uid.as_str()).map_or(&[][..], Vec::as_slice);
+            let own = incoming.get(&s.uid).map_or(&[][..], Vec::as_slice);
             (s.uid.clone(), judge(s, own, &by_uid, &in_cycle))
         })
-        .collect()
+        .collect())
 }
 
 fn judge(
     task: &Standing,
     edges: &[&Edge],
-    by_uid: &BTreeMap<&str, &Standing>,
-    in_cycle: &BTreeMap<String, Vec<String>>,
+    by_uid: &BTreeMap<&TaskUid, &Standing>,
+    in_cycle: &BTreeMap<TaskUid, Vec<TaskUid>>,
 ) -> Readiness {
     if matches!(stage(task), Stage::Completed | Stage::Stopped) {
         return Readiness::Done;
@@ -120,7 +133,7 @@ fn judge(
     }
     let (mut waiting, mut stopped, mut missing) = (Vec::new(), Vec::new(), Vec::new());
     for edge in edges {
-        let Some(pred) = by_uid.get(edge.from.as_str()) else {
+        let Some(pred) = by_uid.get(&edge.from) else {
             missing.push(edge.from.clone());
             continue;
         };

@@ -4,13 +4,13 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::Edge;
+use crate::{Edge, TaskUid};
 
-fn successors(edges: &[Edge]) -> BTreeMap<&str, Vec<&str>> {
-    let mut map: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+fn successors(edges: &[Edge]) -> BTreeMap<&TaskUid, Vec<&TaskUid>> {
+    let mut map: BTreeMap<&TaskUid, Vec<&TaskUid>> = BTreeMap::new();
     for e in edges {
-        map.entry(e.from.as_str()).or_default().push(e.to.as_str());
-        map.entry(e.to.as_str()).or_default();
+        map.entry(&e.from).or_default().push(&e.to);
+        map.entry(&e.to).or_default();
     }
     map
 }
@@ -19,20 +19,20 @@ fn successors(edges: &[Edge]) -> BTreeMap<&str, Vec<&str>> {
 /// depends on itself. Groups are in the order of their first `uid`. Iterative (Tarjan), so a long chain cannot overflow
 /// the stack.
 #[must_use]
-pub fn cycles(edges: &[Edge]) -> Vec<Vec<String>> {
+pub fn cycles(edges: &[Edge]) -> Vec<Vec<TaskUid>> {
     let next = successors(edges);
-    let mut index: BTreeMap<&str, usize> = BTreeMap::new();
-    let mut low: BTreeMap<&str, usize> = BTreeMap::new();
-    let mut on_stack: BTreeSet<&str> = BTreeSet::new();
-    let mut stack: Vec<&str> = Vec::new();
-    let mut found: Vec<Vec<String>> = Vec::new();
+    let mut index: BTreeMap<&TaskUid, usize> = BTreeMap::new();
+    let mut low: BTreeMap<&TaskUid, usize> = BTreeMap::new();
+    let mut on_stack: BTreeSet<&TaskUid> = BTreeSet::new();
+    let mut stack: Vec<&TaskUid> = Vec::new();
+    let mut found: Vec<Vec<TaskUid>> = Vec::new();
     let mut counter = 0;
     for &root in next.keys() {
         if index.contains_key(root) {
             continue;
         }
         // (node, position of the next successor to look at)
-        let mut work: Vec<(&str, usize)> = vec![(root, 0)];
+        let mut work: Vec<(&TaskUid, usize)> = vec![(root, 0)];
         while let Some(&(node, at)) = work.last() {
             if at == 0 {
                 index.insert(node, counter);
@@ -63,7 +63,7 @@ pub fn cycles(edges: &[Edge]) -> Vec<Vec<String>> {
                 let mut group = Vec::new();
                 while let Some(member) = stack.pop() {
                     on_stack.remove(member);
-                    group.push(member.to_string());
+                    group.push(member.clone());
                     if member == node {
                         break;
                     }
@@ -84,20 +84,20 @@ pub fn cycles(edges: &[Edge]) -> Vec<Vec<String>> {
 /// `new` along existing edges back to its predecessor (a new edge `a` to `b` closes a cycle when `a` can already be
 /// reached from `b`). For `relate` to refuse an edge and to name the way round.
 #[must_use]
-pub fn path_closing_cycle(edges: &[Edge], new: &Edge) -> Option<Vec<String>> {
+pub fn path_closing_cycle(edges: &[Edge], new: &Edge) -> Option<Vec<TaskUid>> {
     if new.from == new.to {
         return Some(vec![new.from.clone()]);
     }
     let next = successors(edges);
-    let mut came: BTreeMap<&str, &str> = BTreeMap::new();
-    let mut work = vec![new.to.as_str()];
-    let mut seen: BTreeSet<&str> = BTreeSet::from([new.to.as_str()]);
+    let mut came: BTreeMap<&TaskUid, &TaskUid> = BTreeMap::new();
+    let mut work = vec![&new.to];
+    let mut seen: BTreeSet<&TaskUid> = BTreeSet::from([&new.to]);
     while let Some(node) = work.pop() {
-        if node == new.from {
-            let mut path = vec![node.to_string()];
+        if node == &new.from {
+            let mut path = vec![node.clone()];
             let mut at = node;
             while let Some(&before) = came.get(at) {
-                path.push(before.to_string());
+                path.push(before.clone());
                 at = before;
             }
             path.reverse();

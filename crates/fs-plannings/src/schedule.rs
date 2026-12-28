@@ -1,18 +1,19 @@
 //! A schedule from durations and edges: earliest and latest times and the slack.
 //!
 //! Pattern: Template method (a forward and a backward pass over the topological order). Pure; the times are computed, never stored. Calendar time only:
-//! working days and holidays are not known here. The `gap` of an edge (lag or lead, RFC 9253) moves the successor's bound by that much.
+//! working days and holidays are not known here. The `gap` of an edge (lag or lead, RFC 9253) moves the successor's bound by that much; what each of the four
+//! tie kinds means is decided once, in [`EdgeKind`].
 
 use std::collections::BTreeMap;
 
 use crate::topology::topological;
-use crate::{Edge, EdgeKind, Instant, Span, cycles};
+use crate::{Edge, Instant, Span, TaskUid, cycles};
 
 /// One task as the schedule needs it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Item {
-    /// The task's `uid`.
-    pub uid: String,
+    /// The task's id.
+    pub uid: TaskUid,
     /// How long it takes (zero for a milestone).
     pub duration: Span,
     /// A start the task is fixed to (its own `start`), if it has one.
@@ -22,8 +23,8 @@ pub struct Item {
 /// The planned times of a task.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Planned {
-    /// The task's `uid`.
-    pub uid: String,
+    /// The task's id.
+    pub uid: TaskUid,
     /// Earliest start.
     pub start: Instant,
     /// Earliest end (`start` + duration).
@@ -35,96 +36,97 @@ pub struct Planned {
 /// Why no schedule was made.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ScheduleError {
-    /// These tasks (sorted `uid`s of the first group) are in a dependency cycle.
-    Cycle(Vec<String>),
+    /// These tasks (sorted ids of the first group) are in a dependency cycle.
+    Cycle(Vec<TaskUid>),
     /// The times and durations add up to a moment outside the range that can be represented.
     OutOfRange,
+    /// Two items carry this id: the plan would silently keep one of them, so it is refused.
+    DuplicateUid(TaskUid),
+    /// This task would have to start before it can: the plan cannot be kept (a negative slack is never told as zero). With the lower-bound ties of RFC 9253
+    /// the earliest plan is always feasible, so this is a guard that stays for the day a tie with an upper bound exists; it has no row of its own until then.
+    Infeasible(TaskUid),
 }
 
 /// Plan `items` with `edges`. A task with no fixed start and no placed predecessor is not placed (it is left out of the result, not guessed). Edges that name
 /// a task not in `items` are ignored.
 ///
 /// # Errors
-/// [`ScheduleError::Cycle`] when the edges contain a cycle; [`ScheduleError::OutOfRange`] when the sums leave the range of moments (no panic, whatever the
-/// durations are).
+/// [`ScheduleError::DuplicateUid`] when two items share an id; [`ScheduleError::Cycle`] when the edges contain a cycle; [`ScheduleError::OutOfRange`] when
+/// the sums leave the range of moments (no panic, whatever the durations are); [`ScheduleError::Infeasible`] when a task's latest start lies before its
+/// earliest.
 pub fn schedule(items: &[Item], edges: &[Edge]) -> Result<Vec<Planned>, ScheduleError> {
+    let mut seen = std::collections::BTreeSet::new();
+    for item in items {
+        if !seen.insert(&item.uid) {
+            return Err(ScheduleError::DuplicateUid(item.uid.clone()));
+        }
+    }
     if let Some(group) = cycles(edges).into_iter().next() {
         return Err(ScheduleError::Cycle(group));
     }
-    plan(items, edges).ok_or(ScheduleError::OutOfRange)
+    plan(items, edges)
 }
 
-fn plus(t: Instant, d: Span) -> Option<Instant> {
-    t.checked_add(d)
-}
-
-fn minus(t: Instant, d: Span) -> Option<Instant> {
-    t.checked_sub(d)
-}
-
-/// The forward and the backward pass; `None` if a moment overflows.
-fn plan(items: &[Item], edges: &[Edge]) -> Option<Vec<Planned>> {
-    let by_uid: BTreeMap<&str, &Item> = items.iter().map(|i| (i.uid.as_str(), i)).collect();
+/// The forward and the backward pass.
+fn plan(items: &[Item], edges: &[Edge]) -> Result<Vec<Planned>, ScheduleError> {
+    let range = ScheduleError::OutOfRange;
+    let by_uid: BTreeMap<&TaskUid, &Item> = items.iter().map(|i| (&i.uid, i)).collect();
     let edges: Vec<&Edge> = edges
         .iter()
-        .filter(|e| by_uid.contains_key(e.from.as_str()) && by_uid.contains_key(e.to.as_str()))
+        .filter(|e| by_uid.contains_key(&e.from) && by_uid.contains_key(&e.to))
         .collect();
     let order = topological(items, &edges);
-    let early = forward(&order, &edges, &by_uid)?;
+    let early = forward(&order, &edges, &by_uid).ok_or(range.clone())?;
     let mut plan_end: Option<Instant> = None;
     for i in &order {
-        if let Some(s) = early.get(i.uid.as_str()) {
-            let end = plus(*s, i.duration)?;
+        if let Some(s) = early.get(&i.uid) {
+            let end = s.checked_add(i.duration).ok_or(range.clone())?;
             plan_end = Some(plan_end.map_or(end, |m| m.max(end)));
         }
     }
     let Some(plan_end) = plan_end else {
-        return Some(Vec::new());
+        return Ok(Vec::new());
     };
-    let late = backward(&order, &edges, &by_uid, &early, plan_end)?;
+    let late = backward(&order, &edges, &by_uid, &early, plan_end).ok_or(range.clone())?;
     let mut out = Vec::new();
     for i in &order {
-        let (Some(&start), Some(&latest)) = (early.get(i.uid.as_str()), late.get(i.uid.as_str()))
-        else {
+        let (Some(&start), Some(&latest)) = (early.get(&i.uid), late.get(&i.uid)) else {
             continue;
         };
+        let slack = latest.since(start).ok_or(range.clone())?;
+        if slack.millis() < 0 {
+            return Err(ScheduleError::Infeasible(i.uid.clone()));
+        }
         out.push(Planned {
             uid: i.uid.clone(),
             start,
-            end: plus(start, i.duration)?,
-            slack: latest.since(start)?.at_least_zero(),
+            end: start.checked_add(i.duration).ok_or(range.clone())?,
+            slack,
         });
     }
-    Some(out)
+    Ok(out)
 }
 
 /// Earliest start of every placed task.
 fn forward<'a>(
     order: &[&'a Item],
     edges: &[&Edge],
-    by_uid: &BTreeMap<&str, &Item>,
-) -> Option<BTreeMap<&'a str, Instant>> {
-    let mut early: BTreeMap<&str, Instant> = BTreeMap::new();
+    by_uid: &BTreeMap<&TaskUid, &Item>,
+) -> Option<BTreeMap<&'a TaskUid, Instant>> {
+    let mut early: BTreeMap<&TaskUid, Instant> = BTreeMap::new();
     for item in order {
         let mut start = item.fixed_start;
         for e in edges.iter().filter(|e| e.to == item.uid) {
-            let (Some(&p_start), Some(p)) =
-                (early.get(e.from.as_str()), by_uid.get(e.from.as_str()))
-            else {
+            let (Some(&p_start), Some(p)) = (early.get(&e.from), by_uid.get(&e.from)) else {
                 continue;
             };
-            let p_end = plus(p_start, p.duration)?;
-            let base = match e.kind {
-                EdgeKind::FinishToStart => p_end,
-                EdgeKind::StartToStart => p_start,
-                EdgeKind::FinishToFinish => minus(p_end, item.duration)?,
-                EdgeKind::StartToFinish => minus(p_start, item.duration)?,
-            };
-            let bound = plus(base, e.gap)?;
+            let bound = e
+                .kind
+                .earliest_start(p_start, p.duration, item.duration, e.gap)?;
             start = Some(start.map_or(bound, |s| s.max(bound)));
         }
         if let Some(s) = start {
-            early.insert(item.uid.as_str(), s);
+            early.insert(&item.uid, s);
         }
     }
     Some(early)
@@ -134,30 +136,26 @@ fn forward<'a>(
 fn backward<'a>(
     order: &[&'a Item],
     edges: &[&Edge],
-    by_uid: &BTreeMap<&str, &Item>,
-    early: &BTreeMap<&str, Instant>,
+    by_uid: &BTreeMap<&TaskUid, &Item>,
+    early: &BTreeMap<&TaskUid, Instant>,
     plan_end: Instant,
-) -> Option<BTreeMap<&'a str, Instant>> {
-    let mut late: BTreeMap<&str, Instant> = BTreeMap::new();
+) -> Option<BTreeMap<&'a TaskUid, Instant>> {
+    let mut late: BTreeMap<&TaskUid, Instant> = BTreeMap::new();
     for item in order.iter().rev() {
-        if !early.contains_key(item.uid.as_str()) {
+        if !early.contains_key(&item.uid) {
             continue;
         }
-        let mut latest = minus(plan_end, item.duration)?;
+        let mut latest = plan_end.checked_sub(item.duration)?;
         for e in edges.iter().filter(|e| e.from == item.uid) {
-            let (Some(&s_late), Some(s)) = (late.get(e.to.as_str()), by_uid.get(e.to.as_str()))
-            else {
+            let (Some(&s_late), Some(s)) = (late.get(&e.to), by_uid.get(&e.to)) else {
                 continue;
             };
-            let base = match e.kind {
-                EdgeKind::FinishToStart => minus(s_late, item.duration)?,
-                EdgeKind::StartToStart => s_late,
-                EdgeKind::FinishToFinish => minus(plus(s_late, s.duration)?, item.duration)?,
-                EdgeKind::StartToFinish => plus(s_late, s.duration)?,
-            };
-            latest = latest.min(minus(base, e.gap)?);
+            let bound = e
+                .kind
+                .latest_start(s_late, s.duration, item.duration, e.gap)?;
+            latest = latest.min(bound);
         }
-        late.insert(item.uid.as_str(), latest);
+        late.insert(&item.uid, latest);
     }
     Some(late)
 }

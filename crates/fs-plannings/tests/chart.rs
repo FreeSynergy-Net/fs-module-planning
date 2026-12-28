@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::{at, hours, item, row};
+use common::{at, hours, item, row, u};
 use fs_plannings::{Chart, Doubt, Entry, Label, Mark, Relation, ScheduleError, chart_of, plan_of};
 
 fn entry(uid: &str, long: i64, fixed: Option<i64>) -> Entry {
@@ -16,7 +16,7 @@ fn entry(uid: &str, long: i64, fixed: Option<i64>) -> Entry {
 
 fn label(uid: &str, progress: u8) -> Label {
     Label {
-        uid: uid.into(),
+        uid: u(uid),
         text: format!("task {uid}"),
         progress,
     }
@@ -32,8 +32,8 @@ fn a_plan_places_what_has_an_anchor_and_lists_the_rest_sorted() {
     let rows = [row("a", "b", Relation::FinishToStart)];
     let plan = plan_of(&entries, &rows).unwrap();
     assert_eq!(plan.planned.len(), 2);
-    assert_eq!(plan.unplaced, ["z"]);
-    assert!(plan.critical.has_task("b"));
+    assert_eq!(plan.unplaced, [u("z")]);
+    assert!(plan.critical.has_task(&u("b")));
 }
 
 #[test]
@@ -45,17 +45,14 @@ fn a_cycle_is_a_schedule_error_and_a_doubt_is_kept_with_its_task() {
     let entries = [entry("a", 1, Some(0)), entry("b", 1, None)];
     assert_eq!(
         plan_of(&entries, &rows),
-        Err(ScheduleError::Cycle(vec!["a".into(), "b".into()]))
+        Err(ScheduleError::Cycle(vec![u("a"), u("b")]))
     );
     let mut doubtful = entry("c", 0, None);
     doubtful.doubts = vec![Doubt::NoDuration, Doubt::FloatingStart];
     let plan = plan_of(&[doubtful], &[]).unwrap();
     assert_eq!(
         plan.doubts,
-        [
-            ("c".to_string(), Doubt::NoDuration),
-            ("c".to_string(), Doubt::FloatingStart)
-        ]
+        [(u("c"), Doubt::NoDuration), (u("c"), Doubt::FloatingStart)]
     );
     assert_eq!(Doubt::FloatingStart.word(), "floating-start");
 }

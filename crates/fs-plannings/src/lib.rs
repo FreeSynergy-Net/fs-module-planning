@@ -23,12 +23,14 @@ mod readiness;
 mod schedule;
 mod time;
 mod topology;
+mod uid;
 
 pub use chart::{Chart, Label, Link, Mark, Row, chart_of};
 pub use critical::{CriticalPath, critical_path};
 pub use cycles::{cycles, path_closing_cycle};
 pub use edge::{Dependency, Edge, EdgeKind, Relation, edges_of};
 pub use plan::{Doubt, Entry, Plan, plan_of};
-pub use readiness::{End, Readiness, Standing, Start, readiness_of};
+pub use readiness::{DuplicateUid, End, Readiness, Standing, Start, readiness_of};
 pub use schedule::{Item, Planned, ScheduleError, schedule};
 pub use time::{Instant, Span};
+pub use uid::{TASK_UID_MAX, TaskUid, UidProblem};

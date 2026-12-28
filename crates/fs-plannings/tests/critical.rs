@@ -4,12 +4,12 @@
 
 mod common;
 
-use common::{DAY, at, days, edge};
+use common::{DAY, at, days, edge, u};
 use fs_plannings::{EdgeKind, Item, Span, critical_path, schedule};
 
 fn item(uid: &str, long_days: i64, fixed: bool) -> Item {
     Item {
-        uid: uid.into(),
+        uid: u(uid),
         duration: days(long_days),
         fixed_start: fixed.then(|| at(0)),
     }
@@ -32,7 +32,10 @@ fn a_diamond_is_critical_along_its_long_branch_only() {
     ];
     let planned = schedule(&items, &ties).expect("plan");
     let path = critical_path(&planned, &ties);
-    assert_eq!(path.tasks().collect::<Vec<_>>(), ["a", "b", "d"]);
+    assert_eq!(
+        path.tasks().collect::<Vec<_>>(),
+        [&u("a"), &u("b"), &u("d")]
+    );
     assert!(path.has_edge(&ties[0]) && path.has_edge(&ties[2]));
     assert!(
         !path.has_edge(&ties[1]) && !path.has_edge(&ties[3]),
@@ -55,7 +58,7 @@ fn a_gap_and_every_kind_of_tie_is_read_with_its_own_bound() {
         if planned.len() == 2 {
             let path = critical_path(&planned, &[tie.clone()]);
             assert!(
-                path.has_task("p") || path.has_task("s"),
+                path.has_task(&u("p")) || path.has_task(&u("s")),
                 "{kind:?}: something ends the plan"
             );
             let held = path.has_edge(&tie);
@@ -69,7 +72,7 @@ fn a_gap_and_every_kind_of_tie_is_read_with_its_own_bound() {
             };
             assert_eq!(
                 held,
-                expected && path.has_task("p") && path.has_task("s"),
+                expected && path.has_task(&u("p")) && path.has_task(&u("s")),
                 "{kind:?}"
             );
             if kind == EdgeKind::FinishToStart {
@@ -86,7 +89,7 @@ fn a_lone_task_that_ends_the_plan_is_critical_and_holds_no_tie() {
     let items = [item("a", 2, true), item("long", 9, true)];
     let planned = schedule(&items, &[]).expect("plan");
     let path = critical_path(&planned, &[]);
-    assert_eq!(path.tasks().collect::<Vec<_>>(), ["long"]);
+    assert_eq!(path.tasks().collect::<Vec<_>>(), [&u("long")]);
     assert_eq!(path.edges().len(), 0);
 }
 

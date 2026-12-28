@@ -6,19 +6,19 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::{Edge, EdgeKind, Planned};
+use crate::{Edge, Planned, TaskUid};
 
 /// What has no room to move: tasks by `uid`, and the ties between them that hold the plan together.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct CriticalPath {
-    tasks: BTreeSet<String>,
+    tasks: BTreeSet<TaskUid>,
     edges: Vec<Edge>,
 }
 
 impl CriticalPath {
     /// Is the task `uid` critical (no slack)?
     #[must_use]
-    pub fn has_task(&self, uid: &str) -> bool {
+    pub fn has_task(&self, uid: &TaskUid) -> bool {
         self.tasks.contains(uid)
     }
 
@@ -29,8 +29,8 @@ impl CriticalPath {
     }
 
     /// The critical tasks, by `uid`, sorted.
-    pub fn tasks(&self) -> impl Iterator<Item = &str> {
-        self.tasks.iter().map(String::as_str)
+    pub fn tasks(&self) -> impl Iterator<Item = &TaskUid> {
+        self.tasks.iter()
     }
 
     /// The critical ties.
@@ -43,8 +43,8 @@ impl CriticalPath {
 /// The critical path of `planned` under `edges`. Edges that name a task not in `planned` are ignored.
 #[must_use]
 pub fn critical_path(planned: &[Planned], edges: &[Edge]) -> CriticalPath {
-    let by_uid: BTreeMap<&str, &Planned> = planned.iter().map(|p| (p.uid.as_str(), p)).collect();
-    let tasks: BTreeSet<String> = planned
+    let by_uid: BTreeMap<&TaskUid, &Planned> = planned.iter().map(|p| (&p.uid, p)).collect();
+    let tasks: BTreeSet<TaskUid> = planned
         .iter()
         .filter(|p| p.slack.is_zero())
         .map(|p| p.uid.clone())
@@ -52,12 +52,10 @@ pub fn critical_path(planned: &[Planned], edges: &[Edge]) -> CriticalPath {
     let mut held: Vec<Edge> = edges
         .iter()
         .filter(|e| tasks.contains(&e.from) && tasks.contains(&e.to))
-        .filter(
-            |e| match (by_uid.get(e.from.as_str()), by_uid.get(e.to.as_str())) {
-                (Some(from), Some(to)) => fixes(e, from, to),
-                _ => false,
-            },
-        )
+        .filter(|e| match (by_uid.get(&e.from), by_uid.get(&e.to)) {
+            (Some(from), Some(to)) => fixes(e, from, to),
+            _ => false,
+        })
         .cloned()
         .collect();
     held.sort();
@@ -67,11 +65,6 @@ pub fn critical_path(planned: &[Planned], edges: &[Edge]) -> CriticalPath {
 
 /// Does the tie put the successor exactly where it is?
 fn fixes(edge: &Edge, from: &Planned, to: &Planned) -> bool {
-    let (given, at) = match edge.kind {
-        EdgeKind::FinishToStart => (from.end, to.start),
-        EdgeKind::StartToStart => (from.start, to.start),
-        EdgeKind::FinishToFinish => (from.end, to.end),
-        EdgeKind::StartToFinish => (from.start, to.end),
-    };
-    given.checked_add(edge.gap) == Some(at)
+    edge.kind
+        .fixes((from.start, from.end), (to.start, to.end), edge.gap)
 }

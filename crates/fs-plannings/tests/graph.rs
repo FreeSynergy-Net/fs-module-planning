@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::{edge, hours, row};
+use common::{edge, hours, row, u};
 use fs_plannings::{EdgeKind, Relation, cycles, edges_of, path_closing_cycle};
 
 #[test]
@@ -41,17 +41,17 @@ fn cycles_are_found_and_a_diamond_is_none() {
         edge("b", "c", EdgeKind::FinishToStart),
         edge("c", "a", EdgeKind::FinishToStart),
     ];
-    assert_eq!(cycles(&ring), [["a", "b", "c"].map(String::from).to_vec()]);
+    assert_eq!(cycles(&ring), [vec![u("a"), u("b"), u("c")]]);
     let diamond = [
         edge("a", "b", EdgeKind::FinishToStart),
         edge("a", "c", EdgeKind::FinishToStart),
         edge("b", "d", EdgeKind::FinishToStart),
         edge("c", "d", EdgeKind::FinishToStart),
     ];
-    assert_eq!(cycles(&diamond), Vec::<Vec<String>>::new());
+    assert_eq!(cycles(&diamond), Vec::<Vec<fs_plannings::TaskUid>>::new());
     assert_eq!(
         cycles(&[edge("x", "x", EdgeKind::StartToStart)]),
-        [vec!["x".to_string()]]
+        [vec![u("x")]]
     );
 }
 
@@ -66,7 +66,7 @@ fn a_long_chain_does_not_overflow_the_stack() {
             )
         })
         .collect();
-    assert_eq!(cycles(&chain), Vec::<Vec<String>>::new());
+    assert_eq!(cycles(&chain), Vec::<Vec<fs_plannings::TaskUid>>::new());
     let closing = edge("t20000", "t0", EdgeKind::FinishToStart);
     assert_eq!(path_closing_cycle(&chain, &closing).unwrap().len(), 20_001);
 }
@@ -79,7 +79,7 @@ fn the_path_that_a_new_edge_would_close_is_named() {
     ];
     assert_eq!(
         path_closing_cycle(&edges, &edge("c", "a", EdgeKind::FinishToStart)),
-        Some(vec!["a".to_string(), "b".into(), "c".into()])
+        Some(vec![u("a"), u("b"), u("c")])
     );
     assert_eq!(
         path_closing_cycle(&edges, &edge("a", "c", EdgeKind::FinishToStart)),
@@ -87,6 +87,6 @@ fn the_path_that_a_new_edge_would_close_is_named() {
     );
     assert_eq!(
         path_closing_cycle(&[], &edge("z", "z", EdgeKind::FinishToStart)),
-        Some(vec!["z".to_string()])
+        Some(vec![u("z")])
     );
 }

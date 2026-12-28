@@ -5,13 +5,13 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::{Dependency, Doubt, EdgeKind, Instant, Plan, Span, edges_of};
+use crate::{Dependency, Doubt, EdgeKind, Instant, Plan, Span, TaskUid, edges_of};
 
 /// What the chart shows about one task besides the plan: its name and how far it is (0..=100).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Label {
     /// The task's `uid`.
-    pub uid: String,
+    pub uid: TaskUid,
     /// The text shown on the row.
     pub text: String,
     /// How far the task is, in percent (the module's edge decides what an outcome counts as).
@@ -51,7 +51,7 @@ pub enum Mark {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Row {
     /// The task's `uid`.
-    pub uid: String,
+    pub uid: TaskUid,
     /// The text shown.
     pub text: String,
     /// The one mark.
@@ -62,9 +62,9 @@ pub struct Row {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Link {
     /// The predecessor.
-    pub from: String,
+    pub from: TaskUid,
     /// The successor.
-    pub to: String,
+    pub to: TaskUid,
     /// The tie.
     pub kind: EdgeKind,
     /// Lag or lead.
@@ -93,20 +93,20 @@ pub fn chart_of(plan: &Plan, labels: &[Label], rows: &[Dependency]) -> Chart {
         .map(|p| p.start)
         .min()
         .zip(plan.planned.iter().map(|p| p.end).max());
-    let mut doubts: BTreeMap<&str, Doubt> = BTreeMap::new();
+    let mut doubts: BTreeMap<&TaskUid, Doubt> = BTreeMap::new();
     for (uid, doubt) in &plan.doubts {
-        doubts.entry(uid.as_str()).or_insert(*doubt);
+        doubts.entry(uid).or_insert(*doubt);
     }
-    let unplaced: BTreeSet<&str> = plan.unplaced.iter().map(String::as_str).collect();
+    let unplaced: BTreeSet<&TaskUid> = plan.unplaced.iter().collect();
     let line = |label: &Label| {
-        let uid = label.uid.as_str();
+        let uid = &label.uid;
         let critical = plan.critical.has_task(uid);
         let mark = if let Some(&doubt) = doubts.get(uid) {
             Mark::Doubt(doubt)
         } else if unplaced.contains(uid) {
             Mark::Unplaced
         } else {
-            match plan.planned.iter().find(|p| p.uid == uid) {
+            match plan.planned.iter().find(|p| &p.uid == uid) {
                 None => Mark::Unplaced,
                 Some(p) if p.start == p.end => Mark::Milestone {
                     at: p.start,
@@ -127,10 +127,10 @@ pub fn chart_of(plan: &Plan, labels: &[Label], rows: &[Dependency]) -> Chart {
             mark,
         }
     };
-    let known: BTreeSet<&str> = labels.iter().map(|l| l.uid.as_str()).collect();
+    let known: BTreeSet<&TaskUid> = labels.iter().map(|l| &l.uid).collect();
     let links = edges_of(rows)
         .into_iter()
-        .filter(|e| known.contains(e.from.as_str()) && known.contains(e.to.as_str()))
+        .filter(|e| known.contains(&e.from) && known.contains(&e.to))
         .map(|e| Link {
             critical: plan.critical.has_edge(&e),
             from: e.from,

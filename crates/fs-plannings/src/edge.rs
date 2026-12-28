@@ -6,7 +6,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::Span;
+use crate::{Instant, Span, TaskUid};
 
 /// How the successor is tied to its predecessor (the four temporal relations of RFC 9253; `depends-on` is a finish-to-start edge).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -26,6 +26,69 @@ impl EdgeKind {
     #[must_use]
     pub const fn blocks_start(self) -> bool {
         matches!(self, Self::FinishToStart | Self::StartToStart)
+    }
+
+    /// Does the tie hang on the END of the predecessor (else on its start)?
+    const fn from_end(self) -> bool {
+        matches!(self, Self::FinishToStart | Self::FinishToFinish)
+    }
+
+    /// Does the tie bind the END of the successor (else its start)?
+    const fn to_end(self) -> bool {
+        matches!(self, Self::FinishToFinish | Self::StartToFinish)
+    }
+
+    /// The earliest the successor may START under this tie: the predecessor's point (its end or its start), the successor's own length when the tie binds its end,
+    /// and the gap. `None` when a moment does not fit. The one place that decides the four kinds for the forward pass.
+    #[must_use]
+    pub fn earliest_start(
+        self,
+        pred_start: Instant,
+        pred_length: Span,
+        succ_length: Span,
+        gap: Span,
+    ) -> Option<Instant> {
+        let point = if self.from_end() {
+            pred_start.checked_add(pred_length)?
+        } else {
+            pred_start
+        };
+        let base = if self.to_end() {
+            point.checked_sub(succ_length)?
+        } else {
+            point
+        };
+        base.checked_add(gap)
+    }
+
+    /// The latest the predecessor may START so that the successor, at its own latest start, is kept: the same decision as [`Self::earliest_start`], backwards.
+    #[must_use]
+    pub fn latest_start(
+        self,
+        succ_latest: Instant,
+        succ_length: Span,
+        pred_length: Span,
+        gap: Span,
+    ) -> Option<Instant> {
+        let point = if self.to_end() {
+            succ_latest.checked_add(succ_length)?
+        } else {
+            succ_latest
+        };
+        let base = if self.from_end() {
+            point.checked_sub(pred_length)?
+        } else {
+            point
+        };
+        base.checked_sub(gap)
+    }
+
+    /// Does the tie put the successor exactly where it is? `pred` and `succ` are (start, end).
+    #[must_use]
+    pub fn fixes(self, pred: (Instant, Instant), succ: (Instant, Instant), gap: Span) -> bool {
+        let given = if self.from_end() { pred.1 } else { pred.0 };
+        let at = if self.to_end() { succ.1 } else { succ.0 };
+        given.checked_add(gap) == Some(at)
     }
 }
 
@@ -50,9 +113,9 @@ pub enum Relation {
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Edge {
     /// The predecessor.
-    pub from: String,
+    pub from: TaskUid,
     /// The successor.
-    pub to: String,
+    pub to: TaskUid,
     /// The tie.
     pub kind: EdgeKind,
     /// Lag (positive) or lead (negative) between the predecessor and the successor (RFC 9253 `GAP`); zero for none.
@@ -63,9 +126,9 @@ pub struct Edge {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Dependency {
     /// The task that holds the relation.
-    pub holder: String,
+    pub holder: TaskUid,
     /// The task the relation refers to.
-    pub other: String,
+    pub other: TaskUid,
     /// The relation.
     pub relation: Relation,
     /// Lag or lead (RFC 9253 `GAP`).

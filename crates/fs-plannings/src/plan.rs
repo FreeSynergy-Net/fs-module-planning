@@ -7,7 +7,8 @@
 use std::collections::BTreeSet;
 
 use crate::{
-    CriticalPath, Dependency, Item, Planned, ScheduleError, critical_path, edges_of, schedule,
+    CriticalPath, Dependency, Item, Planned, ScheduleError, TaskUid, critical_path, edges_of,
+    schedule,
 };
 
 /// What is wrong or missing in the data of one task, so a view can say it instead of drawing a guess.
@@ -56,9 +57,9 @@ pub struct Plan {
     /// The tasks with no slack and the ties that hold them.
     pub critical: CriticalPath,
     /// The tasks (`uid`s, sorted) with no start and no placed predecessor: shown as such, never guessed.
-    pub unplaced: Vec<String>,
+    pub unplaced: Vec<TaskUid>,
     /// What was zeroed or dropped on the way, per task (`uid`), in the order of `entries`; a task with nothing to doubt is not listed.
-    pub doubts: Vec<(String, Doubt)>,
+    pub doubts: Vec<(TaskUid, Doubt)>,
 }
 
 /// Plan `entries` under the dependency `rows`.
@@ -74,10 +75,10 @@ pub fn plan_of(entries: &[Entry], rows: &[Dependency]) -> Result<Plan, ScheduleE
     let edges = edges_of(rows);
     let planned = schedule(&items, &edges)?;
     let critical = critical_path(&planned, &edges);
-    let placed: BTreeSet<&str> = planned.iter().map(|p| p.uid.as_str()).collect();
-    let mut unplaced: Vec<String> = items
+    let placed: BTreeSet<&TaskUid> = planned.iter().map(|p| &p.uid).collect();
+    let mut unplaced: Vec<TaskUid> = items
         .iter()
-        .filter(|i| !placed.contains(i.uid.as_str()))
+        .filter(|i| !placed.contains(&i.uid))
         .map(|i| i.uid.clone())
         .collect();
     unplaced.sort();
