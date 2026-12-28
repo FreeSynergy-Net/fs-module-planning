@@ -1236,6 +1236,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-plannings"
+version = "0.8.0"
+
+[[package]]
 name = "fs-rpc"
 version = "0.17.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"

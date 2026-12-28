@@ -1,0 +1,29 @@
+//! `fs-plannings`: the natives of the plannings module. Pure functions over values handed in: no store, no clock, no dependency.
+//!
+//! * [`Instant`] and [`Span`]: a moment and a signed length of time in whole milliseconds; every sum is checked, so no date can overflow.
+//! * [`Edge`], [`EdgeKind`], [`Relation`], [`Dependency`], [`edges_of`]: the dependency graph in the direction of RFC 9253 (predecessor to successor).
+//! * [`cycles`], [`path_closing_cycle`]: the cycles of a graph and the way a new edge would close one.
+//! * [`schedule`]: earliest and latest times and the slack; [`critical_path`]: what has no room to move.
+//! * [`readiness_of`]: which task may start and what the others wait for.
+//!
+//! The values come from the objects of the task module; turning an object field into an `Instant` or a `Span` is the module's edge, not this crate's.
+//!
+//! Pattern: Facade (declarations and re-exports only). Deviation: none.
+
+#![deny(missing_docs)]
+#![warn(clippy::pedantic)]
+
+mod critical;
+mod cycles;
+mod edge;
+mod readiness;
+mod schedule;
+mod time;
+mod topology;
+
+pub use critical::{CriticalPath, critical_path};
+pub use cycles::{cycles, path_closing_cycle};
+pub use edge::{Dependency, Edge, EdgeKind, Relation, edges_of};
+pub use readiness::{End, Readiness, Standing, Start, readiness_of};
+pub use schedule::{Item, Planned, ScheduleError, schedule};
+pub use time::{Instant, Span};

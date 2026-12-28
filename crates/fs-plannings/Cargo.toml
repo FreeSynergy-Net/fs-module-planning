@@ -1,0 +1,16 @@
+[package]
+name = "fs-plannings"
+description = "The natives of the plannings module: the dependency graph with its cycles, the schedule (earliest and latest times, slack), the critical path and the readiness of tasks; pure functions over values handed in, no store, no clock"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+# not in the registry before the allowed-sources line exists (card in CHECKLIST.md)
+publish = false
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
