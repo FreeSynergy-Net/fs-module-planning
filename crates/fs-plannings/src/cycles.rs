@@ -18,6 +18,7 @@ fn successors(edges: &[Edge]) -> BTreeMap<&str, Vec<&str>> {
 /// Every cycle, as the sorted `uid`s of its strongly connected group: a group of two or more tasks, or one task that
 /// depends on itself. Groups are in the order of their first `uid`. Iterative (Tarjan), so a long chain cannot overflow
 /// the stack.
+#[must_use]
 pub fn cycles(edges: &[Edge]) -> Vec<Vec<String>> {
     let next = successors(edges);
     let mut index: BTreeMap<&str, usize> = BTreeMap::new();
@@ -82,6 +83,7 @@ pub fn cycles(edges: &[Edge]) -> Vec<Vec<String>> {
 /// The path that `new` would close into a cycle with `edges`, `None` if it would not: the `uid`s from the successor of
 /// `new` along existing edges back to its predecessor (a new edge `a` to `b` closes a cycle when `a` can already be
 /// reached from `b`). For `relate` to refuse an edge and to name the way round.
+#[must_use]
 pub fn path_closing_cycle(edges: &[Edge], new: &Edge) -> Option<Vec<String>> {
     if new.from == new.to {
         return Some(vec![new.from.clone()]);
