@@ -20,28 +20,28 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
+      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@f5fc018c6a1618b49bc55f93e2bdadcbc0891990
       - name: semver fs-tasks-core
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f5fc018c6a1618b49bc55f93e2bdadcbc0891990
         with:
           package: fs-module-planning-tasks-core
           version: "0.7.0"
       - name: semver fs-tasks-sample
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f5fc018c6a1618b49bc55f93e2bdadcbc0891990
         with:
           package: fs-module-planning-tasks-sample
           version: "0.7.0"
       - name: semver fs-modules-planning
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f5fc018c6a1618b49bc55f93e2bdadcbc0891990
         with:
           package: fs-module-planning
           version: "0.7.0"
       - name: semver fs-modules-planning-client
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
+        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@f5fc018c6a1618b49bc55f93e2bdadcbc0891990
         with:
           package: fs-module-planning-client
           version: "0.7.0"
       - name: pointer probe (T2, every pointer member compiles against the old public API)
-        uses: FreeSynergy-Net/fs-tool-release/actions/pointer-probe@1784dac791d64527ac885ef7167a63de67a3558a
+        uses: FreeSynergy-Net/fs-tool-release/actions/pointer-probe@f5fc018c6a1618b49bc55f93e2bdadcbc0891990
         with:
           repo: fs-module-planning
